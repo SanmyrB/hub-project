@@ -19,6 +19,7 @@ import Esqueleto from "../components/Esqueleto";
 import FaixaDeErro from "../components/FaixaDeErro";
 import SeletorMes from "../components/selectMonth";
 import ModalTransacao from "../components/ModalTransacao";
+import DataPorExtenso from "../components/DataPorExtenso";
 import JanelaExportar from "../components/JanelaExportar";
 import JanelaImportar from "../components/JanelaImportar";
 import JanelaLixeira from "../components/JanelaLixeira";
@@ -464,6 +465,29 @@ const Transactions = ({ session, familia }) => {
     const aberto = abertoId === l.id;
     const marcado = marcados.has(l.id);
     const dividido = divididoNaFamilia(l, divididos);
+    // "fatura de jan." e "dividido": ao lado da descrição no computador,
+    // na segunda linha no celular
+    const etiquetas = (
+      <>
+        {deOutroMes(l) && (
+          <span
+            title={porQueContaNesteMes(l)}
+            className="shrink-0 rounded-full border border-borda/75 px-2 py-px text-xs text-muda"
+          >
+            fatura de {nomeDoMes(l.mes, true)}
+          </span>
+        )}
+        {dividido && (
+          <span
+            title={`Dividido com a Família: ${comQuemVe(dividido)} ${dividido.com_quem.length > 1 ? "veem" : "vê"} o valor, a data e a categoria, sem a descrição`}
+            className="inline-flex shrink-0 items-center gap-1 rounded-full border border-borda/75 px-2 py-px text-xs text-muda"
+          >
+            <Users size={12} aria-hidden />
+            dividido
+          </span>
+        )}
+      </>
+    );
     return (
       <div
         role="button"
@@ -510,29 +534,18 @@ const Transactions = ({ session, familia }) => {
                 · {textoParcela(l)}
               </span>
             )}
-            {deOutroMes(l) && (
-              <span
-                title={porQueContaNesteMes(l)}
-                className="shrink-0 rounded-full border border-borda/75 px-2 py-px text-xs text-muda"
-              >
-                fatura de {nomeDoMes(l.mes, true)}
-              </span>
-            )}
-            {dividido && (
-              <span
-                title={`Dividido com a Família: ${comQuemVe(dividido)} ${dividido.com_quem.length > 1 ? "veem" : "vê"} o valor, a data e a categoria, sem a descrição`}
-                className="inline-flex shrink-0 items-center gap-1 rounded-full border border-borda/75 px-2 py-px text-xs text-muda"
-              >
-                <Users size={12} aria-hidden />
-                dividido
-              </span>
-            )}
+            <span className="hidden sm:contents">{etiquetas}</span>
           </span>
-          <span className="block truncate text-xs text-muda xl:hidden">
-            {nomeCategoria(l)}
-            <span className="lg:hidden">
-              {" "}
-              · {nomeDaConta(l, contas)}
+          {/* No celular as etiquetas ficam na segunda linha, para a
+              descrição ter a linha de cima inteira (prévia 27) */}
+          <span className="flex min-w-0 items-center gap-1.5 text-xs text-muda xl:hidden">
+            <span className="contents sm:hidden">{etiquetas}</span>
+            <span className="min-w-0 truncate">
+              {nomeCategoria(l)}
+              <span className="lg:hidden">
+                {" "}
+                · {nomeDaConta(l, contas)}
+              </span>
             </span>
           </span>
         </span>
@@ -619,6 +632,7 @@ const Transactions = ({ session, familia }) => {
               onChange={(e) => mudar({ data: e.target.value })}
               className={CAMPO_EDICAO}
             />
+            <DataPorExtenso valor={r.data} />
           </CampoDaLinha>
           <CampoDaLinha label={parcela ? "Valor da parcela (R$)" : "Valor (R$)"}>
             <input
@@ -856,8 +870,10 @@ const Transactions = ({ session, familia }) => {
         </div>
       </dl>
 
-      <section className="flex min-w-0 flex-col rounded-xl border border-borda/60 bg-cartao p-4 md:px-7 md:py-6">
-        <div data-tour="busca" className="mb-3 flex gap-3">
+      {/* No celular a lista vai de uma borda à outra da tela (prévia 27):
+          a descrição ganha o espaço das margens */}
+      <section className="flex min-w-0 flex-col rounded-xl border border-borda/60 bg-cartao p-4 max-sm:-mx-4 max-sm:rounded-none max-sm:border-x-0 max-sm:px-1 md:px-7 md:py-6">
+        <div data-tour="busca" className="mb-3 flex gap-2 max-sm:px-3 sm:gap-3">
           <label className="relative flex-1">
             <Search
               size={16}
@@ -867,8 +883,18 @@ const Transactions = ({ session, familia }) => {
               value={filtros.busca}
               onChange={(e) => mudarFiltro({ busca: e.target.value })}
               placeholder="Buscar por descrição, categoria ou conta"
-              className="campo pl-10 text-sm"
+              className="campo pl-10 text-sm max-sm:placeholder:text-transparent"
             />
+            {/* No celular a busca é estreita e o texto de exemplo vira só
+                "Buscar" (prévia 27) */}
+            {!filtros.busca && (
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 left-10 flex items-center text-muda/80 sm:hidden"
+              >
+                Buscar
+              </span>
+            )}
           </label>
           <Button
             type="button"
@@ -877,7 +903,7 @@ const Transactions = ({ session, familia }) => {
             icon={<Upload size={16} />}
             title="Trazer os movimentos da conta pelo arquivo OFX ou CSV do banco"
             aria-label="Importar extrato"
-            className="!w-auto shrink-0 ring-1 ring-borda"
+            className="!w-auto shrink-0 ring-1 ring-borda max-sm:!px-3"
           >
             <span className="hidden sm:inline">Importar extrato</span>
           </Button>
@@ -888,7 +914,7 @@ const Transactions = ({ session, familia }) => {
             icon={<Download size={16} />}
             title="Baixar esta tabela, todos os lançamentos ou todos os seus dados"
             aria-label="Exportar"
-            className="!w-auto shrink-0 ring-1 ring-borda"
+            className="!w-auto shrink-0 ring-1 ring-borda max-sm:!px-3"
           >
             <span className="hidden sm:inline">Exportar</span>
           </Button>
@@ -899,16 +925,18 @@ const Transactions = ({ session, familia }) => {
             icon={<Trash2 size={16} />}
             title={`O que foi excluído fica ${DIAS_NA_LIXEIRA} dias na Lixeira e pode voltar`}
             aria-label="Lixeira"
-            className="!w-auto shrink-0 ring-1 ring-borda"
+            className="!w-auto shrink-0 ring-1 ring-borda max-sm:!px-3"
           />
         </div>
 
         {/* Filtros */}
         <div
           data-tour="filtros"
-          className="mb-4 flex flex-wrap items-center gap-3"
+          className="mb-4 grid grid-cols-2 gap-2 max-sm:px-3 sm:flex sm:flex-wrap sm:items-center sm:gap-3"
         >
-          <div className="flex overflow-hidden rounded-lg border border-borda">
+          {/* No celular (prévia 27): Todas/Entradas/Saídas na largura toda,
+              a categoria embaixo e conta e forma lado a lado */}
+          <div className="col-span-2 flex overflow-hidden rounded-lg border border-borda [&>button]:flex-1 sm:[&>button]:flex-none">
             {botaoTipo("todos", "Todas")}
             {botaoTipo("entrada", "Entradas")}
             {botaoTipo("saida", "Saídas")}
@@ -917,7 +945,7 @@ const Transactions = ({ session, familia }) => {
           <select
             value={filtros.categoria}
             onChange={(e) => mudarFiltro({ categoria: e.target.value })}
-            className={`${CAMPO} min-w-0 flex-1 sm:max-w-52 lg:min-w-44`}
+            className={`${CAMPO} col-span-2 min-w-0 flex-1 max-sm:!w-full sm:max-w-52 lg:min-w-44`}
           >
             <option value="">Todas as categorias</option>
             {categorias.map((c) => (
@@ -930,7 +958,7 @@ const Transactions = ({ session, familia }) => {
           <select
             value={filtros.conta}
             onChange={(e) => mudarFiltro({ conta: e.target.value })}
-            className={`${CAMPO} min-w-0 flex-1 sm:max-w-52 lg:min-w-44`}
+            className={`${CAMPO} min-w-0 flex-1 max-sm:!w-full sm:max-w-52 lg:min-w-44`}
           >
             <option value="">Todas as contas</option>
             {contasMes.map((c) => (
@@ -943,7 +971,7 @@ const Transactions = ({ session, familia }) => {
           <select
             value={filtros.forma}
             onChange={(e) => mudarFiltro({ forma: e.target.value })}
-            className={`${CAMPO} min-w-0 flex-1 sm:max-w-44 lg:min-w-44`}
+            className={`${CAMPO} min-w-0 flex-1 max-sm:!w-full sm:max-w-44 lg:min-w-44`}
           >
             <option value="">Todas as formas</option>
             {formasMes.map((f) => (
@@ -957,7 +985,7 @@ const Transactions = ({ session, familia }) => {
             <button
               type="button"
               onClick={() => setFiltros(FILTROS_VAZIOS)}
-              className="text-sm font-semibold text-ardosia hover:underline"
+              className="col-span-2 justify-self-start py-2 text-sm font-semibold text-ardosia hover:underline sm:py-0"
             >
               Limpar filtros
             </button>

@@ -37,7 +37,7 @@ function Chave({ ligada, rotulo, desabilitada, onClick }) {
       aria-label={rotulo}
       disabled={desabilitada}
       onClick={onClick}
-      className={`relative inline-flex h-6 w-10 shrink-0 items-center rounded-full transition disabled:opacity-60 ${
+      className={`relative inline-flex h-6 w-10 shrink-0 items-center rounded-full transition before:absolute before:-inset-x-1 before:-inset-y-2.5 disabled:opacity-60 ${
         ligada ? "bg-ardosia" : "bg-borda"
       }`}
     >

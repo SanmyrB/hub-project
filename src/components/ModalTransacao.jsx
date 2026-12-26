@@ -20,6 +20,7 @@ import {
 import { mensagemDaCategoria } from "../utils/orcamento";
 import { paraNumero } from "../utils/numero";
 import { hojeISO } from "../utils/datas";
+import DataPorExtenso from "./DataPorExtenso";
 import { plural } from "../utils/texto";
 // Sem o olho de ocultar: o valor da parcela vem do que a pessoa digitou
 import { brl } from "../utils/moeda";
@@ -226,6 +227,7 @@ function Formulario({ onFechar, onSalvo }) {
             required
             className="campo"
           />
+          <DataPorExtenso valor={form.data} />
         </Campo>
 
         <Campo label="Descrição">

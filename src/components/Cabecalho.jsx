@@ -51,30 +51,45 @@ export default function Cabecalho({
 
   return (
     <>
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-[1.75rem] font-medium leading-tight tracking-tight text-ardosia">
+      {/* No celular (prévia 26): título, olho, sino e conta na primeira
+          linha; o mês e os botões da página na segunda, na largura toda.
+          No computador fica tudo numa linha, como antes */}
+      <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-4 sm:gap-4">
+        {/* Sem min-w-0: o título que não cabe ao lado dos ícones (Metas e
+            investimentos num celular estreito) empurra os ícones para baixo */}
+        <div className="flex-1 sm:flex-initial">
+          <h1 className="text-2xl font-medium leading-tight tracking-tight text-ardosia sm:text-[1.75rem]">
             {tituloNaTela}
           </h1>
           {saudacao && <p className="text-sm text-muda">{oi.data}</p>}
         </div>
 
-        {/* Ordem da gravura: mês, olho, sino, ação principal e a conta */}
-        <div className="flex items-center gap-3">
-          {children}
-          {!semValores && <BotaoOlho />}
-          {!naFamilia && <SinoDeAvisos />}
-          {temAcao && (
-            <Button
-              onClick={() => setAberto(true)}
-              icon={<Plus size={18} />}
-              className="!w-auto hidden sm:inline-flex"
-              data-tour="acao"
-            >
-              {rotuloAcao}
-            </Button>
+        {/* Ordem da gravura: mês, olho, sino, ação principal e a conta.
+            No computador é um grupo só, como antes; no celular ("contents")
+            o mês desce para a última linha e os ícones ficam ao lado do título */}
+        <div className="contents sm:flex sm:items-center sm:gap-3">
+          {children && (
+            <div className="order-last flex w-full items-center gap-2 sm:contents">
+              {children}
+            </div>
           )}
-          <MenuUsuario session={session} />
+          {/* relative: no celular os painéis do sino e da conta se alinham
+              pela direita deste grupo, sem sair da tela */}
+          <div className="relative ml-auto flex items-center gap-2 sm:contents">
+            {!semValores && <BotaoOlho />}
+            {!naFamilia && <SinoDeAvisos />}
+            {temAcao && (
+              <Button
+                onClick={() => setAberto(true)}
+                icon={<Plus size={18} />}
+                className="!w-auto hidden sm:inline-flex"
+                data-tour="acao"
+              >
+                {rotuloAcao}
+              </Button>
+            )}
+            <MenuUsuario session={session} />
+          </div>
         </div>
       </header>
 

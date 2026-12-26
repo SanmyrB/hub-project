@@ -318,7 +318,9 @@ const Investments = ({ session, familia }) => {
         key={m.id}
         className="flex flex-col gap-3 rounded-xl border border-borda/60 bg-cartao px-6 py-6 md:px-7"
       >
-        <div className="flex items-center gap-2.5">
+        {/* No celular (prévia 29) a etiqueta desce para baixo do nome, que
+            fica com a linha inteira; o lápis fica ao lado do nome */}
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
           {m.icone && (
             <span aria-hidden="true" className="text-lg leading-none">
               {m.icone}
@@ -327,7 +329,7 @@ const Investments = ({ session, familia }) => {
           <h3 className="min-w-0 flex-1 text-[1.1875rem] font-medium leading-snug">
             {m.nome}
           </h3>
-          <div className="flex shrink-0 items-center gap-1">
+          <div className="order-last basis-full sm:order-none sm:basis-auto">
             <span className={ETIQUETA}>
               {m.prazo
                 ? `até ${mesAno(m.prazo)}`
@@ -335,15 +337,15 @@ const Investments = ({ session, familia }) => {
                   ? "em meses de gasto"
                   : "sem prazo"}
             </span>
-            <button
-              type="button"
-              onClick={() => setModal({ tipo: "meta", item: m })}
-              aria-label={`Editar ${m.nome}`}
-              className="rounded-full p-1.5 text-ardosia transition hover:bg-celeste/25"
-            >
-              <Pencil size={15} />
-            </button>
           </div>
+          <button
+            type="button"
+            onClick={() => setModal({ tipo: "meta", item: m })}
+            aria-label={`Editar ${m.nome}`}
+            className="-my-1 shrink-0 rounded-full p-2.5 text-ardosia transition hover:bg-celeste/25 sm:my-0 sm:-ml-1.5 sm:p-1.5"
+          >
+            <Pencil size={15} />
+          </button>
         </div>
 
         <p className="mt-1 font-titulo text-[2rem] font-medium leading-tight tabular-nums text-ardosia">
@@ -926,23 +928,23 @@ const Investments = ({ session, familia }) => {
             caberem numa linha ao lado do avatar */}
         {/* Como na gravura (dez/2026): Novo aporte secundário e Nova meta
             (ou Nova aplicação) como o botão principal */}
-        <div data-tour="botoes" className="flex gap-2">
+        <div data-tour="botoes" className="flex flex-1 gap-2 sm:flex-none">
           <button
             type="button"
-            className={botaoSec}
+            className={`${botaoSec} flex-1 justify-center sm:flex-none`}
             aria-label="Novo aporte"
             title="Novo aporte"
             onClick={() => setModal({ tipo: "movimento" })}
           >
             <Plus size={16} />
-            <span className="hidden sm:inline">Novo aporte</span>
+            Novo aporte
           </button>
           <Button
             onClick={() =>
               setModal({ tipo: aba === "metas" ? "meta" : "aplicacao" })
             }
             icon={<Plus size={18} />}
-            className="!w-auto"
+            className="!w-auto flex-1 sm:flex-none"
           >
             {aba === "metas" ? "Nova meta" : "Nova aplicação"}
           </Button>

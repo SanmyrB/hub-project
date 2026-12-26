@@ -36,8 +36,11 @@ export default function LembreteDoisFatores({ session }) {
             <ShieldCheck size={18} className="mt-0.5 shrink-0 text-ardosia" aria-hidden />
             <span>
               <strong>Proteja a sua conta:</strong> ative a verificação em duas
-              etapas. Leva um minuto e impede que alguém entre só com a sua
-              senha.
+              etapas.{" "}
+              {/* No celular a explicação sai, para o lembrete não ocupar meia tela (prévia 26) */}
+              <span className="hidden sm:inline">
+                Leva um minuto e impede que alguém entre só com a sua senha.
+              </span>
             </span>
           </span>
           <span className="flex shrink-0 gap-3">

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, CircleAlert } from "lucide-react";
 import Button from "./button";
+import DataPorExtenso from "./DataPorExtenso";
 import Esqueleto from "./Esqueleto";
 import FaixaDeErro from "./FaixaDeErro";
 import useAcao from "../hooks/useAcao";
@@ -284,6 +285,7 @@ export default function SaldoDaCasa({ familia, versao = 0 }) {
                 onChange={(e) => setForm((f) => ({ ...f, data: e.target.value }))}
                 className="campo campo-pequeno bg-cartao"
               />
+              <DataPorExtenso valor={form.data} />
             </label>
           </div>
           <p className="text-sm text-muda">

@@ -368,7 +368,7 @@ function PainelDaFamilia({ familia }) {
         <button
           type="button"
           onClick={() => setSaindo(true)}
-          className="self-start text-sm font-semibold text-erro underline-offset-2 hover:underline"
+          className="-my-2 self-start py-2 text-sm font-semibold text-erro underline-offset-2 hover:underline"
         >
           Sair da Família
         </button>

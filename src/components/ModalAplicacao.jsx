@@ -4,6 +4,7 @@ import Campo from "./Campo";
 import ConfirmarAcao from "./ConfirmarAcao";
 import Button from "./button";
 import Seletor from "./Seletor";
+import DataPorExtenso from "./DataPorExtenso";
 import useEnvio from "../hooks/useEnvio";
 import { atualizarAplicacao, criarAplicacao } from "../services/investimentos";
 import {
@@ -190,6 +191,7 @@ function Formulario({ aplicacao, onFechar, onSalvo }) {
                 onChange={mudar}
                 className="campo"
               />
+              <DataPorExtenso valor={form.vencimento} />
             </Campo>
           )}
           <p className="rounded-lg bg-nevoa px-3 py-2 text-sm text-muda">

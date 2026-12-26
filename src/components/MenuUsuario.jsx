@@ -63,7 +63,7 @@ export default function MenuUsuario({ session }) {
   }
 
   return (
-    <div ref={caixa} className="relative">
+    <div ref={caixa} className="sm:relative">
       <button
         type="button"
         onClick={() => setAberto((a) => !a)}
@@ -78,7 +78,7 @@ export default function MenuUsuario({ session }) {
       {aberto && (
         <div
           role="menu"
-          className="absolute right-0 top-full z-40 mt-3 w-72 rounded-2xl bg-cartao p-2 shadow-xl ring-1 ring-borda/60"
+          className="absolute right-0 top-full z-40 mt-3 w-72 max-w-[calc(100vw-2rem)] rounded-2xl bg-cartao p-2 shadow-xl ring-1 ring-borda/60"
         >
           <div className="px-3 py-2">
             <p className="truncate font-semibold text-grafite">{nome}</p>

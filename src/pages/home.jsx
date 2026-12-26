@@ -63,7 +63,7 @@ const HomePage = ({ session }) => {
             <button
               type="button"
               onClick={() => espacos.escolher(espacos.individual)}
-              className="shrink-0 font-semibold underline underline-offset-2"
+              className="-my-2 shrink-0 py-2 font-semibold underline underline-offset-2"
             >
               Ver as minhas
             </button>

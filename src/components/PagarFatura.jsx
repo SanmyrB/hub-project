@@ -2,6 +2,7 @@ import { useState } from "react";
 import { TriangleAlert } from "lucide-react";
 import Button from "./button";
 import Janela from "./Janela";
+import DataPorExtenso from "./DataPorExtenso";
 import { pagarFatura } from "../services/searchCards";
 import { faltaPagar } from "../utils/cartao";
 import { dataBR, hojeISO } from "../utils/datas";
@@ -87,6 +88,7 @@ function Formulario({ fatura, cartao, carteiras, onFechar, onPago }) {
               required
               className="campo"
             />
+            <DataPorExtenso valor={data} />
           </label>
         </div>
 

@@ -116,7 +116,7 @@ export default function SinoDeAvisos() {
   const n = naoLidos(lista);
 
   return (
-    <div ref={caixa} className="relative">
+    <div ref={caixa} className="sm:relative">
       <BotaoRedondo
         onClick={abrir}
         aria-haspopup="dialog"

@@ -18,11 +18,12 @@ export default function SeletorMes({ ano, mes, onChange, min, max }) {
 
   // "Novembro de 2026" (o "capitalize" do CSS deixava "Novembro De 2026")
   const nome = maiuscula(mesPorExtenso(mesParaData(ano, mes)));
+  // No celular a seta tem 40px, do tamanho de um dedo (prévia 26)
   const seta =
-    "rounded-full p-1.5 text-ardosia transition hover:bg-superficie disabled:opacity-30 disabled:hover:bg-transparent";
+    "flex size-10 shrink-0 items-center justify-center rounded-full text-ardosia transition hover:bg-superficie disabled:opacity-30 disabled:hover:bg-transparent sm:size-auto sm:p-1.5";
 
   return (
-    <div className="flex h-10 items-center gap-1 rounded-lg border border-borda bg-cartao px-1.5">
+    <div className="flex h-12 min-w-0 flex-1 items-center justify-between gap-1 rounded-lg border border-borda bg-cartao px-1 sm:h-10 sm:flex-none sm:px-1.5">
       <button
         type="button"
         onClick={() => mover(-1)}

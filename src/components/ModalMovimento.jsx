@@ -3,6 +3,7 @@ import Janela from "./Janela";
 import Campo from "./Campo";
 import Button from "./button";
 import Seletor from "./Seletor";
+import DataPorExtenso from "./DataPorExtenso";
 import useEnvio from "../hooks/useEnvio";
 import useMoeda from "../hooks/useMoeda";
 import {
@@ -260,6 +261,7 @@ function Formulario({
               required
               className="campo"
             />
+            <DataPorExtenso valor={form.data} />
           </Campo>
           {cotas ? (
             <Campo
@@ -312,6 +314,7 @@ function Formulario({
                     required
                     className="campo"
                   />
+                  <DataPorExtenso valor={form.data} />
                 </Campo>
                 <Campo label={apl.classe === "cripto" ? "Quantidade" : "Cotas"}>
                   <input
@@ -355,6 +358,7 @@ function Formulario({
                   required
                   className="campo"
                 />
+                <DataPorExtenso valor={form.data} />
               </Campo>
               <Campo label="Valor (R$)">
                 <input

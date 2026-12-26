@@ -122,6 +122,23 @@
 
 /* Campos de texto, número, data e select dos formulários. Variações por
    utilitário, que valem mais que esta classe: "campo campo-pequeno bg-cartao". */
+/* No celular, campo com letra menor que 16px faz o iPhone dar zoom na
+   tela ao tocar nele (prévia 30). Os campos de letra pequena ficam com 16px
+   até 639px de largura e no celular deitado (tela de toque com até 500px de
+   altura, que passa dos 639px de largura). Tablet e computador não mudam */
+@media (max-width: 639px), (pointer: coarse) and (max-height: 500px) {
+  input.text-sm,
+  input.text-xs,
+  input.campo-pequeno,
+  select.text-sm,
+  select.text-xs,
+  select.campo-pequeno,
+  textarea.text-sm,
+  textarea.campo-pequeno {
+    font-size: 1rem;
+  }
+}
+
 @layer components {
   .campo {
     @apply h-11 w-full rounded-lg border border-borda bg-superficie px-3.5 text-grafite focus:outline-none focus:ring-4 focus:ring-celeste/60 disabled:opacity-50;

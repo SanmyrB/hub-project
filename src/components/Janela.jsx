@@ -30,9 +30,13 @@ export default function Janela({
     abertas.push(eu);
     const esc = (e) => e.key === "Escape" && abertas.at(-1) === eu && fechar();
     window.addEventListener("keydown", esc);
+    // A página de trás não rola com a janela aberta (no celular, o dedo
+    // arrastava a página junto)
+    document.documentElement.style.overflow = "hidden";
     return () => {
       window.removeEventListener("keydown", esc);
       abertas.splice(abertas.indexOf(eu), 1);
+      if (!abertas.length) document.documentElement.style.overflow = "";
     };
   }, [aberto]);
 
@@ -46,7 +50,7 @@ export default function Janela({
         role="dialog"
         aria-modal="true"
         aria-label={titulo}
-        className={`max-h-[95vh] w-full ${largura} overflow-y-auto overflow-x-hidden rounded-t-2xl bg-cartao p-6 shadow-xl sm:rounded-2xl`}
+        className={`max-h-[95vh] w-full supports-[height:100dvh]:max-h-[95dvh] ${largura} overflow-y-auto overflow-x-hidden overscroll-contain rounded-t-2xl bg-cartao p-6 shadow-xl sm:rounded-2xl`}
       >
         <div className="mb-5 flex items-center justify-between">
           <div>
@@ -60,7 +64,7 @@ export default function Janela({
             type="button"
             onClick={onFechar}
             aria-label="Fechar"
-            className="rounded-full p-1 text-muda hover:bg-nevoa"
+            className="-m-2 rounded-full p-2.5 text-muda hover:bg-nevoa sm:m-0 sm:p-1"
           >
             <X size={20} />
           </button>

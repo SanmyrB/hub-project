@@ -83,8 +83,10 @@ const GRADE =
   "lg:grid lg:grid-cols-[minmax(0,1fr)_10rem_9rem_minmax(0,1.4fr)_2.25rem] lg:items-center lg:gap-x-4";
 
 // Realizado | barra | quanto resta (dentro da coluna "Realizado")
+// No celular (prévia 28): realizado e quanto resta na mesma linha e a
+// barra embaixo, na largura toda; no computador, as três colunas
 const GRADE_ANDAMENTO =
-  "grid grid-cols-[6.5rem_minmax(3rem,1fr)_8.5rem] items-center gap-x-4";
+  "grid grid-cols-[auto_auto] justify-between items-center gap-x-4 gap-y-1.5 sm:grid-cols-[6.5rem_minmax(3rem,1fr)_8.5rem] sm:justify-normal sm:gap-y-0";
 
 const VALOR_INVALIDO = "Valor inválido. Use, por exemplo, 1.250,00.";
 
@@ -251,14 +253,14 @@ function Andamento({ item, modo }) {
   return (
     <div className={GRADE_ANDAMENTO}>
       <span
-        className={`text-right text-sm tabular-nums ${
+        className={`text-left text-sm tabular-nums sm:text-right ${
           passou ? "font-semibold text-erro" : "text-grafite"
         }`}
       >
         {brl(realizado)}
         <span className="sr-only"> de {brl(orcado)}</span>
       </span>
-      <div className="relative h-1 rounded-full bg-borda/30">
+      <div className="relative col-span-2 row-start-2 h-1 rounded-full bg-borda/30 sm:col-span-1 sm:row-start-auto">
         <div
           className={`absolute inset-y-0 left-0 rounded-full transition-all ${COR_DA_BARRA[situacao]}`}
           style={{ width: largura }}
@@ -323,7 +325,7 @@ function NumeroDoTopo({
 function LinhaDoOrcado({ antes, orcado, depois = "" }) {
   const { brl } = useMoeda();
   return (
-    <dd className="mt-0.5 truncate text-sm italic text-muda">
+    <dd className="mt-0.5 text-sm italic text-muda sm:truncate">
       {antes}{" "}
       <span className="font-semibold not-italic tabular-nums text-grafite">
         {brl(orcado)}
@@ -970,10 +972,11 @@ const Budget = ({ session }) => {
           variante="secundario"
           onClick={() => setVerCategorias(true)}
           icon={<Tags size={18} />}
-          className="!w-auto"
+          className="!w-auto h-12 shrink-0 sm:h-auto"
           data-tour="categorias"
+          aria-label="Categorias"
         >
-          Categorias
+          <span className="hidden sm:inline">Categorias</span>
         </Button>
       </Cabecalho>
 
@@ -995,7 +998,7 @@ const Budget = ({ session }) => {
 
       <dl
         data-tour="indicadores"
-        className={`grid grid-cols-2 gap-x-6 gap-y-6 rounded-xl border border-borda/60 bg-cartao px-6 py-5 md:px-7 lg:gap-x-0 lg:[&>div+div]:border-l lg:[&>div+div]:border-borda/45 lg:[&>div+div]:pl-6 lg:[&>div]:pr-6 ${
+        className={`grid grid-cols-1 gap-y-4 rounded-xl border border-borda/60 bg-cartao px-6 py-5 max-sm:[&>div+div]:border-t max-sm:[&>div+div]:border-borda/45 max-sm:[&>div+div]:pt-4 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-6 md:px-7 lg:gap-x-0 lg:[&>div+div]:border-l lg:[&>div+div]:border-borda/45 lg:[&>div+div]:pl-6 lg:[&>div]:pr-6 ${
           naFamilia ? "lg:max-w-2xl" : "lg:grid-cols-4"
         }`}
       >
@@ -1138,7 +1141,10 @@ const Budget = ({ session }) => {
         </div>
         {categoriasOk && secoes.length > 0 && (
           <span className="text-sm italic text-muda">
-            Clique no valor orçado para mudar.
+            {/* No celular se toca, não se clica (prévia 28) */}
+            <span className="sm:hidden">Toque</span>
+            <span className="hidden sm:inline">Clique</span> no valor orçado
+            para mudar.
           </span>
         )}
       </div>

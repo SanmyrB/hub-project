@@ -85,10 +85,10 @@ export default function Sidebar({ espacos }) {
 
       <aside
         id="menu-lateral"
-        className={`fixed inset-y-0 left-0 z-50 flex h-screen w-64 shrink-0 flex-col border-r border-borda/55 bg-cartao px-4 py-6 shadow-md lg:shadow-none
+        className={`fixed inset-y-0 left-0 z-50 flex w-64 shrink-0 flex-col overflow-hidden border-r border-borda/55 bg-cartao px-4 py-6 shadow-md lg:shadow-none
           transition-transform duration-200
           ${aberto ? "translate-x-0" : "-translate-x-full"}
-          lg:sticky lg:top-0 lg:w-56 lg:translate-x-0 xl:w-64`}
+          lg:sticky lg:top-0 lg:h-screen lg:w-56 lg:translate-x-0 xl:w-64`}
       >
         <div className="mb-6 flex items-center justify-between gap-2 px-2.5">
           <Marca onde="barra" />
@@ -149,7 +149,7 @@ export default function Sidebar({ espacos }) {
         {/* Sair fica no menu da conta (círculo com a inicial, MenuUsuario) */}
         {/* Em duas linhas desde o "Quem faz" (prévia 22): com ele, não cabe
             numa linha só na largura da barra com letra 11px */}
-        <div className="shrink-0 px-1 text-[0.6875rem] leading-relaxed text-muda">
+        <div className="shrink-0 px-1 text-xs leading-relaxed text-muda lg:text-[0.6875rem] [&>p]:items-center [&_a]:inline-block [&_a]:py-1.5 [&_button]:py-1.5 lg:[&_a]:py-0 lg:[&_button]:py-0">
           <p>© A Par 2026</p>
           <p className="flex gap-x-1.5 whitespace-nowrap">
             <NavLink

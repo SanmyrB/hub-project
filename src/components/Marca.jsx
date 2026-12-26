@@ -19,7 +19,8 @@ export default function Marca({ onde = "entrada" }) {
       >
         A
       </span>
-      <span className="font-titulo text-[1.2rem] font-medium text-ardosia">
+      {/* translate="no": a tradução automática do navegador não troca o nome */}
+      <span translate="no" className="font-titulo text-[1.2rem] font-medium text-ardosia">
         A Par
       </span>
     </div>
