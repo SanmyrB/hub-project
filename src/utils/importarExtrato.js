@@ -17,8 +17,11 @@
 // As categorias são as do espaço da pessoa ({ id, nome, tipo }): a
 // sugestão de utils/importacao.js (uma chave do modelo) vale se ela tiver
 // uma categoria com o mesmo nome do modelo.
+// Antes da sugestão vem a categoria da última vez que a mesma descrição
+// apareceu nos lançamentos (utils/lembrarCategoria.js, plano de ação 5.5).
 // ---------------------------------------------------------------------
 import { CATEGORIA_FATURA, classificar, ehTransferencia } from "./importacao";
+import { categoriaLembrada } from "./lembrarCategoria";
 import { CATEGORIAS_PADRAO } from "./primeiroAcesso";
 import { normalizar } from "./texto";
 
@@ -98,9 +101,14 @@ export function classificarParaImportar(m, { titular, temCartao }) {
 }
 
 // Grupos para a tela de revisão, do maior total para o menor:
-// [{ chave, rotulo, tipo, fora, motivo, sugestao, qtd, total, linhas }]
-// total em centavos, positivo; linhas = movimentos do grupo
+// [{ chave, rotulo, tipo, fora, motivo, sugestao, lembrada, qtd, total,
+//    linhas }]
+// total em centavos, positivo; linhas = movimentos do grupo; lembrada: a
+// categoria da última vez ({ categoriaId, data }) de alguma linha do grupo,
+// a mais recente, ou null. opcoes: { titular, temCartao } e, para lembrar,
+// lembranca (utils/lembrarCategoria.js, montarLembranca) e categorias.
 export function agruparParaImportar(extrato, opcoes) {
+  const { lembranca, categorias = [] } = opcoes;
   const mapa = new Map();
   for (const m of extrato.movimentos) {
     const c = classificarParaImportar(m, opcoes);
@@ -111,6 +119,7 @@ export function agruparParaImportar(extrato, opcoes) {
       fora: c.fora,
       motivo: c.motivo,
       sugestao: c.sugestao,
+      lembrada: null,
       qtd: 0,
       total: 0,
       linhas: [],
@@ -118,6 +127,11 @@ export function agruparParaImportar(extrato, opcoes) {
     g.qtd += 1;
     g.total += Math.abs(m.valor);
     g.linhas.push({ ...m, forma: c.forma });
+    if (!c.fora) {
+      const achada = categoriaLembrada(lembranca, m.descricao, c.tipo, categorias);
+      if (achada && (!g.lembrada || achada.data > g.lembrada.data))
+        g.lembrada = achada;
+    }
     mapa.set(c.grupo, g);
   }
   return [...mapa.values()].sort((a, b) => b.total - a.total);
@@ -135,7 +149,7 @@ export function categoriaSugerida(sugestao, tipo, categorias) {
 }
 
 // O que a pessoa escolheu para o grupo:
-//   escolhas[chave]: undefined = a sugestão | null = sem categoria |
+//   escolhas[chave]: undefined = a da última vez ou a sugestão | null = sem categoria |
 //   id da categoria | FORA = não importar
 // Devolve { fora, categoriaId }.
 export function escolhaDoGrupo(grupo, escolhas, categorias) {
@@ -145,7 +159,9 @@ export function escolhaDoGrupo(grupo, escolhas, categorias) {
   if (escolha === undefined)
     return {
       fora: false,
-      categoriaId: categoriaSugerida(grupo.sugestao, grupo.tipo, categorias),
+      categoriaId:
+        grupo.lembrada?.categoriaId ??
+        categoriaSugerida(grupo.sugestao, grupo.tipo, categorias),
     };
   const existe = categorias.some(
     (c) => c.id === escolha && c.tipo === grupo.tipo,

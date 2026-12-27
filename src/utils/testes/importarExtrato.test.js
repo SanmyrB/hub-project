@@ -9,6 +9,7 @@ import {
   mencionaOTitular,
   montarLancamentos,
 } from "../importarExtrato";
+import { montarLembranca } from "../lembrarCategoria";
 
 const TITULAR = "Ana Maria Souza";
 const mov = (ordem, data, valor, tipo, contraparte = "") => ({
@@ -73,6 +74,62 @@ describe("agruparParaImportar", () => {
       ["PADARIA X", 2, 2500],
     ]);
     expect(grupos[1].linhas.map((l) => l.forma)).toEqual(["debito", "debito"]);
+  });
+});
+
+describe("como da última vez (plano de ação 5.5)", () => {
+  const opcoes = { titular: TITULAR, temCartao: true, categorias: CATEGORIAS };
+  // Novembro já importado: a padaria foi para Restaurantes (o nome sugere
+  // Mercado), o Pix da empresa para Salário
+  const lembranca = montarLembranca([
+    { descricao: "COMPRA - PADARIA X", tipo: "saida", categoria_id: 1, data: "2026-11-03" },
+    { descricao: "COMPRA - PADARIA X", tipo: "saida", categoria_id: 3, data: "2026-11-17" },
+    { descricao: "PIX RECEBIDO - EMPRESA EXEMPLO", tipo: "entrada", categoria_id: 2, data: "2026-11-04" },
+    { descricao: "PAGAMENTO DE FATURA", tipo: "saida", categoria_id: 4, data: "2026-11-10" },
+  ]);
+  const extrato = {
+    movimentos: [
+      mov(0, "2026-12-03", -1850, "COMPRA", "PADARIA X"),
+      mov(1, "2026-12-04", 620000, "PIX RECEBIDO", "EMPRESA EXEMPLO"),
+      mov(2, "2026-12-10", -80000, "PAGAMENTO DE FATURA"),
+      mov(3, "2026-12-12", -3000, "COMPRA", "SUPERMERCADO Y"),
+      mov(4, "2026-12-17", -1590, "COMPRA", "PADARIA X"),
+    ],
+  };
+  const grupos = agruparParaImportar(extrato, { ...opcoes, lembranca });
+  const grupo = (rotulo) => grupos.find((g) => g.rotulo === rotulo);
+
+  it("o grupo traz a categoria da última vez, que vale mais que o palpite pelo nome", () => {
+    expect(grupo("PADARIA X").lembrada).toEqual({ categoriaId: 3, data: "2026-11-17" });
+    expect(escolhaDoGrupo(grupo("PADARIA X"), {}, CATEGORIAS)).toEqual({ fora: false, categoriaId: 3 });
+    expect(grupo("EMPRESA EXEMPLO").lembrada.categoriaId).toBe(2);
+  });
+
+  it("descrição nova fica com o palpite pelo nome; o que fica de fora não lembra", () => {
+    expect(grupo("SUPERMERCADO Y").lembrada).toBeNull();
+    expect(escolhaDoGrupo(grupo("SUPERMERCADO Y"), {}, CATEGORIAS).categoriaId).toBe(1);
+    expect(grupos.find((g) => g.fora === "fatura").lembrada).toBeNull();
+  });
+
+  it("a escolha na tela vale mais que a lembrança", () => {
+    const g = grupo("PADARIA X");
+    expect(escolhaDoGrupo(g, { [g.chave]: 1 }, CATEGORIAS).categoriaId).toBe(1);
+    expect(escolhaDoGrupo(g, { [g.chave]: null }, CATEGORIAS).categoriaId).toBeNull();
+  });
+
+  it("os lançamentos saem com a categoria da última vez", () => {
+    const linhas = montarLancamentos(grupos, { escolhas: {}, categorias: CATEGORIAS, carteiraId: 7 });
+    expect(linhas.map((l) => [l.data, l.categoria_id])).toEqual([
+      ["2026-12-03", 3],
+      ["2026-12-04", 2],
+      ["2026-12-12", 1],
+      ["2026-12-17", 3],
+    ]);
+  });
+
+  it("sem lembrança, tudo como antes", () => {
+    const semLembrar = agruparParaImportar(extrato, opcoes);
+    expect(semLembrar.every((g) => g.lembrada === null)).toBe(true);
   });
 });
 

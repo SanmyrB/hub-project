@@ -3,8 +3,9 @@
 // Quatro etapas na mesma janela:
 //   arquivo: a conta que recebe e o arquivo OFX ou CSV;
 //   colunas: só quando o app não reconhece as colunas do CSV;
-//   revisao: os grupos com a categoria, o que já está no app e o que fica
-//            de fora (utils/importarExtrato.js);
+//   revisao: os grupos com a categoria (a da última vez, a sugerida pelo
+//            nome ou a escolher), o que já está no app e o que fica de
+//            fora (utils/importarExtrato.js);
 //   pronto:  quantos entraram.
 // O arquivo é lido no navegador (utils/arquivoDoExtrato.js) e o extrato
 // fica só na memória desta janela: fechar ou recarregar a página começa do
@@ -24,10 +25,11 @@ import Janela from "./Janela";
 import useMoeda from "../hooks/useMoeda";
 import {
   buscarLancamentos,
+  buscarLembrancas,
   criarLancamentosImportados,
 } from "../services/searchData";
 import { ACEITOS, LIMITE_MB, lerArquivoDoExtrato } from "../utils/arquivoDoExtrato";
-import { dataBR, diaMes, somarDias } from "../utils/datas";
+import { dataBR, diaMes, hojeISO, somarDias } from "../utils/datas";
 import { mensagemDoErro } from "../utils/erros";
 import {
   FORA,
@@ -37,6 +39,7 @@ import {
   escolhaDoGrupo,
   montarLancamentos,
 } from "../utils/importarExtrato";
+import { desdeDaLembranca, montarLembranca } from "../utils/lembrarCategoria";
 import { DIAS_NA_LIXEIRA } from "../utils/lixeira";
 import { plural } from "../utils/texto";
 
@@ -70,7 +73,7 @@ function Importar({
   const [carteiraId, setCarteiraId] = useState(carteiras[0]?.id ?? null);
   const [arquivo, setArquivo] = useState(null);
   const [colunas, setColunas] = useState(null); // o que lerCsv não reconheceu
-  const [lido, setLido] = useState(null); // { extrato, existentes }
+  const [lido, setLido] = useState(null); // { extrato, existentes, lembranca }
   const [lendo, setLendo] = useState(false);
   const [erro, setErro] = useState("");
   const [resultado, setResultado] = useState(null);
@@ -92,18 +95,26 @@ function Importar({
         } else setErro(err.message || "Não foi possível ler o arquivo.");
         return;
       }
-      // O que já está na conta no período do extrato (para não duplicar)
-      let existentes;
+      // O que já está na conta no período do extrato (para não duplicar) e
+      // as categorias da última vez (plano de ação 5.5). Sem a lembrança, a
+      // importação segue com a sugestão pelo nome.
+      let existentes, lembrancas;
       try {
-        existentes = await buscarLancamentos(
-          extrato.periodo.inicio,
-          somarDias(extrato.periodo.fim, 1),
-        );
+        [existentes, lembrancas] = await Promise.all([
+          buscarLancamentos(
+            extrato.periodo.inicio,
+            somarDias(extrato.periodo.fim, 1),
+          ),
+          buscarLembrancas(desdeDaLembranca(hojeISO())).catch((err) => {
+            console.error(err);
+            return [];
+          }),
+        ]);
       } catch (err) {
         setErro(mensagemDoErro(err, "conferir os lançamentos da conta"));
         return;
       }
-      setLido({ extrato, existentes });
+      setLido({ extrato, existentes, lembranca: montarLembranca(lembrancas) });
       setEtapa("revisao");
     } finally {
       setLendo(false);
@@ -179,6 +190,7 @@ function Importar({
         <RevisaoDoExtrato
           extrato={lido.extrato}
           existentes={lido.existentes}
+          lembranca={lido.lembranca}
           carteiraId={carteiraId}
           temCartao={temCartao}
           categorias={categorias}
@@ -481,6 +493,7 @@ export function EscolherColunas({ colunas, lendo, erro, onVoltar, onContinuar })
 export function RevisaoDoExtrato({
   extrato,
   existentes,
+  lembranca,
   carteiraId,
   temCartao,
   categorias,
@@ -508,9 +521,9 @@ export function RevisaoDoExtrato({
             (m) => !repetidos.has(m.ordem) || incluidos.has(m.ordem),
           ),
         },
-        { titular, temCartao },
+        { titular, temCartao, lembranca, categorias },
       ),
-    [extrato, repetidos, incluidos, titular, temCartao],
+    [extrato, repetidos, incluidos, titular, temCartao, lembranca, categorias],
   );
   const linhas = useMemo(
     () =>
@@ -524,11 +537,13 @@ export function RevisaoDoExtrato({
     [grupos, escolhas, categorias, carteiraId, repetidos, incluidos],
   );
 
-  // Separados pela sugestão (e não pela escolha), para o grupo não mudar de
-  // lugar enquanto a pessoa escolhe a categoria
+  // Separados pela categoria da última vez e pela sugestão (e não pela
+  // escolha), para o grupo não mudar de lugar enquanto a pessoa escolhe
   const sugerida = (g) => categoriaSugerida(g.sugestao, g.tipo, categorias);
-  const pendentes = grupos.filter((g) => !g.fora && sugerida(g) == null);
-  const prontos = grupos.filter((g) => !g.fora && sugerida(g) != null);
+  const novos = grupos.filter((g) => !g.fora && !g.lembrada);
+  const pendentes = novos.filter((g) => sugerida(g) == null);
+  const prontos = novos.filter((g) => sugerida(g) != null);
+  const lembrados = grupos.filter((g) => !g.fora && g.lembrada);
   const deFora = grupos.filter((g) => g.fora);
   const duplicados = extrato.movimentos.filter((m) => repetidos.has(m.ordem));
 
@@ -605,8 +620,17 @@ export function RevisaoDoExtrato({
       />
       <SecaoDeGrupos
         titulo={`Já sugerimos (${prontos.length})`}
-        texto="Confira e troque se precisar."
+        texto="Pelo nome. Confira e troque se precisar."
         grupos={prontos}
+        escolhas={escolhas}
+        categorias={categorias}
+        reais={reais}
+        escolher={escolher}
+      />
+      <SecaoDeGrupos
+        titulo={`Como da última vez (${lembrados.length})`}
+        texto="Você já deu categoria a estes antes. Se trocar aqui, a próxima importação segue a troca."
+        grupos={lembrados}
         escolhas={escolhas}
         categorias={categorias}
         reais={reais}
@@ -772,6 +796,7 @@ function SecaoDeGrupos({ titulo, texto, grupos, escolhas, categorias, reais, esc
                   <span className="text-xs text-muda">
                     {g.tipo === "entrada" ? "Entrada" : "Saída"} ·{" "}
                     {plural(g.qtd, "vez", "vezes")} · {reais(g.total)} ·{" "}
+                    {g.lembrada && `última vez em ${diaMes(g.lembrada.data)} · `}
                     <span className="underline underline-offset-2">
                       ver datas
                     </span>

@@ -76,6 +76,7 @@ const DEZ = ["2026-12-01", "2027-01-01"];
 const ARGUMENTOS = {
   buscarLancamentos: DEZ,
   buscarLancamentosDoMes: DEZ,
+  buscarLembrancas: ["2025-12-01"],
   buscarTransacoes: DEZ,
   buscarGastosEntre: ["2026-06-01", "2026-12-01"],
   buscarSaldoAte: ["2027-01-01"],

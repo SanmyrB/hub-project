@@ -5,6 +5,7 @@ import Button from "./button";
 import useEnvio from "../hooks/useEnvio";
 import {
   buscarCategoriasAtivas,
+  buscarLembrancas,
   criarCompraParcelada,
   criarLancamento,
 } from "../services/searchData";
@@ -19,7 +20,12 @@ import {
 } from "../utils/formularios";
 import { mensagemDaCategoria } from "../utils/orcamento";
 import { paraNumero } from "../utils/numero";
-import { hojeISO } from "../utils/datas";
+import { diaMes, hojeISO } from "../utils/datas";
+import {
+  aplicarLembranca,
+  desdeDaLembranca,
+  montarLembranca,
+} from "../utils/lembrarCategoria";
 import DataPorExtenso from "./DataPorExtenso";
 import { plural } from "../utils/texto";
 // Sem o olho de ocultar: o valor da parcela vem do que a pessoa digitou
@@ -36,7 +42,11 @@ const vazio = () => ({
   forma_pagamento: "debito",
   cartao_id: "",
   parcelas: 1,
+  // A categoria veio da última vez que a descrição foi usada (plano de ação
+  // 5.5): { categoriaId, data } ou null. Escolher outra categoria desliga.
+  lembrada: null,
 });
+
 
 // Opção da lista de categorias que abre o "Nova categoria" dentro da janela
 const NOVA_CATEGORIA = "__nova__";
@@ -55,6 +65,8 @@ function Formulario({ onFechar, onSalvo }) {
   const [categorias, setCategorias] = useState([]);
   const [carteiras, setCarteiras] = useState([]);
   const [cartoes, setCartoes] = useState([]);
+  // As categorias da última vez de cada descrição (Map, utils/lembrarCategoria.js)
+  const [lembranca, setLembranca] = useState(null);
   // Quantas foram salvas desde que a janela abriu
   const [lancadas, setLancadas] = useState(0);
   // Categoria nova sendo criada aqui: { nome, classificacao } ou null
@@ -75,6 +87,10 @@ function Formulario({ onFechar, onSalvo }) {
         setCartoes(cs);
       })
       .catch(console.error);
+    // Sem a lembrança, a janela funciona igual: a pessoa escolhe a categoria
+    buscarLembrancas(desdeDaLembranca(hojeISO()))
+      .then((ls) => setLembranca(montarLembranca(ls)))
+      .catch(console.error);
   }, []);
 
   const mudar = (e) => {
@@ -83,6 +99,10 @@ function Formulario({ onFechar, onSalvo }) {
   };
 
   const set = (campos) => setForm((p) => ({ ...p, ...campos }));
+
+  // Descrição e tipo passam pela lembrança da categoria
+  const lembrar = (campos) =>
+    setForm((p) => aplicarLembranca({ ...p, ...campos }, lembranca, categorias));
 
   // Crédito e Pix só aparecem na saída; a entrada fica como débito
   const credito = form.tipo === "saida" && form.forma_pagamento === "credito";
@@ -139,6 +159,7 @@ function Formulario({ onFechar, onSalvo }) {
         descricao: "",
         valor: "",
         categoria_id: "",
+        lembrada: null,
         parcelas: 1,
       }));
       descricaoRef.current?.focus();
@@ -149,7 +170,7 @@ function Formulario({ onFechar, onSalvo }) {
     if (e.target.value === NOVA_CATEGORIA) {
       setErroCat("");
       setNovaCat({ nome: "", classificacao: "essencial" });
-    } else mudar(e);
+    } else set({ categoria_id: e.target.value, lembrada: null });
   }
 
   // Cria a categoria sem sair da janela e já a deixa escolhida
@@ -168,7 +189,7 @@ function Formulario({ onFechar, onSalvo }) {
       setCategorias((cs) =>
         [...cs, cat].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR")),
       );
-      set({ categoria_id: String(cat.id) });
+      set({ categoria_id: String(cat.id), lembrada: null });
       setNovaCat(null);
       avisar("Categoria criada");
     }, mensagemDaCategoria);
@@ -194,15 +215,17 @@ function Formulario({ onFechar, onSalvo }) {
       onFechar={onFechar}
     >
       <form onSubmit={salvar} className="flex flex-col gap-4">
-        {/* Entrada / Saída (trocar o tipo limpa a categoria) */}
+        {/* Entrada / Saída (trocar o tipo limpa a categoria ou traz a da
+            última vez para a descrição) */}
         <div className="flex gap-2 rounded-xl bg-superficie p-1">
           <button
             type="button"
             className={alternador(form.tipo === "entrada", "bg-entrada")}
             onClick={() =>
-              set({
+              lembrar({
                 tipo: "entrada",
                 categoria_id: "",
+                lembrada: null,
                 forma_pagamento: "debito",
               })
             }
@@ -212,7 +235,9 @@ function Formulario({ onFechar, onSalvo }) {
           <button
             type="button"
             className={alternador(form.tipo === "saida", "bg-saida")}
-            onClick={() => set({ tipo: "saida", categoria_id: "" })}
+            onClick={() =>
+              lembrar({ tipo: "saida", categoria_id: "", lembrada: null })
+            }
           >
             Saída
           </button>
@@ -235,14 +260,20 @@ function Formulario({ onFechar, onSalvo }) {
             ref={descricaoRef}
             name="descricao"
             value={form.descricao}
-            onChange={mudar}
+            onChange={(e) => lembrar({ descricao: e.target.value })}
             required
             className="campo"
           />
         </Campo>
 
         <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-2">
-          <Campo label="Categoria">
+          <Campo
+            label="Categoria"
+            dica={
+              form.lembrada &&
+              `Como da última vez (${diaMes(form.lembrada.data)})`
+            }
+          >
             <select
               name="categoria_id"
               value={form.categoria_id}

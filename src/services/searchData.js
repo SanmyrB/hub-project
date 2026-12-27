@@ -40,6 +40,25 @@ export const buscarLancamentos = comCache(
     ),
 );
 
+// Lembrar a categoria pela descrição (utils/lembrarCategoria.js): só o
+// necessário dos lançamentos com categoria, desde o dia dado (desde)
+export const buscarLembrancas = comCache(
+  "lembrancas",
+  ["lancamentos"],
+  (espaco, desde) =>
+    lerEmPaginas((opcoes) =>
+      supabase
+        .from("lancamentos")
+        .select("id, descricao, tipo, categoria_id, data", opcoes)
+        .eq("espaco_id", espaco)
+        .in("tipo", ["entrada", "saida"])
+        .not("categoria_id", "is", null)
+        .gte("data", desde)
+        .order("data", { ascending: false })
+        .order("id", { ascending: false }),
+    ),
+);
+
 // Início: o que conta no mês (lista: a compra no crédito pelo mês em que a
 // fatura vence, veja services/mesQueConta.js). Também devolve porData (o
 // que tem data no mês), que o Início não usa hoje.
