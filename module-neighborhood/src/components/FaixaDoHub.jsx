@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Check, LayoutGrid } from "lucide-react";
-import { Button, FaixaDeErro, MarcaDoHub, ROTAS, useEnvio } from "../comum";
+import { Button, FaixaDeErro, MarcaDoHub, NOME_DO_HUB, ROTAS, useEnvio } from "../comum";
 import {
   erroDoCondominio,
   guardarPainel,
@@ -56,7 +56,7 @@ export default function FaixaDoHub({ codigo, onMudou }) {
               onClick={() => mudar(tirarPainel, "livre")}
               className="font-semibold text-ardosia underline underline-offset-4 disabled:opacity-50"
             >
-              Tirar do meu Hub
+              Tirar do meu {NOME_DO_HUB}
             </button>
           </span>
         ) : (
@@ -66,7 +66,7 @@ export default function FaixaDoHub({ codigo, onMudou }) {
             carregando={salvando}
             onClick={() => mudar(guardarPainel, "guardado")}
           >
-            Guardar no meu Hub
+            Guardar no meu {NOME_DO_HUB}
           </Button>
         )}
         <FaixaDeErro className="w-full">{erro}</FaixaDeErro>

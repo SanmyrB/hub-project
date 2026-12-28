@@ -38,4 +38,5 @@ export { paraCampo, paraNumero } from "../../module-finance/src/utils/numero";
 export { ROTAS } from "../../module-finance/src/utils/rotas";
 export { maiuscula, plural } from "../../module-finance/src/utils/texto";
 export { default as MarcaDoHub } from "../../module-center-hub/src/components/MarcaDoHub";
+export { NOME_DO_HUB } from "../../module-center-hub/src/utils/modulos";
 export { default as TrocarModulo } from "../../module-center-hub/src/components/TrocarModulo";

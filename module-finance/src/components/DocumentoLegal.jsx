@@ -9,7 +9,7 @@ export default function DocumentoLegal({ titulo, children }) {
     <div className="flex min-h-screen justify-center p-4 sm:py-10">
       <article className="w-full max-w-3xl rounded-2xl bg-cartao p-6 text-grafite shadow-lg sm:p-10">
         <Link to={ROTAS.entrada} className="text-sm text-ardosia hover:underline">
-          ← Voltar para o A Par
+          ← Voltar para o Quintal
         </Link>
         <h1 className="mt-4 text-3xl">{titulo}</h1>
         <p className="mt-1 text-sm text-muda">

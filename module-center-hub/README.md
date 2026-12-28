@@ -1,10 +1,10 @@
-# Hub
+# Quintal
 
 **Um lugar só, com uma conta só, para as várias partes da vida.**
 
 O hub reúne sistemas diferentes num único site. Cada sistema é um **módulo**: tem o seu assunto, as suas telas e os seus dados. O hub é a porta de entrada: cuida da conta da pessoa e decide em quais módulos ela pode entrar.
 
-"Hub" é um nome provisório.
+Quintal é o nome do hub: o site que reúne os módulos. No código e nos documentos, "hub" continua sendo essa parte central.
 
 ## Por que existe
 
@@ -17,7 +17,7 @@ O projeto começou com o A Par, um sistema de finanças pessoais. Outras necessi
 | Módulo | Para quê | Situação |
 |---|---|---|
 | [A Par](../module-finance/README.md) | Finanças pessoais e da Família | em uso |
-| [Condomínio](../docs/PRD-condominio.md) | O síndico cuida das contas, e os moradores veem para onde foi o dinheiro | etapa 1 em teste local (nome a definir) |
+| [Condomínio](../module-neighborhood/README.md) | O síndico cuida das contas, e os moradores veem para onde foi o dinheiro | etapa 1 em teste local (nome a definir) |
 | Trabalho | A definir | ideia |
 | Vida pessoal | A definir | ideia |
 

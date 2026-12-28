@@ -1,12 +1,12 @@
-# Hub
+# Quintal
 
-Hub pessoal: um site só, com um login e um banco, e cada módulo na sua pasta.
+O meu hub pessoal: um site só, com um login e um banco, e cada módulo na sua pasta.
 
 | Pasta | O que é | Situação |
 |---|---|---|
-| `module-center-hub` | Hub: a ideia geral, a conta e o acesso aos módulos ([README](module-center-hub/README.md)) | em construção |
+| `module-center-hub` | Quintal: a ideia geral, a conta e o acesso aos módulos ([README](module-center-hub/README.md)) | em construção |
 | `module-finance` | A Par: finanças pessoais e da Família ([README](module-finance/README.md)) | no ar |
-| `module-neighborhood` | Condomínio | etapa 1 pronta, em teste local |
+| `module-neighborhood` | Condomínio: contas do prédio e painel dos moradores ([README](module-neighborhood/README.md)) | etapa 1 pronta, em teste local |
 | `module-work` | Trabalho | a construir |
 | `module-myself` | Vida pessoal | a construir |
 

@@ -6,7 +6,7 @@ import { ROTAS } from "../../../module-finance/src/utils/rotas";
 // fica só o texto de apoio, pelo id.
 // ---------------------------------------------------------------------
 
-export const NOME_DO_HUB = "Hub";
+export const NOME_DO_HUB = "Quintal";
 
 const TEXTOS = {
   financas: "Para organizar as suas finanças e as da Família.",

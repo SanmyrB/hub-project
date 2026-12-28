@@ -39,7 +39,7 @@ const ResetPassword = () => {
     }
     setEnviando(false);
     irParaEntrada(
-      "Se esse e-mail tiver conta no A Par, enviamos um link para criar uma senha nova. Confira também a caixa de spam.",
+      "Se esse e-mail tiver conta no Quintal, enviamos um link para criar uma senha nova. Confira também a caixa de spam.",
     );
   }
 
