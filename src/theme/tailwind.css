@@ -144,17 +144,24 @@
    aparência do sistema, ele cabe na largura do campo, e a data fica à
    esquerda, como o texto dos outros campos. -webkit-touch-callout só existe
    no iPhone e no iPad: no computador e no Android nada muda. Tocar no
-   campo continua abrindo o calendário do iPhone. */
+   campo continua abrindo o calendário do iPhone.
+   Sem display: block: no iPhone ele põe a data no alto do campo (defeito
+   139848 do WebKit, segundo print de 28/12). Em flex, a data fica no meio,
+   e a altura mínima de uma linha não deixa o campo vazio encolher. */
 @supports (-webkit-touch-callout: none) {
   input[type="date"] {
     -webkit-appearance: none;
     appearance: none;
-    display: block;
+    display: inline-flex;
+    align-items: center;
     min-width: 0;
     max-width: 100%;
   }
   input[type="date"]::-webkit-date-and-time-value {
+    margin: 0;
     text-align: left;
+    min-height: 1.2em;
+    min-height: 1lh;
   }
 }
 

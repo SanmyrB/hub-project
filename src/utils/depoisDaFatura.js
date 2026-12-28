@@ -11,16 +11,21 @@ const centavos = (v) => Math.round(Number(v) * 100);
 const soma = (xs, campo = "valor") =>
   xs.reduce((s, x) => s + centavos(x[campo]), 0) / 100;
 
-// As faturas que a conta tem de pagar agora: de cada cartão, as atrasadas,
-// as fechadas e a aberta (a primeira que ainda recebe compras). As
-// seguintes só têm parcelas e ficam para "nos próximos meses".
+// As faturas que a conta tem de pagar agora: as atrasadas e as que vencem
+// no próximo mês de vencimento, de todos os cartões juntos, como a
+// Carteira soma. As dos meses seguintes ficam para "nos próximos meses".
+// Antes, cada cartão entrava com as fechadas e a primeira aberta: com dois
+// cartões de fechamentos diferentes, a de janeiro de um e a de fevereiro
+// do outro viravam uma "fatura de 10/02" que a Carteira não mostrava
+// (dados dele, 28/12/2026).
 export function faturasQueVem(faturas) {
-  const viuAberta = new Set();
-  return faturas.filter((f) => {
-    if (viuAberta.has(f.cartaoId)) return false;
-    if (f.status === "aberta") viuAberta.add(f.cartaoId);
-    return true;
-  });
+  const meses = faturas
+    .filter((f) => f.status !== "atrasada")
+    .map((f) => f.vencimento.slice(0, 7));
+  const proximo = meses.length ? meses.reduce((a, b) => (b < a ? b : a)) : null;
+  return faturas.filter(
+    (f) => f.status === "atrasada" || f.vencimento.slice(0, 7) === proximo,
+  );
 }
 
 // contaHoje: saldo das contas do grupo "Conta" (conta corrente e dinheiro),
@@ -41,7 +46,7 @@ export function depoisDaFatura({ contaHoje, faturas, previsao }) {
     contaHoje,
     faturas: vem,
     fatura,
-    // A última data de vencimento das faturas que vêm (a da aberta)
+    // A última data de vencimento das faturas que vêm (no próximo mês)
     vencimento: vem.length ? vem[vem.length - 1].vencimento : null,
     fixos,
     fixosQueFaltam: previsao?.fixosQueFaltam ?? [],
