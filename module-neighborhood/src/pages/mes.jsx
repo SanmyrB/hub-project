@@ -144,78 +144,82 @@ function Conteudo({ dados, mes, comeca, recarregar }) {
         />
       )}
 
-      <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-xl font-medium">Entradas e saídas</h2>
-        <div className="flex gap-3">
-          <Button
-            variante="fantasma"
-            className="!w-auto border border-borda"
-            icon={<Plus size={16} aria-hidden />}
-            onClick={() => setJanela({ movimento: { tipo: "entrada" } })}
-          >
-            Entrada
-          </Button>
-          <Button
-            className="!w-auto"
-            icon={<Minus size={16} aria-hidden />}
-            onClick={() => setJanela({ movimento: { tipo: "saida" } })}
-          >
-            Saída
-          </Button>
-        </div>
-      </div>
-      {movimentos.length || recebidos ? (
-        <ul className="mt-3 rounded-xl border border-borda/60 bg-cartao">
-          {movimentos.map((m) => (
-            <li key={m.id} className="border-t border-borda/40 first:border-t-0">
-              <button
-                type="button"
-                onClick={() => setJanela({ movimento: m })}
-                className="flex w-full items-center gap-4 px-5 py-3 text-left transition hover:bg-superficie focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-celeste"
+      {mes <= agora && (
+        <>
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-xl font-medium">Entradas e saídas</h2>
+            <div className="flex gap-3">
+              <Button
+                variante="fantasma"
+                className="!w-auto border border-borda"
+                icon={<Plus size={16} aria-hidden />}
+                onClick={() => setJanela({ movimento: { tipo: "entrada" } })}
               >
-                <span className="min-w-0 flex-1">
-                  <span className="block break-words font-semibold text-ardosia">
-                    {m.categoria}
-                  </span>
-                  <span className="block break-words text-sm text-muda">
-                    {[m.descricao, diaMes(m.data)].filter(Boolean).join(" · ")}
-                  </span>
-                </span>
-                <span className="shrink-0 tabular-nums">
-                  {m.tipo === "entrada" ? "+" : "-"} {brl(m.valor)}
-                </span>
-                <Pencil size={15} className="shrink-0 text-muda" aria-label="Editar" />
-              </button>
-            </li>
-          ))}
-          {recebidos > 0 && (
-            <li className="flex items-center gap-4 border-t border-borda/40 px-5 py-3 first:border-t-0">
-              <div className="min-w-0 flex-1">
-                <p className="font-semibold text-ardosia">Condomínio</p>
-                <p className="text-sm text-muda">
-                  {plural(recebidos, "pagamento recebido", "pagamentos recebidos")}{" "}
-                  neste mês
-                </p>
-              </div>
-              <p className="shrink-0 tabular-nums">+ {brl(recebido)}</p>
-              <span className="w-[15px]" aria-hidden="true" />
-            </li>
+                Entrada
+              </Button>
+              <Button
+                className="!w-auto"
+                icon={<Minus size={16} aria-hidden />}
+                onClick={() => setJanela({ movimento: { tipo: "saida" } })}
+              >
+                Saída
+              </Button>
+            </div>
+          </div>
+          {movimentos.length || recebidos ? (
+            <ul className="mt-3 rounded-xl border border-borda/60 bg-cartao">
+              {movimentos.map((m) => (
+                <li key={m.id} className="border-t border-borda/40 first:border-t-0">
+                  <button
+                    type="button"
+                    onClick={() => setJanela({ movimento: m })}
+                    className="flex w-full items-center gap-4 px-5 py-3 text-left transition hover:bg-superficie focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-celeste"
+                  >
+                    <span className="min-w-0 flex-1">
+                      <span className="block break-words font-semibold text-ardosia">
+                        {m.categoria}
+                      </span>
+                      <span className="block break-words text-sm text-muda">
+                        {[m.descricao, diaMes(m.data)].filter(Boolean).join(" · ")}
+                      </span>
+                    </span>
+                    <span className="shrink-0 tabular-nums">
+                      {m.tipo === "entrada" ? "+" : "-"} {brl(m.valor)}
+                    </span>
+                    <Pencil size={15} className="shrink-0 text-muda" aria-label="Editar" />
+                  </button>
+                </li>
+              ))}
+              {recebidos > 0 && (
+                <li className="flex items-center gap-4 border-t border-borda/40 px-5 py-3 first:border-t-0">
+                  <div className="min-w-0 flex-1">
+                    <p className="font-semibold text-ardosia">Condomínio</p>
+                    <p className="text-sm text-muda">
+                      {plural(recebidos, "pagamento recebido", "pagamentos recebidos")}{" "}
+                      neste mês
+                    </p>
+                  </div>
+                  <p className="shrink-0 tabular-nums">+ {brl(recebido)}</p>
+                  <span className="w-[15px]" aria-hidden="true" />
+                </li>
+              )}
+              {Number(taxa?.valor) > 0 && (
+                <li className="flex items-center gap-4 border-t border-borda/40 px-5 py-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="font-semibold text-ardosia">{TAXA}</p>
+                    <p className="text-sm text-muda">
+                      Sai sozinha de cada pagamento
+                    </p>
+                  </div>
+                  <p className="shrink-0 tabular-nums">- {brl(taxa.valor)}</p>
+                  <span className="w-[15px]" aria-hidden="true" />
+                </li>
+              )}
+            </ul>
+          ) : (
+            <p className="mt-3 text-muda">Nenhuma entrada ou saída neste mês.</p>
           )}
-          {Number(taxa?.valor) > 0 && (
-            <li className="flex items-center gap-4 border-t border-borda/40 px-5 py-3">
-              <div className="min-w-0 flex-1">
-                <p className="font-semibold text-ardosia">{TAXA}</p>
-                <p className="text-sm text-muda">
-                  Sai sozinha de cada pagamento
-                </p>
-              </div>
-              <p className="shrink-0 tabular-nums">- {brl(taxa.valor)}</p>
-              <span className="w-[15px]" aria-hidden="true" />
-            </li>
-          )}
-        </ul>
-      ) : (
-        <p className="mt-3 text-muda">Nenhuma entrada ou saída neste mês.</p>
+        </>
       )}
 
       {janela?.unidade && (

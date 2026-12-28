@@ -16,6 +16,7 @@ describe("nomeDaPagina", () => {
     expect(nomeDaPagina("/home/configuracoes")).toBe("Configurações");
     expect(nomeDaPagina("/convite/k9Xq2LmZp8RtVw4Yb7Nc")).toBe("Convite da Família");
     expect(nomeDaPagina("/primeiro-acesso")).toBe("Configuração inicial");
+    expect(nomeDaPagina("/condominio/mes")).toBe("Condomínio: Mês");
     expect(nomeDaPagina("/outra")).toBe("/outra");
   });
 });
@@ -72,7 +73,7 @@ describe("linkDoEmail", () => {
     expect(link.startsWith(`mailto:${SUPORTE.email}?subject=`)).toBe(true);
 
     const params = new URLSearchParams(link.split("?")[1]);
-    expect(params.get("subject")).toBe("A Par: problema em Carteira");
+    expect(params.get("subject")).toBe("Quintal: problema em Carteira");
     const corpo = params.get("body");
     expect(corpo.startsWith("O que aconteceu:\r\n")).toBe(true);
     expect(corpo).toMatch(/O que você esperava que acontecesse:/);

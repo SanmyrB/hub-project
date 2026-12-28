@@ -38,6 +38,14 @@ const OUTRAS = {
   [ROTAS.novaSenha]: "Nova senha",
   [ROTAS.privacidade]: "Política de Privacidade",
   [ROTAS.termos]: "Termos de Uso",
+  [ROTAS.acesso]: "Pedir acesso",
+  [ROTAS.modulos]: "Escolha do módulo",
+  [ROTAS.pedidos]: "Pedidos de acesso",
+  [ROTAS.condominio]: "Condomínio: cadastro",
+  [ROTAS.condominioMes]: "Condomínio: Mês",
+  [ROTAS.condominioUnidades]: "Condomínio: Unidades",
+  [ROTAS.condominioPainel]: "Condomínio: Painel dos moradores",
+  [ROTAS.condominioConfiguracoes]: "Condomínio: Configurações",
 };
 
 // "/home/transa%C3%A7%C3%B5es" -> "Transações"
@@ -77,7 +85,7 @@ export function detalhesDoRelato({
 // mailto: com assunto e corpo prontos (quebra de linha \r\n, como pede o
 // padrão dos links de e-mail)
 export function linkDoEmail({ pathname, detalhes, email = SUPORTE.email }) {
-  const assunto = `A Par: problema em ${nomeDaPagina(pathname)}`;
+  const assunto = `Quintal: problema em ${nomeDaPagina(pathname)}`;
   const corpo = [
     "O que aconteceu:",
     "",

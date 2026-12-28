@@ -25,7 +25,7 @@ describe("Relatar um problema", () => {
     const html = renderToString(<RelatarProblema onFechar={() => {}} />);
     expect(html).toContain("Relatar um problema");
     expect(html).toContain(`Respondemos em até <!-- -->${SUPORTE.prazo}`);
-    expect(html).toContain(`href="mailto:${SUPORTE.email}?subject=A%20Par%3A%20problema%20em%20Carteira`);
+    expect(html).toContain(`href="mailto:${SUPORTE.email}?subject=Quintal%3A%20problema%20em%20Carteira`);
     expect(html).toContain("Escrever o e-mail");
     expect(html).toContain("Página: Carteira (/home/carteira)");
     expect(html).toContain("Navegador: Chrome 131 no Windows");

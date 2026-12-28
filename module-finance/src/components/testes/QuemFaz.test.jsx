@@ -40,7 +40,7 @@ describe("Quem faz o A Par", () => {
     expect(t).toContain("Se um dia o A Par passar a cobrar, você fica sabendo antes e pode levar tudo.");
     expect(t).toContain("Verificação em duas etapas");
     expect(t).toContain("somem sozinhas em até 90 dias");
-    // O mesmo prazo dos Termos, seção 7 (prévia 25)
+    // O mesmo prazo dos Termos, seção 8 (prévia 25)
     expect(t).toContain(
       `Se o A Par um dia fechar, você fica sabendo com pelo menos ${DIAS_DE_AVISO_DO_FIM} dias de antecedência, e o Exportar funciona até o fim.`,
     );

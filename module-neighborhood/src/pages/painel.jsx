@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import {
   Carregando,
   FaixaDeErro,
+  ROTAS,
   SeletorMes,
   brl,
   dataBR,
@@ -84,7 +85,10 @@ function Conteudo({ dados, onMes }) {
         )}
       </main>
       <footer className="mt-9 border-t border-borda/50 pt-4 text-sm text-muda">
-        Atualizado pelo síndico em {dataBR(dados.atualizado_em)}.
+        Atualizado pelo síndico em {dataBR(dados.atualizado_em)}.{" "}
+        <Link to={ROTAS.privacidade} className="underline underline-offset-4">
+          Política de Privacidade
+        </Link>
       </footer>
     </div>
   );

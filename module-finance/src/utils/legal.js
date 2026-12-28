@@ -15,10 +15,11 @@ import { dataBR } from "./datas";
 // 2026-12-19: Família como janela das contas pessoais (categorias divididas)
 // 2026-12-22: Política cita a aba aberta em Metas e investimentos
 // 2026-12-26: Termos prometem pelo menos 60 dias de aviso se o A Par fechar
-export const VERSAO_TERMOS = "2026-12-26";
+// 2026-12-28: os textos passam a ser do Quintal e incluem o Condomínio
+export const VERSAO_TERMOS = "2026-12-28";
 
 // Se o A Par for encerrado, quantos dias antes todo mundo fica sabendo (pelo
-// sino) e o Exportar continua funcionando. Os Termos (seção 7) e a janela
+// sino) e o Exportar continua funcionando. Os Termos (seção 8) e a janela
 // "Quem faz" usam este número: mudá-lo pede uma VERSAO_TERMOS nova.
 export const DIAS_DE_AVISO_DO_FIM = 60;
 

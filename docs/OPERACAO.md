@@ -44,7 +44,7 @@ Os Termos de Uso (`/termos`) e a Política de Privacidade (`/privacidade`) ficam
 
 **Quem faz.** O link "Quem faz", ao lado de Privacidade e Termos no rodapé do menu e no pé da tela de login, abre uma janela (sem endereço próprio) com quem mantém o A Par, a cidade e por que ele existe, o contato pelo e-mail do A Par, como um app grátis se mantém, onde ficam os dados, o que protege a conta e como levar tudo ou apagar a conta. O nome vem do controlador e a cidade e a frase de `QUEM_FAZ` (`module-finance/src/utils/legal.js`); o e-mail, de `module-finance/src/utils/suporte.js`. Onde ficam os dados e o que protege a conta repetem a Política de Privacidade: ao mudar um texto, confira o outro.
 
-**Se o A Par fechar.** Os Termos (seção 7) e o Quem faz prometem pelo menos 60 dias de aviso, por uma mensagem no sino, com o Exportar funcionando até o último dia. O prazo fica em `DIAS_DE_AVISO_DO_FIM` (`module-finance/src/utils/legal.js`); mudá-lo pede uma `VERSAO_TERMOS` nova.
+**Se o A Par fechar.** Os Termos (seção 8) e o Quem faz prometem pelo menos 60 dias de aviso, por uma mensagem no sino, com o Exportar funcionando até o último dia. O prazo fica em `DIAS_DE_AVISO_DO_FIM` (`module-finance/src/utils/legal.js`); mudá-lo pede uma `VERSAO_TERMOS` nova.
 
 Em Meu perfil, a pessoa pode apagar a própria conta, confirmando a senha. O espaço pessoal e tudo dele são apagados; na Família, o saldo do momento fica como registro fixo, "Quem saiu da Família". Lançamentos excluídos ficam 30 dias na Lixeira e depois são apagados de vez (veja Transações no [README do A Par](../module-finance/README.md)).
 

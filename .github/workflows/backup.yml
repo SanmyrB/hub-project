@@ -86,6 +86,8 @@ jobs:
             || { echo "::error::A estrutura do banco veio sem a tabela de lançamentos."; exit 1; }
           grep -Eq "COPY $tabela" backup/data.sql \
             || { echo "::error::Os dados vieram sem a tabela de lançamentos."; exit 1; }
+          grep -Eq 'COPY "?condominio"?\."?pagamentos"?' backup/data.sql \
+            || { echo "::error::Os dados vieram sem o condomínio."; exit 1; }
           if grep -Eq 'COPY "?auth"?\."?users"?' backup/data.sql; then
             echo "Logins (auth.users) incluídos."
           else

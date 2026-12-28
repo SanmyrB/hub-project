@@ -327,7 +327,8 @@ function Formulario({ secaoInicial }) {
             </ul>
             <p className="text-muda">
               Quer guardar uma cópia? Antes de apagar, baixe os seus dados no
-              botão Exportar da página Transações.
+              botão Exportar da página Transações, no A Par. Para os do
+              condomínio, peça a cópia por e-mail.
             </p>
             <CampoSenha
               label="Sua senha"

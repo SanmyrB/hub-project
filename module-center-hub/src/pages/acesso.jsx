@@ -139,7 +139,7 @@ function Aguardar({ session, modulos, voltar }) {
       titulo={esperando ? "Pedido enviado" : "Acesso não liberado"}
       apoio={
         esperando
-          ? `Quando o administrador responder, você recebe um e-mail em ${session.user.email}.`
+          ? "O administrador vai responder. Volte aqui mais tarde: quando ele liberar, o módulo abre."
           : "O administrador não liberou o seu acesso."
       }
     >

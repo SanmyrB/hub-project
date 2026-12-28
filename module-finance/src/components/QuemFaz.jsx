@@ -52,7 +52,7 @@ const TOPICOS = [
   {
     icone: DoorOpen,
     titulo: "Para levar tudo ou ir embora",
-    // O prazo é o mesmo dos Termos, seção 7 (prévia 25)
+    // O prazo é o mesmo dos Termos, seção 8 (prévia 25)
     texto: `O Exportar, em Transações, baixa todos os lançamentos em planilha e a cópia da conta em JSON, para levar a outro app. Se o A Par um dia fechar, você fica sabendo com pelo menos ${DIAS_DE_AVISO_DO_FIM} dias de antecedência, e o Exportar funciona até o fim. Apagar a conta, em Meu perfil, tira os dados do banco na hora. As cópias de segurança antigas somem sozinhas em até 90 dias.`,
   },
 ];

@@ -1,9 +1,18 @@
 import { useContext, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { LayoutGrid, LogOut, Megaphone, User, UserCheck, Users } from "lucide-react";
+import {
+  LayoutGrid,
+  LogOut,
+  Megaphone,
+  MessageSquareWarning,
+  User,
+  UserCheck,
+  Users,
+} from "lucide-react";
 import EscolhaTema from "./EscolhaTema";
 import ModalPerfil from "./ModalPerfil";
 import JanelaMensagens from "./JanelaMensagens";
+import RelatarProblema from "./RelatarProblema";
 import usePopover from "../hooks/usePopover";
 import { souAdministrador } from "../services/avisos";
 import { sair } from "../services/perfil";
@@ -41,6 +50,7 @@ export default function MenuUsuario({
   const { aberto, setAberto, caixa } = usePopover();
   const [perfil, setPerfil] = useState(false);
   const [mensagens, setMensagens] = useState(false);
+  const [relatando, setRelatando] = useState(false);
   const [admin, setAdmin] = useState(() => souAdministrador.agora() === true);
   const modulos = useContext(ModulosDaPessoa);
   const podePedir = liberados(modulos).length > 0 && porPedir(modulos).length > 0;
@@ -126,6 +136,15 @@ export default function MenuUsuario({
               Mensagens do A Par
             </Item>
           )}
+          {/* No A Par, este item fica na barra lateral */}
+          {soConta && (
+            <Item icone={MessageSquareWarning} onClick={() => {
+              setAberto(false);
+              setRelatando(true);
+            }}>
+              Relatar um problema
+            </Item>
+          )}
           <Divisor />
           <div className="px-3 py-2">
             <p className="mb-2 text-xs text-muda">Tema</p>
@@ -139,6 +158,7 @@ export default function MenuUsuario({
       )}
 
       <ModalPerfil aberto={perfil} onFechar={() => setPerfil(false)} />
+      {relatando && <RelatarProblema onFechar={() => setRelatando(false)} />}
       {podeMensagens && (
         <JanelaMensagens aberto={mensagens} onFechar={() => setMensagens(false)} />
       )}

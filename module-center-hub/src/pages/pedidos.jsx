@@ -116,7 +116,7 @@ export default function Pedidos({ session, temAPar }) {
     <PaginaDoHub
       session={session}
       titulo="Pedidos de acesso"
-      apoio="A pessoa recebe um e-mail com a sua resposta."
+      apoio="Depois de liberar, avise a pessoa: o módulo já abre para ela."
       administrador={!!pedidos}
     >
       <FaixaDeErro className="mt-7">{erro}</FaixaDeErro>

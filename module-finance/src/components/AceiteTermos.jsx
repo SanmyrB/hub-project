@@ -34,8 +34,8 @@ export default function AceiteTermos() {
       >
         <h1 className="text-2xl">Termos de Uso e Privacidade</h1>
         <p className="text-sm leading-relaxed text-muda">
-          Publicamos os Termos de Uso e a Política de Privacidade do A Par. Eles
-          explicam, conforme a LGPD, quais dados guardamos, para quê, com quem
+          Os Termos de Uso e a Política de Privacidade agora são do Quintal, que
+          reúne o A Par e o Condomínio. Eles explicam, conforme a LGPD, quais dados guardamos, para quê, com quem
           compartilhamos e como você pode baixar, corrigir ou apagar os seus
           dados. Para continuar, leia e aceite.
         </p>

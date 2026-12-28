@@ -14,18 +14,24 @@ export default function Privacidade() {
   return (
     <DocumentoLegal titulo="Política de Privacidade">
       <p>
-        O A Par guarda dados sobre o seu dinheiro, então explicamos aqui, sem
-        juridiquês, o que coletamos, para quê, com quem compartilhamos e como
+        O Quintal reúne o A Par (finanças pessoais e da família) e o Condomínio
+        (contas do condomínio). Ele guarda dados sobre dinheiro, então
+        explicamos aqui, sem juridiquês, o que coletamos, para quê, com quem compartilhamos e como
         você controla tudo isso, conforme a Lei Geral de Proteção de Dados
         (LGPD).
       </p>
 
       <Secao titulo="1. Quem cuida dos seus dados">
         <p>
-          O A Par é mantido por {CONTROLADOR.nome}, pessoa física, que é o
+          O Quintal é mantido por {CONTROLADOR.nome}, pessoa física, que é o
           responsável (o “controlador”, na LGPD) pelos dados tratados no
           serviço. Para qualquer assunto sobre os seus dados, escreva para{" "}
           {email}.
+        </p>
+        <p>
+          No Condomínio, é o síndico quem decide o que registrar sobre as
+          unidades. O Quintal guarda esses dados em nome dele. Se você é morador
+          e quer ver ou corrigir algo, fale com o síndico ou escreva para nós.
         </p>
       </Secao>
 
@@ -37,10 +43,26 @@ export default function Privacidade() {
             conseguimos lê-la.
           </li>
           <li>
-            <strong>O que você registra:</strong> lançamentos (valor, data,
+            <strong>Acesso aos módulos:</strong> quais você pediu, quando, e a
+            resposta. O administrador vê o seu nome e o seu e-mail para
+            responder.
+          </li>
+          <li>
+            <strong>O que você registra no A Par:</strong> lançamentos (valor, data,
             descrição, categoria e forma de pagamento), contas e carteiras,
             cartões (nome, limite e dias de fechamento e vencimento, nunca o
             número do cartão), orçamento, metas e investimentos.
+          </li>
+          <li>
+            <strong>O que o síndico registra no Condomínio:</strong> o nome do
+            condomínio, os números das unidades, quais são isentas ou estão
+            vazias, o valor cobrado, a data em que cada unidade pagou, as contas
+            do mês, as entradas e as saídas. Não pedimos nome, telefone nem
+            e-mail de moradores.
+          </li>
+          <li>
+            <strong>Painel guardado:</strong> se você tem conta e guarda o
+            painel do seu condomínio, registramos qual é e a data.
           </li>
           <li>
             <strong>Extrato bancário (opcional):</strong> em Transações, o
@@ -58,8 +80,8 @@ export default function Privacidade() {
             (ou para de dividir) uma categoria com você, o aviso guarda quem foi
             e o nome da categoria, para avisar você no sino do app. Quando
             alguém propõe uma divisão dos gastos da casa, o aviso guarda quem
-            propôs, a sua parte e o mês em que ela começa. As mensagens que o A
-            Par envia ficam no mesmo lugar, com a data em que você as leu.
+            propôs, a sua parte e o mês em que ela começa. As mensagens que o
+            administrador envia ficam no mesmo lugar, com a data em que você as leu.
           </li>
           <li>
             <strong>Preferências:</strong> tema, tutoriais já vistos e a data
@@ -90,15 +112,16 @@ export default function Privacidade() {
       <Secao titulo="3. Para que usamos e com qual base legal">
         <Lista>
           <li>
-            <strong>Fazer o A Par funcionar</strong> (saldos, orçamento,
-            metas, investimentos e o espaço da Família): é necessário para o
+            <strong>Fazer o Quintal funcionar</strong> (o acesso aos módulos; no
+            A Par, saldos, orçamento, metas, investimentos e a Família; no
+            Condomínio, as contas e o painel dos moradores): é necessário para o
             serviço que você pediu ao criar a conta (execução de contrato, art.
             7º, V, da LGPD).
           </li>
           <li>
             <strong>Falar com você sobre a conta</strong> (confirmação de
-            cadastro, redefinição de senha e avisos de troca de senha ou de
-            e-mail): também execução de contrato.
+            cadastro, redefinição de senha, avisos de troca de senha ou de
+            e-mail e pedidos de acesso): também execução de contrato.
           </li>
           <li>
             <strong>Segurança</strong> (registros de acesso, confirmação de
@@ -122,7 +145,7 @@ export default function Privacidade() {
             <strong>Fornecedores que fazem o serviço funcionar:</strong>{" "}
             Supabase (banco de dados e login), Google (envio dos e-mails do
             login, como a confirmação do cadastro e a troca de senha, pelo
-            Gmail do A Par), Vercel (hospedagem do site) e GitHub (onde ficam
+            nosso Gmail), Vercel (hospedagem do site) e GitHub (onde ficam
             as cópias de segurança, criptografadas). Eles tratam os dados só para prestar esse
             serviço (são “operadores”, na LGPD).
           </li>
@@ -133,6 +156,12 @@ export default function Privacidade() {
             categoria, o valor, a data e o nome do cartão, sem a descrição.
             Dos aportes nas metas da casa, veem quem aportou, a data e o valor.
             O resto do seu espaço pessoal só você vê.
+          </li>
+          <li>
+            <strong>Quem tem o link do painel do condomínio:</strong> vê, sem
+            login, o nome do condomínio, quanto entrou, quanto saiu, quanto há
+            em caixa e cada gasto. As unidades e a situação dos pagamentos só o
+            síndico vê.
           </li>
           <li>
             <strong>Autoridades:</strong> quando a lei ou uma ordem judicial
@@ -159,6 +188,13 @@ export default function Privacidade() {
           divididos (o total e a quantidade, sem categoria nem descrição),
           porque ele faz parte do saldo de quem continua. O mesmo resumo fica
           quando você sai da Família.
+        </p>
+        <p>
+          Se você é o síndico e apaga a conta, o condomínio é apagado junto. Ao
+          sair só do módulo, você escolhe: apagar tudo na hora ou guardar os
+          dados para voltar depois. Guardados, eles ficam até você apagar a
+          conta ou pedir a exclusão. Nos dois casos, o link dos moradores para
+          de funcionar.
         </p>
         <p>
           Um lançamento que você exclui fica {DIAS_NA_LIXEIRA} dias na Lixeira, onde pode ser
@@ -195,7 +231,7 @@ export default function Privacidade() {
         <p>
           Boa parte disso você faz sozinho no app: corrigir nome e e-mail e
           apagar a conta em Meu perfil, e baixar uma cópia de todos os seus
-          dados (em planilha ou no formato JSON, para levar a outro sistema)
+          dados do A Par (em planilha ou no formato JSON, para levar a outro sistema)
           no botão Exportar da página Transações. Para o resto, escreva para{" "}
           {email}: respondemos em
           até 15 dias. Você também pode reclamar à Autoridade Nacional de
@@ -206,9 +242,9 @@ export default function Privacidade() {
       <Secao titulo="8. Segurança">
         <p>
           Você pode ativar em Meu perfil a verificação em duas etapas: além da
-          senha, o A Par passa a pedir um código gerado por um app autenticador
-          no seu celular. A conexão é sempre cifrada (HTTPS), cada espaço fica isolado no banco
-          de dados (só quem participa dele tem acesso), a senha precisa ser
+          senha, o Quintal passa a pedir um código gerado por um app autenticador
+          no seu celular. A conexão é sempre cifrada (HTTPS), cada espaço e cada condomínio ficam isolados no banco
+          de dados (só quem participa deles tem acesso), a senha precisa ser
           forte e é pedida de novo para trocar a senha ou apagar a conta, as
           cópias de segurança são criptografadas e o sistema passa por
           revisões de segurança. Nenhum sistema é 100%
@@ -219,17 +255,17 @@ export default function Privacidade() {
 
       <Secao titulo="9. O que fica no seu navegador">
         <p>
-          O A Par guarda no armazenamento local do navegador: a sessão de
+          O Quintal guarda no armazenamento local do navegador: a sessão de
           login, o tema, o espaço aberto, a aba aberta em Metas e
-          investimentos, os tutoriais já vistos, um convite
-          pendente e, até você concluir, as respostas do primeiro acesso. Nada
+          investimentos, os tutoriais já vistos, o último mês em que o
+          síndico avisou os moradores, um convite pendente e, até você concluir, as respostas do primeiro acesso. Nada
           disso é usado para rastrear você. Ao sair da conta, a sessão e as
           respostas do primeiro acesso são apagadas.
         </p>
       </Secao>
 
       <Secao titulo="10. Idade">
-        <p>O A Par é para maiores de 18 anos.</p>
+        <p>O Quintal é para maiores de 18 anos.</p>
       </Secao>
 
       <Secao titulo="11. Mudanças nesta política">

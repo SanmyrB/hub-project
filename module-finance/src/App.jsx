@@ -31,6 +31,7 @@ import {
   apagarRespostasLocais,
   buscarConfiguracao,
 } from "./services/primeiroAcesso";
+import Button from "./components/button";
 import Carregando from "./components/Carregando";
 import AceiteTermos from "./components/AceiteTermos";
 import VerificarCodigo from "./components/VerificarCodigo";
@@ -100,11 +101,24 @@ function telaAntes({ session, recuperando, precisaCodigo }) {
   return null;
 }
 
+// O banco não respondeu ao abrir. Sem saber os módulos da pessoa, não dá para
+// escolher a tela: mandar para o A Par deixaria o síndico numa tela com erros.
+const SemResposta = ({ onTentar }) => (
+  <div className="flex min-h-screen flex-col items-center justify-center gap-4 p-6 text-center">
+    <h1 className="text-2xl font-medium">Não foi possível abrir</h1>
+    <p className="text-muda">Confira a internet e tente de novo.</p>
+    <Button className="!w-auto" onClick={onTentar}>
+      Tentar de novo
+    </Button>
+  </div>
+);
+
 // As páginas internas, e o convite de quem já entrou, esperam o administrador
 // liberar o A Par e a configuração inicial.
 // liberado: null = ainda verificando | false = falta pedir ou liberar
 // configurado: null = ainda verificando | false = falta fazer
-function telaDaConfiguracao({ liberado, configurado }) {
+function telaDaConfiguracao({ liberado, configurado, tentarDeNovo }) {
+  if (tentarDeNovo) return <SemResposta onTentar={tentarDeNovo} />;
   if (liberado === false) return <Navigate to={ROTAS.modulos} replace />;
   if (configurado == null) return <Carregando telaCheia />;
   if (!configurado) return <Navigate to={ROTAS.primeiroAcesso} replace />;
@@ -119,19 +133,19 @@ function RotaPrivada({ conta, children }) {
 function RotaPrimeiroAcesso({ conta, children }) {
   const antes = telaAntes(conta);
   if (antes) return antes;
+  if (conta.tentarDeNovo) return <SemResposta onTentar={conta.tentarDeNovo} />;
   if (conta.liberado === false) return <Navigate to={ROTAS.modulos} replace />;
   if (conta.configurado == null) return <Carregando telaCheia />;
   return conta.configurado ? <Navigate to={ROTAS.home} replace /> : children;
 }
 
 // Telas do hub, que esperam a lista de módulos. pode(conta): se a pessoa não
-// pode ver a tela, vai para o lugar dela (destinoDeQuemEntrou). Sem a lista
-// (o banco não respondeu), vai para o A Par, como sempre foi.
+// pode ver a tela, vai para o lugar dela (destinoDeQuemEntrou).
 function RotaDoHub({ conta, pode, children }) {
   const antes = telaAntes(conta);
   if (antes) return antes;
+  if (conta.tentarDeNovo) return <SemResposta onTentar={conta.tentarDeNovo} />;
   if (conta.liberado == null) return <Carregando telaCheia />;
-  if (!conta.modulos) return <Navigate to={ROTAS.home} replace />;
   if (pode(conta)) return children;
   return (
     <Navigate to={destinoDeQuemEntrou(conta.modulos, conta.admin)} replace />
@@ -173,6 +187,8 @@ const App = () => {
     configurado,
     modulos: doUsuario?.modulos,
     admin: doUsuario?.admin ?? false,
+    // Só quando a leitura falhou
+    tentarDeNovo: doUsuario?.falhou && (() => setConfig({ usuario: null })),
   };
 
   useEffect(() => {
@@ -218,8 +234,14 @@ const App = () => {
       liberado,
       // Só importa para quem não tem nenhum módulo (destinoDeQuemEntrou)
       admin: !temProprio(modulos) && (await souAdministradorDoHub()),
-      // Sem o A Par liberado não há espaço para configurar
-      configurado: liberado ? await buscarConfiguracao() : null,
+      // Sem o A Par liberado não há espaço para configurar. Sem resposta, não
+      // trava quem já usa o app
+      configurado: liberado
+        ? await buscarConfiguracao().catch((err) => {
+            console.error(err);
+            return true;
+          })
+        : null,
     };
   }, [usuarioId]);
 
@@ -231,10 +253,8 @@ const App = () => {
     let ativo = true;
     lerConta()
       .catch((err) => {
-        // Sem resposta do banco: não trava quem já usa o app. Os dados
-        // continuam protegidos: o banco confere cada acesso.
         console.error(err);
-        return { usuario: usuarioId, liberado: true, configurado: true };
+        return { usuario: usuarioId, falhou: true };
       })
       .then((nova) => ativo && setConfig(nova));
     return () => {
