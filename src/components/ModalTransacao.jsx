@@ -8,6 +8,7 @@ import {
   buscarLembrancas,
   criarCompraParcelada,
   criarLancamento,
+  criarLancamentosRepetidos,
 } from "../services/searchData";
 import { buscarCarteiras, buscarCartoes } from "../services/searchCards";
 import { criarCategoria } from "../services/searchCategory";
@@ -20,7 +21,8 @@ import {
 } from "../utils/formularios";
 import { mensagemDaCategoria } from "../utils/orcamento";
 import { paraNumero } from "../utils/numero";
-import { diaMes, hojeISO } from "../utils/datas";
+import { diaMes, hojeISO, mesAno } from "../utils/datas";
+import { MAX_MESES_DE_REPETICAO, datasDaRepeticao } from "../utils/repetir";
 import {
   aplicarLembranca,
   desdeDaLembranca,
@@ -45,7 +47,34 @@ const vazio = () => ({
   // A categoria veio da última vez que a descrição foi usada (plano de ação
   // 5.5): { categoriaId, data } ou null. Escolher outra categoria desliga.
   lembrada: null,
+  // Compra parcelada que já está no meio: lança da parcela da próxima
+  // fatura em diante (a data é a da compra)
+  antiga: false,
+  parcelaAtual: 2,
+  // Lançamento que se repete todo mês, por quantos meses
+  repetir: false,
+  meses: 12,
 });
+
+// Caixa de opção que abre mais campos quando marcada
+function OpcaoExtra({ marcado, onMudar, rotulo, children }) {
+  return (
+    <div
+      className={`flex flex-col gap-3 rounded-xl ${marcado ? "border border-borda p-4" : ""}`}
+    >
+      <label className="flex cursor-pointer items-center gap-2.5 text-sm font-medium text-grafite">
+        <input
+          type="checkbox"
+          checked={marcado}
+          onChange={(e) => onMudar(e.target.checked)}
+          className="size-4 accent-ardosia"
+        />
+        {rotulo}
+      </label>
+      {marcado && children}
+    </div>
+  );
+}
 
 
 // Opção da lista de categorias que abre o "Nova categoria" dentro da janela
@@ -110,6 +139,18 @@ function Formulario({ onFechar, onSalvo }) {
   // Vazio ou inválido conta como 0 (a validação pede valor maior que zero)
   const valorNum = paraNumero(form.valor) || 0;
   const qtdParcelas = credito ? Number(form.parcelas) || 0 : 1;
+  const parcelada = credito && qtdParcelas >= 2;
+  const antiga = parcelada && form.antiga;
+  const primeira = antiga ? Number(form.parcelaAtual) || 0 : 1;
+  const repetir = !parcelada && form.repetir;
+  const meses = Number(form.meses) || 0;
+  const repeticaoOk =
+    repetir &&
+    Number.isInteger(meses) &&
+    meses >= 2 &&
+    meses <= MAX_MESES_DE_REPETICAO &&
+    Boolean(form.data);
+  const datas = repeticaoOk ? datasDaRepeticao(form.data, meses) : null;
 
   // Sem escolha feita, usa a primeira carteira / o primeiro cartão
   const carteiraId = form.carteira_id || carteiras[0]?.id || "";
@@ -127,6 +168,13 @@ function Formulario({ onFechar, onSalvo }) {
       parcelas: qtdParcelas,
     });
     if (problema) return setErro(problema);
+    if (
+      antiga &&
+      !(Number.isInteger(primeira) && primeira >= 2 && primeira <= qtdParcelas)
+    )
+      return setErro(`A parcela da próxima fatura vai de 2 a ${qtdParcelas}.`);
+    if (repetir && !repeticaoOk)
+      return setErro(`Repita de 2 a ${MAX_MESES_DE_REPETICAO} meses.`);
 
     enviar(async () => {
       const base = {
@@ -138,19 +186,28 @@ function Formulario({ onFechar, onSalvo }) {
         carteira_id: credito ? null : Number(carteiraId),
         cartao_id: credito ? Number(cartaoId) : null,
       };
-      if (credito && qtdParcelas >= 2) {
+      if (parcelada) {
         await criarCompraParcelada({
           ...base,
           valorTotal: valorNum,
           parcelas: qtdParcelas,
+          primeira,
           // Para cada parcela cair numa fatura (utils/cartao.js)
           diaFechamento: cartoes.find((c) => String(c.id) === String(cartaoId))
             ?.dia_fechamento,
         });
+      } else if (datas) {
+        await criarLancamentosRepetidos({ ...base, valor: valorNum }, datas);
       } else {
         await criarLancamento({ ...base, valor: valorNum });
       }
-      avisar("Transação salva");
+      avisar(
+        datas
+          ? `${datas.length} lançamentos salvos`
+          : antiga
+            ? `${qtdParcelas - primeira + 1} parcelas salvas`
+            : "Transação salva",
+      );
       onSalvo?.();
       // Pronta para a próxima: mantém data, tipo, conta e forma
       setLancadas((n) => n + 1);
@@ -161,6 +218,11 @@ function Formulario({ onFechar, onSalvo }) {
         categoria_id: "",
         lembrada: null,
         parcelas: 1,
+        // A próxima não repete nem começa no meio sem a pessoa marcar
+        antiga: false,
+        parcelaAtual: 2,
+        repetir: false,
+        meses: 12,
       }));
       descricaoRef.current?.focus();
     });
@@ -446,6 +508,38 @@ function Formulario({ onFechar, onSalvo }) {
                 </p>
               )}
             </div>
+            {parcelada && (
+              <OpcaoExtra
+                marcado={form.antiga}
+                onMudar={(v) => set({ antiga: v })}
+                rotulo="Compra antiga: já paguei algumas parcelas"
+              >
+                <div className="flex items-end gap-3">
+                  <Campo label="Parcela da próxima fatura" className="w-full">
+                    <input
+                      type="number"
+                      name="parcelaAtual"
+                      min={2}
+                      max={qtdParcelas}
+                      value={form.parcelaAtual}
+                      onChange={mudar}
+                      className="campo"
+                    />
+                  </Campo>
+                  {primeira >= 2 && primeira <= qtdParcelas && (
+                    <p className="shrink-0 pb-3 text-sm text-muda">
+                      Lança da {primeira}ª à {qtdParcelas}ª
+                    </p>
+                  )}
+                </div>
+                <p className="text-xs text-muda">
+                  Na fatura ela aparece como{" "}
+                  {primeira >= 2 && primeira <= qtdParcelas ? primeira : "N"}/
+                  {qtdParcelas}. Em Data, use a data da compra: as parcelas
+                  caem nas faturas certas e as que você já pagou não entram.
+                </p>
+              </OpcaoExtra>
+            )}
           </>
         ) : (
           <Campo label="Carteira">
@@ -467,6 +561,38 @@ function Formulario({ onFechar, onSalvo }) {
           </Campo>
         )}
 
+        {!parcelada && (
+          <OpcaoExtra
+            marcado={form.repetir}
+            onMudar={(v) => set({ repetir: v })}
+            rotulo="Repetir todo mês"
+          >
+            <div className="flex items-end gap-3">
+              <Campo label="Por quantos meses" className="w-full">
+                <input
+                  type="number"
+                  name="meses"
+                  min={2}
+                  max={MAX_MESES_DE_REPETICAO}
+                  value={form.meses}
+                  onChange={mudar}
+                  className="campo"
+                />
+              </Campo>
+              {datas && (
+                <p className="shrink-0 pb-3 text-sm text-muda">
+                  Todo dia {Number(form.data.slice(8, 10))}, até{" "}
+                  {mesAno(datas[datas.length - 1])}
+                </p>
+              )}
+            </div>
+            <p className="text-xs text-muda">
+              Para assinatura, aluguel, salário. Cada mês vira um lançamento
+              comum: dá para mudar ou apagar um sem mexer nos outros.
+            </p>
+          </OpcaoExtra>
+        )}
+
         {erro && <p className="text-sm text-erro">{erro}</p>}
 
         <div className="mt-2 flex gap-3">
@@ -474,7 +600,11 @@ function Formulario({ onFechar, onSalvo }) {
             {lancadas > 0 ? "Fechar" : "Cancelar"}
           </Button>
           <Button type="submit" carregando={salvando}>
-            Salvar transação
+            {datas
+              ? `Salvar ${datas.length} lançamentos`
+              : antiga && primeira >= 2 && primeira <= qtdParcelas
+                ? `Salvar ${qtdParcelas - primeira + 1} parcelas`
+                : "Salvar transação"}
           </Button>
         </div>
       </form>

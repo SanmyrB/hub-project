@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { TIPOS, sinal, textoParcela } from "../lancamentos";
+import { TIPOS, sinal, textoParcela, valorNaConta } from "../lancamentos";
 import { saldosDasCarteiras } from "../carteira";
 
 describe("sinal", () => {
@@ -23,6 +23,28 @@ describe("sinal", () => {
       const { total } = saldosDasCarteiras([carteira], [l], "2026-12");
       expect(Math.sign(total), tipo).toBe(sinal(l));
     }
+  });
+});
+
+describe("valorNaConta (imposto no resgate)", () => {
+  it("no resgate, o bruto menos o imposto, no centavo", () => {
+    expect(valorNaConta({ tipo: "resgate", valor: "1000.00", imposto: "30.10" })).toBe(969.9);
+    expect(valorNaConta({ tipo: "resgate", valor: 0.3, imposto: 0.1 })).toBe(0.2);
+  });
+
+  it("sem imposto, ou fora do resgate, o próprio valor", () => {
+    expect(valorNaConta({ tipo: "resgate", valor: "500", imposto: null })).toBe(500);
+    expect(valorNaConta({ tipo: "resgate", valor: 500 })).toBe(500);
+    expect(valorNaConta({ tipo: "saida", valor: 80, imposto: 5 })).toBe(80);
+  });
+
+  it("a conta recebe o líquido nos saldos das carteiras", () => {
+    const carteira = { id: 1, saldo_inicial: 100 };
+    const l = { tipo: "resgate", valor: 1000, imposto: 30, carteira_id: 1, data: "2026-12-01" };
+    const { total, carteiras } = saldosDasCarteiras([carteira], [l], "2026-12");
+    expect(total).toBe(1070);
+    // Resgate não é entrada do mês, com ou sem imposto
+    expect(carteiras[0].entradasMes).toBe(0);
   });
 });
 

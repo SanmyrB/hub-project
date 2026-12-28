@@ -10,7 +10,7 @@
 
 export const banco = {
   tabelas: {}, // { lancamentos: [...], ... }
-  consultas: [], // { tabela, campos, filtros, ordem, faixa, metodo }
+  consultas: [], // { tabela, campos, filtros, ordem, faixa, metodo, dados }
   usuario: "u1",
   espaco: "eu",
   erro: null, // se definido, toda consulta responde com este erro
@@ -87,6 +87,7 @@ function consulta(tabela) {
             q.faixa = args;
           } else if (ESCRITAS.includes(nome)) {
             q.metodo = nome;
+            q.dados = args[0]; // o que foi gravado, para o teste conferir
           } else if (nome === "single" || nome === "maybeSingle") {
             q.unico = true;
           } else {

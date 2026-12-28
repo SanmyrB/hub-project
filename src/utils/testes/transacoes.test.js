@@ -51,9 +51,9 @@ describe("gerarCSV", () => {
     );
     expect(csv.startsWith(BOM)).toBe(true);
     expect(linhas(csv)).toEqual([
-      "Data;Descrição;Tipo;Categoria;Conta;Forma;Parcela;Valor",
-      "05/12/2026;Mercado;Saída;Mercado;Conta;Pix;;-12,50",
-      "06/12/2026;Salário;Entrada;;Conta;Pix;;5000,00",
+      "Data;Descrição;Tipo;Categoria;Conta;Forma;Parcela;Valor;Imposto",
+      "05/12/2026;Mercado;Saída;Mercado;Conta;Pix;;-12,50;",
+      "06/12/2026;Salário;Entrada;;Conta;Pix;;5000,00;",
     ]);
   });
 
@@ -73,7 +73,7 @@ describe("gerarCSV", () => {
       { carteiras: [{ id: 3, nome: "@Conta" }], cartoes: [] },
     );
     expect(linhas(csv)[1]).toBe(
-      `05/12/2026;"'=HYPERLINK(""http://x"";""a"")";Saída;'+Mercado;'@Conta;Débito;;-1,00`,
+      `05/12/2026;"'=HYPERLINK(""http://x"";""a"")";Saída;'+Mercado;'@Conta;Débito;;-1,00;`,
     );
   });
 
@@ -94,7 +94,27 @@ describe("gerarCSV", () => {
     );
     // Transferência não é entrada nem saída: vai com valor zero
     expect(linhas(csv.replace('"linha 1\rlinha 2"', "X"))[1]).toBe(
-      "05/12/2026;X;Transferência;;Conta → Reserva;Pix;;0,00",
+      "05/12/2026;X;Transferência;;Conta → Reserva;Pix;;0,00;",
+    );
+  });
+
+  it("resgate com imposto: Valor é o que caiu na conta e Imposto, o descontado", () => {
+    const csv = gerarCSV(
+      [
+        {
+          data: "2026-12-05",
+          descricao: "Resgate · Tesouro Selic",
+          tipo: "resgate",
+          forma_pagamento: "debito",
+          carteira_id: 1,
+          valor: "1000",
+          imposto: "30",
+        },
+      ],
+      nomes,
+    );
+    expect(linhas(csv)[1]).toBe(
+      "05/12/2026;Resgate · Tesouro Selic;Resgate;;Conta;Débito;;970,00;30,00",
     );
   });
 });

@@ -108,10 +108,10 @@ describe("planilha com todos os lançamentos", () => {
     const csv = planilhaDeTodosOsLancamentos({ lancamentos, contas, espacos });
     expect(csv.startsWith(BOM)).toBe(true);
     expect(linhas(csv)).toEqual([
-      "Espaço;Data;Descrição;Tipo;Categoria;Conta;Forma;Parcela;Valor",
-      "Eu;05/12/2026;Salário;Entrada;Salário;Conta;Pix;;3000,00",
-      "Casa;05/12/2026;Luz;Saída;Casa;Nubank;Crédito;1/3;-120,40",
-      "Eu;30/11/2026;Mercado;Saída;Mercado;Conta;Pix;;-50,00",
+      "Espaço;Data;Descrição;Tipo;Categoria;Conta;Forma;Parcela;Valor;Imposto",
+      "Eu;05/12/2026;Salário;Entrada;Salário;Conta;Pix;;3000,00;",
+      "Casa;05/12/2026;Luz;Saída;Casa;Nubank;Crédito;1/3;-120,40;",
+      "Eu;30/11/2026;Mercado;Saída;Mercado;Conta;Pix;;-50,00;",
     ]);
   });
 

@@ -49,7 +49,7 @@ function lerMovimentosInvestimento(espaco) {
     supabase
       .from("lancamentos")
       .select(
-        "id, data, descricao, tipo, valor, quantidade, aplicacao_id, meta_id, meta_familia_id, carteira_id, criado_em",
+        "id, data, descricao, tipo, valor, imposto, quantidade, aplicacao_id, meta_id, meta_familia_id, carteira_id, criado_em",
         opcoes,
       )
       .eq("espaco_id", espaco)
@@ -179,7 +179,7 @@ export const atualizarMeta = gravacao(["metas"], async (id, campos) => {
 
 // ---------- Movimentos ----------
 // { data, tipo: aporte | resgate | provento, valor, aplicacao_id,
-//   carteira_id, meta_id?, quantidade?, descricao }
+//   carteira_id, meta_id?, quantidade?, imposto? (só no resgate), descricao }
 export const registrarMovimento = gravacao(
   ["lancamentos"],
   async (movimento) => {

@@ -51,7 +51,7 @@ export async function buscarTodosOsLancamentos() {
   const [lancamentos, carteiras, cartoes, espacos] = await Promise.all([
     lerTudo(
       "lancamentos",
-      "id, espaco_id, data, descricao, tipo, valor, forma_pagamento, carteira_id, carteira_destino_id, cartao_id, parcela, categorias(nome), compras_parceladas(total_parcelas)",
+      "id, espaco_id, data, descricao, tipo, valor, imposto, forma_pagamento, carteira_id, carteira_destino_id, cartao_id, parcela, categorias(nome), compras_parceladas(total_parcelas)",
       ["id"],
     ),
     lerTudo("carteiras", "id, nome", ["id"]),

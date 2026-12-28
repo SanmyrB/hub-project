@@ -26,6 +26,7 @@ import { avisar } from "../utils/avisos";
 import { CHAVES, gravarLocal, lerLocal } from "../utils/armazenamento";
 import { dataBR, diaMes, hojeISO, mesAno, nomeMes } from "../utils/datas";
 import { avisarComDesfazer } from "../utils/desfazer";
+import { valorNaConta } from "../utils/lancamentos";
 import { mensagemDoErro } from "../utils/erros";
 import {
   CLASSES,
@@ -515,47 +516,56 @@ const Investments = ({ session, familia }) => {
                 : preco(h.preco)
               : brl(h.valor);
           return (
-            <div key={chave} className="flex items-center gap-2">
-              <span
-                className="w-16 shrink-0 tabular-nums text-muda"
-                title={dataBR(h.data)}
-              >
-                {h.data.slice(0, 4) === hoje.slice(0, 4)
-                  ? diaMes(h.data)
-                  : dataBR(h.data)}
-              </span>
-              <span className="min-w-0 flex-1 truncate">
-                {ROTULO_MOV[h.tipo][modo]}
-                {h.quantidade ? `, ${qtd(h.quantidade)}` : ""}
-                {h.meta_familia_id ? " (meta da Família)" : ""}
-              </span>
-              <span className="tabular-nums">{valor}</span>
-              {confirmando ? (
-                <span className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => excluir(h)}
-                    className="font-semibold text-erro"
-                  >
-                    Excluir
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setExcluindo(null)}
-                    className="text-muda"
-                  >
-                    Não
-                  </button>
-                </span>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setExcluindo(chave)}
-                  aria-label="Excluir"
-                  className="rounded p-1 text-muda transition hover:bg-erro-fundo hover:text-erro"
+            <div key={chave}>
+              <div className="flex items-center gap-2">
+                <span
+                  className="w-16 shrink-0 tabular-nums text-muda"
+                  title={dataBR(h.data)}
                 >
-                  <Trash2 size={13} />
-                </button>
+                  {h.data.slice(0, 4) === hoje.slice(0, 4)
+                    ? diaMes(h.data)
+                    : dataBR(h.data)}
+                </span>
+                <span className="min-w-0 flex-1 truncate">
+                  {ROTULO_MOV[h.tipo][modo]}
+                  {h.quantidade ? `, ${qtd(h.quantidade)}` : ""}
+                  {h.meta_familia_id ? " (meta da Família)" : ""}
+                </span>
+                <span className="tabular-nums">{valor}</span>
+                {confirmando ? (
+                  <span className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => excluir(h)}
+                      className="font-semibold text-erro"
+                    >
+                      Excluir
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setExcluindo(null)}
+                      className="text-muda"
+                    >
+                      Não
+                    </button>
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setExcluindo(chave)}
+                    aria-label="Excluir"
+                    className="rounded p-1 text-muda transition hover:bg-erro-fundo hover:text-erro"
+                  >
+                    <Trash2 size={13} />
+                  </button>
+                )}
+              </div>
+              {/* Resgate com imposto: o descontado e o que caiu na conta, embaixo,
+                  alinhado com o nome (a data ocupa 4rem + o espaço) */}
+              {Number(h.imposto) > 0 && (
+                <p className="pl-[4.5rem] text-muda">
+                  {brl(h.imposto)} de imposto, {brl(valorNaConta(h))} na conta
+                </p>
               )}
             </div>
           );

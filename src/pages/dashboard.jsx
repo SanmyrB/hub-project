@@ -14,6 +14,15 @@ import TutorialDaPagina from "../components/TutorialDaPagina";
 import NinhoDoRenato from "../components/NinhoDoRenato";
 import RevisaoDaSemana from "../components/RevisaoDaSemana";
 import SaldoDaCasa from "../components/SaldoDaCasa";
+import {
+  FaturaEProximosMeses,
+  TopoDepoisDaFatura,
+} from "../components/DepoisDaFatura";
+import {
+  comprometidoPorMes,
+  depoisDaFatura,
+  faturaPorCategoria,
+} from "../utils/depoisDaFatura";
 import FaixaDeErro from "../components/FaixaDeErro";
 import Esqueleto from "../components/Esqueleto";
 import SeletorMes from "../components/selectMonth";
@@ -97,7 +106,7 @@ const ICONE_DO_AVISO = {
 // Vazios das leituras (constantes, para não mudarem a cada desenho)
 const NENHUM = [];
 const MES_VAZIO = { lista: NENHUM };
-const SEM_SALDO = { total: 0, porCarteira: {} };
+const SEM_SALDO = { total: 0, conta: 0, porCarteira: {} };
 const SEM_LIMITES = {};
 
 // O que a página não precisa ler agora (as faturas na Família, o mês
@@ -314,17 +323,21 @@ function PrecisaDaSuaAtencao({ avisos }) {
         {avisos.map((a) => {
           const Icone = ICONE_DO_AVISO[a.tipo];
           return (
-            <li key={a.id} className="flex items-center gap-4 px-5 py-4">
+            // No celular, o botão desce para baixo do texto, alinhado com ele
+            <li
+              key={a.id}
+              className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-4"
+            >
               <span className="grid size-10 shrink-0 place-items-center rounded-lg border border-borda text-ardosia">
                 <Icone size={18} aria-hidden />
               </span>
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-1 basis-48">
                 <p className="font-semibold text-grafite">{a.titulo}</p>
                 <p className="text-sm text-muda">{a.detalhe}</p>
               </div>
               <Link
                 to={a.acao.para}
-                className="shrink-0 rounded-lg border border-borda px-3 py-2 text-sm font-medium text-grafite transition hover:bg-latte/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-celeste"
+                className="shrink-0 rounded-lg border border-borda px-3 py-2 text-sm font-medium text-grafite transition hover:bg-latte/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-celeste max-sm:ml-14"
               >
                 {a.acao.rotulo}
               </Link>
@@ -530,6 +543,22 @@ export default function DashboardPage({ session }) {
     janela.fim,
     limites.min,
   ]);
+  // O que o banco não mostra (plano de ação 5.9): com fatura a pagar, o
+  // topo mostra quanto fica na conta depois dela. Só no espaço pessoal, no
+  // mês atual; sem fatura a pagar, o topo fica como era (Resumo).
+  const conta = useMemo(() => {
+    if (naFamilia || !ehMesAtual || esperando || !previsao) return null;
+    const c = depoisDaFatura({ contaHoje: saldo.conta, faturas, previsao });
+    return c.faturas.length ? c : null;
+  }, [naFamilia, ehMesAtual, esperando, previsao, saldo.conta, faturas]);
+  const categoriasDaFatura = useMemo(
+    () => (conta ? faturaPorCategoria(conta.faturas) : NENHUM),
+    [conta],
+  );
+  const proximosMeses = useMemo(
+    () => (conta ? comprometidoPorMes(faturas) : NENHUM),
+    [conta, faturas],
+  );
   const categorias = useMemo(
     () => porCategoria(lancamentos, orcamentos),
     [lancamentos, orcamentos],
@@ -572,18 +601,35 @@ export default function DashboardPage({ session }) {
         </p>
       )}
 
-      <Resumo
-        r={r}
-        saldo={saldo}
-        previsao={previsao}
-        tempo={tempo}
-        mes={mesDaFrase(periodo, hoje)}
-        rotulo={rotuloDoMes(periodo)}
-        vazio={semDados}
-        esperando={esperando}
-        mostrar={mostrar}
-        naFamilia={naFamilia}
-      />
+      {conta ? (
+        <>
+          <TopoDepoisDaFatura
+            conta={conta}
+            r={r}
+            mes={mesDaFrase(periodo, hoje)}
+            mostrar={mostrar}
+          />
+          <FaturaEProximosMeses
+            conta={conta}
+            categorias={categoriasDaFatura}
+            meses={proximosMeses}
+            mostrar={mostrar}
+          />
+        </>
+      ) : (
+        <Resumo
+          r={r}
+          saldo={saldo}
+          previsao={previsao}
+          tempo={tempo}
+          mes={mesDaFrase(periodo, hoje)}
+          rotulo={rotuloDoMes(periodo)}
+          vazio={semDados}
+          esperando={esperando}
+          mostrar={mostrar}
+          naFamilia={naFamilia}
+        />
+      )}
 
       {avisos.length > 0 && <PrecisaDaSuaAtencao avisos={avisos} />}
 

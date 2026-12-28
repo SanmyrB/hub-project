@@ -126,7 +126,7 @@ export const buscarMovimentosDasCarteiras = comCache(
     lerEmPaginas((opcoes) =>
       supabase
         .from("lancamentos")
-        .select("data, tipo, valor, carteira_id, carteira_destino_id", opcoes)
+        .select("data, tipo, valor, imposto, carteira_id, carteira_destino_id", opcoes)
         .eq("espaco_id", espaco)
         .neq("forma_pagamento", "credito")
         .lte("data", ate)

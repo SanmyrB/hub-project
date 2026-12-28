@@ -13,7 +13,14 @@
 import { dataBR, hojeISO } from "./datas";
 import { paraCampo } from "./numero";
 import { nomeDoPerfil } from "./texto";
-import { FORMAS, TIPOS, nomeDaConta, sinal, textoParcela } from "./lancamentos";
+import {
+  FORMAS,
+  TIPOS,
+  nomeDaConta,
+  sinal,
+  textoParcela,
+  valorNaConta,
+} from "./lancamentos";
 
 // Tabelas da cópia completa, na ordem do arquivo, com as colunas que fixam
 // a ordem da leitura (ela vem em páginas, e sem ordem fixa uma linha
@@ -106,6 +113,8 @@ export const montarCSV = (linhas) =>
   "\uFEFF" + linhas.map((c) => c.map(celula).join(";")).join("\r\n");
 
 // nomes: { carteiras, cartoes } (para a coluna Conta).
+// Valor: o que mexeu na conta (no resgate, o bruto menos o imposto);
+// Imposto: o que o banco descontou no resgate (bruto = Valor + Imposto).
 // espacos ([{ id, nome }], opcional): acrescenta a coluna "Espaço", para a
 // planilha com os lançamentos de todos os espaços
 export function gerarCSV(lista, nomes, { espacos } = {}) {
@@ -121,6 +130,7 @@ export function gerarCSV(lista, nomes, { espacos } = {}) {
     "Forma",
     "Parcela",
     "Valor",
+    "Imposto",
   ];
   const linhas = lista.map((l) => [
     ...(espacos ? [texto(espaco(l.espaco_id))] : []),
@@ -131,7 +141,8 @@ export function gerarCSV(lista, nomes, { espacos } = {}) {
     texto(nomeDaConta(l, nomes)),
     texto(FORMAS[l.forma_pagamento] ?? l.forma_pagamento),
     texto(textoParcela(l)),
-    paraCampo(sinal(l) * Number(l.valor)),
+    paraCampo(sinal(l) * valorNaConta(l)),
+    l.tipo === "resgate" && Number(l.imposto) > 0 ? paraCampo(Number(l.imposto)) : "",
   ]);
   return montarCSV([cabecalho, ...linhas]);
 }

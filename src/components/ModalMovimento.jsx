@@ -35,6 +35,8 @@ const vazio = (inicial, aplicacoes) => ({
   preco: "",
   carteira_id: "",
   meta_id: "",
+  // No resgate: o IR e o IOF que o banco descontou (opcional)
+  imposto: "",
 });
 
 // Botão e confirmação de cada aba (as abas de cada classe vêm de
@@ -122,6 +124,13 @@ function Formulario({
   const q = paraNumero(form.quantidade);
   const pr = paraNumero(form.preco);
   const totalCotas = q > 0 && pr > 0 ? Math.round(q * pr * 100) / 100 : null;
+  // Resgate: o bruto sai da aplicação; na conta cai o bruto menos o imposto
+  const bruto = cotas ? totalCotas : paraNumero(form.valor);
+  const imposto = paraNumero(form.imposto);
+  const liquido =
+    bruto > 0 && !(imposto < 0)
+      ? (Math.round(bruto * 100) - Math.round((imposto || 0) * 100)) / 100
+      : null;
 
   // Metas que aceitam esta aplicação (reserva só em renda fixa diária/D+1)
   const servePara = (m) =>
@@ -163,6 +172,7 @@ function Formulario({
         carteiraId,
         limiteDaMeta:
           aba === "resgate" && escolhida ? daMetaAqui(escolhida) : null,
+        imposto: aba === "resgate" ? imposto : null,
         daCasa,
       },
       moeda.brl,
@@ -189,6 +199,8 @@ function Formulario({
           tipo: aba,
           valor,
           quantidade: comCotas ? q : null,
+          // Vazio ou zero: sem imposto (o banco guarda vazio)
+          imposto: aba === "resgate" && imposto > 0 ? imposto : null,
           aplicacao_id: apl.id,
           carteira_id: Number(carteiraId),
           meta_id: escolhida && !daCasa ? Number(escolhida) : null,
@@ -360,7 +372,7 @@ function Formulario({
                 />
                 <DataPorExtenso valor={form.data} />
               </Campo>
-              <Campo label="Valor (R$)">
+              <Campo label={aba === "resgate" ? "Valor bruto (R$)" : "Valor (R$)"}>
                 <input
                   name="valor"
                   inputMode="decimal"
@@ -370,6 +382,30 @@ function Formulario({
                   className="campo"
                 />
               </Campo>
+            </div>
+          )}
+
+          {aba === "resgate" && (
+            <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-2">
+              <Campo
+                label="Imposto descontado (R$)"
+                dica="IR e IOF que o banco tirou. Deixe vazio se não teve."
+              >
+                <input
+                  name="imposto"
+                  inputMode="decimal"
+                  placeholder="0,00"
+                  value={form.imposto}
+                  onChange={mudar}
+                  className="campo"
+                />
+              </Campo>
+              <div className="flex justify-between gap-3 rounded-lg bg-nevoa px-3 py-2.5 text-sm sm:mt-7">
+                <span className="text-muda">Cai na conta</span>
+                <span className="font-semibold tabular-nums">
+                  {liquido != null ? brl(liquido) : "—"}
+                </span>
+              </div>
             </div>
           )}
 

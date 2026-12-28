@@ -54,6 +54,7 @@ import {
   nomeDaConta,
   sinal,
   textoParcela,
+  valorNaConta,
 } from "../utils/lancamentos";
 import {
   ehEditavel,
@@ -117,8 +118,9 @@ const corDoValor = (l) =>
   sinal(l) > 0 ? "text-entrada" : sinal(l) < 0 ? "text-grafite" : "text-muda";
 
 // brl: de useMoeda (esconde o valor com o olho fechado)
+// (no resgate, o que caiu na conta: o bruto menos o imposto)
 const valorComSinal = (l, brl) =>
-  `${sinal(l) > 0 ? "+ " : sinal(l) < 0 ? "− " : ""}${brl(l.valor)}`;
+  `${sinal(l) > 0 ? "+ " : sinal(l) < 0 ? "− " : ""}${brl(valorNaConta(l))}`;
 
 // Lançamentos que não têm categoria: no lugar dela, o que eles são
 const TIPOS_SEM_CATEGORIA = ["pagamento_fatura", "transferencia"];

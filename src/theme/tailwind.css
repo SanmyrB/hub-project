@@ -139,6 +139,25 @@
   }
 }
 
+/* iPhone e iPad: o campo de data do Safari tem uma largura mínima própria
+   e passava da beirada da janela no celular (prints de 28/12/2026). Sem a
+   aparência do sistema, ele cabe na largura do campo, e a data fica à
+   esquerda, como o texto dos outros campos. -webkit-touch-callout só existe
+   no iPhone e no iPad: no computador e no Android nada muda. Tocar no
+   campo continua abrindo o calendário do iPhone. */
+@supports (-webkit-touch-callout: none) {
+  input[type="date"] {
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
+    min-width: 0;
+    max-width: 100%;
+  }
+  input[type="date"]::-webkit-date-and-time-value {
+    text-align: left;
+  }
+}
+
 @layer components {
   .campo {
     @apply h-11 w-full rounded-lg border border-borda bg-superficie px-3.5 text-grafite focus:outline-none focus:ring-4 focus:ring-celeste/60 disabled:opacity-50;

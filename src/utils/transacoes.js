@@ -1,7 +1,7 @@
 // Cálculos e textos da página Transações (a página só exibe)
 import { paraCampo, paraNumero, valor } from "./numero";
 import { semAcento } from "./texto";
-import { FORMAS, nomeDaConta, sinal } from "./lancamentos";
+import { FORMAS, nomeDaConta, sinal, valorNaConta } from "./lancamentos";
 
 // O que cada lançamento é (tipo, forma, sinal, conta) fica em
 // utils/lancamentos.js; o CSV e o download, em utils/exportacao.js
@@ -45,8 +45,8 @@ export function totaisPorDia(lista) {
   for (const l of lista) {
     const d = (centavos[l.data] ??= { entrou: 0, saiu: 0 });
     const s = sinal(l);
-    if (s > 0) d.entrou += Math.round(Number(l.valor) * 100);
-    else if (s < 0) d.saiu += Math.round(Number(l.valor) * 100);
+    if (s > 0) d.entrou += Math.round(valorNaConta(l) * 100);
+    else if (s < 0) d.saiu += Math.round(valorNaConta(l) * 100);
   }
   return Object.fromEntries(
     Object.entries(centavos).map(([dia, d]) => [

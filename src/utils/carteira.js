@@ -6,9 +6,12 @@
 //  * compras no crédito NÃO mexem na carteira (só o pagamento da fatura);
 //  * transferência tira da carteira de origem e põe na de destino;
 //  * aporte sai da conta e resgate volta para ela (como uma transferência
-//    para a aplicação: muda o saldo, mas não é entrada/saída do mês);
+//    para a aplicação: muda o saldo, mas não é entrada/saída do mês); no
+//    resgate volta o valor bruto menos o imposto descontado;
 //  * provento (rendimento de FII, dividendo) cai na conta como entrada.
 // ---------------------------------------------------------------------
+
+import { valorNaConta } from "./lancamentos";
 
 // Tipos aceitos pelo banco (carteiras.tipo), com o nome que aparece na tela
 export const TIPOS_CARTEIRA = [
@@ -69,7 +72,8 @@ export function saldosDasCarteiras(carteiras, movimentos, mesAtual) {
     } else if (m.tipo === "aporte" && origem) {
       origem.saldo -= valor;
     } else if (m.tipo === "resgate" && origem) {
-      origem.saldo += valor;
+      // Volta o bruto menos o imposto que o banco descontou
+      origem.saldo += valorNaConta(m);
     }
   }
 

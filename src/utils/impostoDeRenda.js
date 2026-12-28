@@ -12,7 +12,7 @@
 // ---------------------------------------------------------------------
 import { saldosDasCarteiras } from "./carteira";
 import { SEM_CATEGORIA } from "./categorias";
-import { dataBR } from "./datas";
+import { dataBR, diasNoMes, somarMes } from "./datas";
 import { montarCSV, textoDoCSV } from "./exportacao";
 import { CLASSES, ORDEM_CLASSES, ehCotas, posicao, qtd } from "./investimentos";
 import { arredondarCentavos, paraCampo, valor as num } from "./numero";
@@ -249,6 +249,15 @@ export function proventosDoAno(aplicacoes, movimentos, ano, ate) {
 }
 
 // ---------- Parte 4: pagamentos do ano ----------
+// "2026-12-15" com n = 3 -> "2026-09-15" (no mês mais curto, o último dia)
+function mesesAntes(iso, n) {
+  if (!n) return iso;
+  const [a, m, d] = iso.split("-").map(Number);
+  const alvo = somarMes(a, m, -n);
+  const dia = Math.min(d, diasNoMes(alvo.ano, alvo.mes));
+  return `${alvo.ano}-${String(alvo.mes).padStart(2, "0")}-${String(dia).padStart(2, "0")}`;
+}
+
 // saidas: lançamentos do tipo "saida" com data no ano, com a categoria
 // (categorias: { nome, grupo }) e, na compra parcelada, a compra
 // (compras_parceladas: { valor_total, total_parcelas }).
@@ -258,23 +267,42 @@ export function proventosDoAno(aplicacoes, movimentos, ano, ate) {
 // total. As outras parcelas não aparecem, nem as de uma compra do ano
 // anterior. A data é a da compra, não o vencimento da fatura (que é como
 // Transações conta a compra no crédito).
+// Compra antiga, lançada do meio (a 1ª parcela não existe no app): conta
+// a primeira parcela lançada, e a data da compra volta tantos meses quantas
+// parcelas faltam antes dela (a parcela N cai N − 1 meses depois da compra).
 // Aportes antigos numa categoria de investimento ficam de fora.
 export function itensDePagamento(saidas, ano, ate) {
   const inicio = inicioDoAno(ano);
+  const doAno = (l) =>
+    l.tipo === "saida" &&
+    l.data >= inicio &&
+    l.data <= ate &&
+    l.categorias?.grupo !== "investimento";
+  // A menor parcela de cada compra entre as do ano
+  const primeiraDaCompra = new Map();
+  for (const l of saidas) {
+    if (!doAno(l) || l.compra_parcelada_id == null) continue;
+    const p = Number(l.parcela) || 1;
+    const atual = primeiraDaCompra.get(l.compra_parcelada_id);
+    if (atual == null || p < atual) primeiraDaCompra.set(l.compra_parcelada_id, p);
+  }
   const itens = [];
   for (const l of saidas) {
-    if (l.tipo !== "saida" || l.data < inicio || l.data > ate) continue;
-    if (l.categorias?.grupo === "investimento") continue;
+    if (!doAno(l)) continue;
     let valorDoItem = num(l.valor);
     let parcelas = null;
+    let data = l.data;
     if (l.compra_parcelada_id != null) {
-      if (Number(l.parcela) !== 1) continue;
+      const p = Number(l.parcela) || 1;
+      if (p !== primeiraDaCompra.get(l.compra_parcelada_id)) continue;
+      data = mesesAntes(l.data, p - 1);
+      if (data < inicio) continue; // a compra é de um ano anterior
       valorDoItem = num(l.compras_parceladas?.valor_total) || valorDoItem;
       parcelas = Number(l.compras_parceladas?.total_parcelas) || null;
     }
     itens.push({
       id: l.id,
-      data: l.data,
+      data,
       descricao: l.descricao ?? "",
       valor: arredondarCentavos(valorDoItem),
       parcelas: parcelas > 1 ? parcelas : null,

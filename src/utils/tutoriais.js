@@ -37,7 +37,7 @@ export const TUTORIAIS = {
       alvo: ["resumo"],
       titulo: "O resumo do mês",
       texto:
-        "A frase do alto diz quanto sobra no mês. Embaixo, o que entrou, o que saiu e o que está nas contas. Perto de outras pessoas? Toque no olho do alto da tela para esconder os valores.",
+        "A frase do alto diz quanto sobra: no mês ou, se tiver fatura do cartão a pagar, na conta depois dela. Ao lado, as contas que levam a esse número. Perto de outras pessoas? Toque no olho do alto da tela para esconder os valores.",
     },
     {
       id: "ninho",

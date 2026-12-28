@@ -1,5 +1,5 @@
 import { supabase } from "../services/connectionLogin";
-import { saldosDasCarteiras } from "../utils/carteira";
+import { GRUPOS, saldosDasCarteiras } from "../utils/carteira";
 import { parcelasDaCompra } from "../utils/cartao";
 import { hojeISO, somarDias } from "../utils/datas";
 import { espacoAtivo, espacoIndividual } from "./espacoAtivo";
@@ -16,6 +16,10 @@ import {
 // Leituras: comCache(nome, tabelas de que dependem, consulta). Gravações:
 // gravacao(tabelas em que mexem, função). Veja services/cache.js.
 
+// As carteiras do grupo "Conta" (conta corrente e dinheiro): de onde sai o
+// pagamento da fatura (Início, "depois da fatura")
+const TIPOS_DA_CONTA = GRUPOS.find((g) => g.chave === "conta").tipos;
+
 
 // Lançamentos com data entre inicio e fim (fim exclusivo), lidos em páginas
 // (utils/paginacao.js). O id desempata os do mesmo dia, para a ordem ser
@@ -29,7 +33,7 @@ export const buscarLancamentos = comCache(
       supabase
         .from("lancamentos")
         .select(
-          "id, data, descricao, tipo, valor, forma_pagamento, categoria_id, carteira_id, cartao_id, parcela, categorias(nome, grupo)",
+          "id, data, descricao, tipo, valor, imposto, forma_pagamento, categoria_id, carteira_id, cartao_id, parcela, categorias(nome, grupo)",
           opcoes,
         )
         .eq("espaco_id", espaco)
@@ -93,6 +97,21 @@ export const criarLancamento = gravacao(
   },
 );
 
+// Lançamento que se repete todo mês (utils/repetir.js): um lançamento
+// comum por data, gravados juntos (se um falhar, nenhum entra). Devolve
+// quantos entraram.
+export const criarLancamentosRepetidos = gravacao(
+  ["lancamentos"],
+  async (lancamento, datas) => {
+    const espaco_id = await espacoAtivo();
+    const { error } = await supabase
+      .from("lancamentos")
+      .insert(datas.map((data) => ({ ...lancamento, data, espaco_id })));
+    if (error) throw error;
+    return datas.length;
+  },
+);
+
 // Lançamentos do extrato importado (utils/importarExtrato.js,
 // montarLancamentos), sempre no espaço pessoal: a Família não recebe
 // lançamentos. Gravados em blocos; se um bloco falhar, apaga os que já
@@ -128,16 +147,19 @@ export const criarLancamentosImportados = gravacao(
 // Compra parcelada no crédito: cria a compra e uma linha por parcela, uma
 // por mês, cada uma numa fatura (utils/cartao.js, parcelasDaCompra; os
 // centavos que sobram vão na 1ª). diaFechamento: o do cartão, se tiver.
+// primeira (compra antiga, já no meio): só entram as parcelas dela em
+// diante; base.data é a data da compra, e a compra guarda o total inteiro.
 export const criarCompraParcelada = gravacao(
   ["lancamentos", "compras_parceladas"],
-  async ({ valorTotal, parcelas, diaFechamento, ...base }) => {
+  async ({ valorTotal, parcelas, diaFechamento, primeira = 1, ...base }) => {
     // Confere antes de gravar qualquer coisa
     const divisao = parcelasDaCompra({
       valorTotal,
       parcelas,
       data: base.data,
       diaFechamento,
-    });
+    }).filter((p) => p.parcela >= primeira);
+    if (!divisao.length) throw new Error("Nenhuma parcela para lançar.");
     const espaco_id = await espacoAtivo();
     const { data: compra, error } = await supabase
       .from("compras_parceladas")
@@ -270,13 +292,22 @@ const ultimoDia = (fim, hoje) => {
   return vespera < hoje ? vespera : hoje;
 };
 
+// conta: o saldo das carteiras do grupo "Conta" (conta corrente e
+// dinheiro), de onde a fatura é paga
 function saldoAte(carteiras, movimentos, hoje) {
   const { carteiras: lista, total } = saldosDasCarteiras(
     carteiras,
     movimentos,
     hoje.slice(0, 7),
   );
-  return { total, porCarteira: Object.fromEntries(lista.map((c) => [c.nome, c.saldo])) };
+  const centavosDaConta = lista
+    .filter((c) => TIPOS_DA_CONTA.includes(c.tipo))
+    .reduce((s, c) => s + Math.round(c.saldo * 100), 0);
+  return {
+    total,
+    conta: centavosDaConta / 100,
+    porCarteira: Object.fromEntries(lista.map((c) => [c.nome, c.saldo])),
+  };
 }
 
 export async function buscarSaldoAte(fim) {
@@ -336,7 +367,7 @@ export const buscarTransacoes = comCache(
       supabase
         .from("lancamentos")
         .select(
-          "id, data, descricao, tipo, valor, forma_pagamento, categoria_id, carteira_id, carteira_destino_id, cartao_id, compra_parcelada_id, parcela, criado_por, privado, categorias(nome, grupo), compras_parceladas(total_parcelas)",
+          "id, data, descricao, tipo, valor, imposto, forma_pagamento, categoria_id, carteira_id, carteira_destino_id, cartao_id, compra_parcelada_id, parcela, criado_por, privado, categorias(nome, grupo), compras_parceladas(total_parcelas)",
           opcoes,
         )
         .eq("espaco_id", espaco)

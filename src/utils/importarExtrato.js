@@ -22,6 +22,7 @@
 // ---------------------------------------------------------------------
 import { CATEGORIA_FATURA, classificar, ehTransferencia } from "./importacao";
 import { categoriaLembrada } from "./lembrarCategoria";
+import { valorNaConta } from "./lancamentos";
 import { CATEGORIAS_PADRAO } from "./primeiroAcesso";
 import { normalizar } from "./texto";
 
@@ -185,7 +186,7 @@ export function acharDuplicados(movimentos, existentes, carteiraId) {
       continue;
     const sentido = ENTRAM.includes(l.tipo) ? 1 : SAEM.includes(l.tipo) ? -1 : 0;
     if (!sentido) continue;
-    const chave = `${l.data}|${sentido * Math.round(Number(l.valor) * 100)}`;
+    const chave = `${l.data}|${sentido * Math.round(valorNaConta(l) * 100)}`;
     livres.set(chave, (livres.get(chave) ?? 0) + 1);
   }
   const repetidos = new Set();

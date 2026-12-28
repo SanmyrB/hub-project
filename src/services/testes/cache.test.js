@@ -130,6 +130,10 @@ const ARGUMENTOS_GRAVACAO = {
   registrarAtualizacao: [{ aplicacao_id: 1, data: "2026-12-13", saldo: 10 }],
   enviarMensagem: [{ titulo: "Oi", texto: "Texto" }],
   criarLancamentosImportados: [[{ data: "2026-12-05", tipo: "saida", valor: 10 }]],
+  criarLancamentosRepetidos: [
+    { tipo: "saida", valor: 10, descricao: "x" },
+    ["2026-12-05", "2027-01-05"],
+  ],
 };
 
 // O que cada gravação tira do cache (tabelas do banco em que ela mexe)
@@ -139,6 +143,8 @@ const INVALIDA = {
   criarCompraParcelada: ["lancamentos", "compras_parceladas"],
   // Importação do extrato em qualquer mês
   criarLancamentosImportados: ["lancamentos"],
+  // Repetir todo mês
+  criarLancamentosRepetidos: ["lancamentos"],
   atualizarLancamento: ["lancamentos"],
   atualizarVariosLancamentos: ["lancamentos"],
   excluirLancamento: ["lancamentos", "compras_parceladas", "faturas_pagas"],

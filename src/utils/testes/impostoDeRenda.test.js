@@ -351,6 +351,37 @@ describe("parte 4: pagamentos do ano", () => {
     expect(ids(itens)).not.toContain(20);
   });
 
+  // Compra antiga lançada do meio ("Compra antiga", Nova transação): a 1ª
+  // parcela não existe no app
+  const geladeira = (id, data, parcela, compra) =>
+    s(id, data, 389.9, {
+      descricao: "Geladeira",
+      compra_parcelada_id: compra,
+      parcela,
+      compras_parceladas: { valor_total: "3899.00", total_parcelas: 10 },
+    });
+
+  it("compra antiga do ano: uma vez, na data da compra (parcela 4 em 15/12 -> 15/09)", () => {
+    const r = itensDePagamento(
+      [geladeira(90, "2026-12-15", 4, 9), geladeira(91, "2027-01-15", 5, 9)],
+      2026,
+      "2026-12-31",
+    );
+    expect(r.map((i) => [i.id, i.data, i.valor, i.parcelas])).toEqual([
+      [90, "2026-09-15", 3899, 10],
+    ]);
+  });
+
+  it("compra antiga de um ano anterior não entra", () => {
+    // Parcela 4 em 15/02/2026: a compra foi em 15/11/2025
+    const r = itensDePagamento(
+      [geladeira(92, "2026-02-15", 4, 10), geladeira(93, "2026-03-15", 5, 10)],
+      2026,
+      "2026-12-31",
+    );
+    expect(r).toEqual([]);
+  });
+
   it("a compra no cartão de dezembro entra no ano da compra", () => {
     expect(ids(itens)).toContain(30);
   });
