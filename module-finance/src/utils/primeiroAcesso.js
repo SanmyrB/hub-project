@@ -25,35 +25,18 @@ export const passosDe = (perfil) =>
 // "As minhas finanças" é o caminho completo. "Só as contas da casa" é para
 // quem só quer dividir a casa: lança só isso, nas categorias divididas, e a
 // Família nasce depois, em Configurações (ou pelo convite que a pessoa abriu).
-// "selo": o que aparece no cartão de quem não dá para escolher aqui.
 export const PERFIS = [
   {
     valor: "individual",
     rotulo: "As minhas finanças",
     descricao:
       "Contas, cartões, orçamento, metas e investimentos. A Família pode vir depois, por convite.",
-    disponivel: true,
   },
   {
     valor: "casa",
     rotulo: "Só as contas da casa",
     descricao:
       "Para dividir os gastos da casa com quem mora com você. Você lança só o que é da casa; o resto do seu dinheiro fica fora.",
-    disponivel: true,
-  },
-  {
-    valor: "negocio",
-    rotulo: "Pequeno negócio",
-    descricao: "Receitas e despesas de um comércio ou serviço.",
-    disponivel: false,
-    selo: "Em breve",
-  },
-  {
-    valor: "condominio",
-    rotulo: "Condomínio",
-    descricao: "Arrecadação e despesas do condomínio.",
-    disponivel: false,
-    selo: "Em breve",
   },
 ];
 
@@ -158,7 +141,7 @@ export function restaurar(salvo) {
   delete resto.extrato;
   delete resto.escolhas;
   // Perfil que não dá mais para escolher (de outra versão): volta ao padrão
-  const perfil = PERFIS.some((p) => p.disponivel && p.valor === salvo.perfil)
+  const perfil = PERFIS.some((p) => p.valor === salvo.perfil)
     ? salvo.perfil
     : base.perfil;
   const ultimo = passosDe(perfil).length - 1;
@@ -217,8 +200,9 @@ export const pagoCom = (dados, chave) =>
 export function validarPasso(passo, dados) {
   const nome = passosDe(dados.perfil)[passo];
   if (nome === "Perfil") {
-    const p = PERFIS.find((x) => x.valor === dados.perfil);
-    return p?.disponivel ? "" : "Escolha um perfil disponível.";
+    return PERFIS.some((p) => p.valor === dados.perfil)
+      ? ""
+      : "Escolha um perfil disponível.";
   }
 
   if (nome === "Renda") {

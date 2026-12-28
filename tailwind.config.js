@@ -1,12 +1,12 @@
 /** @type {import('tailwindcss').Config} */
 
-// As cores vêm de variáveis CSS (src/theme/tailwind.css): cada uma tem um
+// As cores vêm de variáveis CSS (module-finance/src/theme/tailwind.css): cada uma tem um
 // valor no tema claro e outro no escuro. "bg-ardosia/40" continua valendo.
 const cor = (nome) => `rgb(var(--cor-${nome}) / <alpha-value>)`;
 
 export default {
-  content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
-  // Tema escuro quando o <html> tem a classe "dark" (ver src/utils/tema.js)
+  content: ["./index.html", "./module-*/src/**/*.{js,ts,jsx,tsx}"],
+  // Tema escuro quando o <html> tem a classe "dark" (ver module-finance/src/utils/tema.js)
   darkMode: "class",
   theme: {
     extend: {

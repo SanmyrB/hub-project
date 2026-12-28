@@ -96,7 +96,7 @@ describe("ler, gravar e apagar", () => {
 // arquivo do site): é uma cópia da regra de utils/tema.js. Os dois têm de
 // decidir igual, senão a tela pisca ao abrir.
 describe("public/tema.js e utils/tema.js", () => {
-  const script = readFileSync(new URL("../../../public/tema.js", import.meta.url), "utf-8");
+  const script = readFileSync(new URL("../../../../public/tema.js", import.meta.url), "utf-8");
 
   function escuroNoScript(salvo, sistemaEscuro) {
     const classes = new Set();

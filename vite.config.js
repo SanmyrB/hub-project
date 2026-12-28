@@ -15,9 +15,9 @@ export default defineConfig({
     'import.meta.env.VITE_VERSAO': JSON.stringify(versao),
   },
   // Testes automáticos (npm test): ficam na pasta testes/ ao lado do código
-  // testado (ex.: src/utils/testes/datas.test.js), em *.test.js
+  // testado (ex.: module-finance/src/utils/testes/datas.test.js), em *.test.js
   test: {
-    include: ['src/**/*.test.{js,jsx}'],
+    include: ['module-*/src/**/*.test.{js,jsx}'],
     environment: 'node',
   },
 })

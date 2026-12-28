@@ -1,10 +1,8 @@
 import { useEffect, useState } from "react";
 import {
-  Building2,
   LogOut,
   MailOpen,
   Plus,
-  Store,
   User,
   Users,
   X,
@@ -53,8 +51,6 @@ const ICONE = "mt-0.5 shrink-0 text-ardosia";
 const ICONES = {
   individual: <User size={22} className={ICONE} />,
   casa: <Users size={22} className={ICONE} />,
-  negocio: <Store size={22} className={ICONE} />,
-  condominio: <Building2 size={22} className={ICONE} />,
 };
 
 // A classe campo (theme/tailwind.css) com a borda e o anel deste formulário
@@ -356,9 +352,8 @@ function PassoPerfil({ dados, mudar, convite }) {
               type="button"
               role="radio"
               aria-checked={escolhido}
-              disabled={!p.disponivel}
               onClick={() => mudar({ perfil: p.valor, passo: 0 })}
-              className={`flex items-start gap-3 rounded-xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-celeste/60 disabled:cursor-not-allowed disabled:opacity-60 ${
+              className={`flex items-start gap-3 rounded-xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-celeste/60 ${
                 escolhido
                   ? "border-ardosia bg-celeste/20"
                   : "border-borda hover:border-ardosia"
@@ -366,20 +361,11 @@ function PassoPerfil({ dados, mudar, convite }) {
             >
               {ICONES[p.valor]}
               <span className="flex min-w-0 flex-col gap-0.5">
-                <span className="flex flex-wrap items-center gap-2 font-semibold text-grafite">
-                  {p.rotulo}
-                  {!p.disponivel && (
-                    <span className="rounded-full bg-latte px-2 py-0.5 text-xs font-medium">
-                      {p.selo}
-                    </span>
-                  )}
-                </span>
+                <span className="font-semibold text-grafite">{p.rotulo}</span>
                 <span className="text-sm text-muda">{p.descricao}</span>
-                {p.disponivel && (
-                  <span className="mt-1.5 text-[13px] italic text-muda">
-                    {passosDe(p.valor).length} passos
-                  </span>
-                )}
+                <span className="mt-1.5 text-[13px] italic text-muda">
+                  {passosDe(p.valor).length} passos
+                </span>
               </span>
             </button>
           );
