@@ -4,7 +4,7 @@ Hub pessoal: um site só, com um login e um banco, e cada módulo na sua pasta.
 
 | Pasta | O que é | Situação |
 |---|---|---|
-| `module-center-hub` | Hub: login e entrada nos módulos | a construir |
+| `module-center-hub` | Hub: a ideia geral, a conta e o acesso aos módulos ([README](module-center-hub/README.md)) | em construção |
 | `module-finance` | A Par: finanças pessoais e da Família ([README](module-finance/README.md)) | no ar |
 | `module-neighborhood` | Condomínio | próximo módulo |
 | `module-work` | Trabalho | a construir |
@@ -17,4 +17,4 @@ A configuração (`package.json`, Vite, Tailwind, ESLint, `vercel.json`, `index.
 - `npm run lint`: ESLint
 - `npm run build`: monta o site
 
-Por enquanto o site abre direto no A Par. O login e a escolha do módulo vão passar para `module-center-hub`.
+Documentos do projeto, em `docs/`: [arquitetura](docs/ARQUITETURA.md), [banco por módulo](docs/BANCO-POR-MODULO.md), [conta, segurança, backup e testes](docs/OPERACAO.md) e [requisitos do condomínio](docs/PRD-condominio.md).

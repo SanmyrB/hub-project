@@ -4,6 +4,10 @@ import FormCadastro from "../components/FormCadastro";
 import TelaDeEntrada from "../components/TelaDeEntrada";
 import { useAvisoDaEntrada } from "../hooks/useEntrada";
 
+// Para quem já usava o A Par antes do hub. Tirar depois de um tempo.
+const AVISO_DA_MUDANCA =
+  "O A Par agora fica aqui. Entre com o mesmo e-mail e a mesma senha.";
+
 // Login e cadastro no mesmo lugar: o link de baixo troca o formulário
 export default function AuthPage() {
   const [modoCadastro, setModoCadastro] = useState(false);
@@ -11,7 +15,7 @@ export default function AuthPage() {
   const aviso = useAvisoDaEntrada();
 
   return (
-    <TelaDeEntrada aviso={aviso}>
+    <TelaDeEntrada aviso={aviso || (!modoCadastro && AVISO_DA_MUDANCA)}>
       {modoCadastro ? <FormCadastro /> : <FormLogin />}
       <p className="mt-6 border-t border-borda/40 pt-5 text-sm text-muda">
         {modoCadastro ? "Já tem conta? " : "Ainda não tem conta? "}

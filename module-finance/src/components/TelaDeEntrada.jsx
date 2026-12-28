@@ -1,12 +1,12 @@
 import { useState } from "react";
+import MarcaDoHub from "../../../module-center-hub/src/components/MarcaDoHub";
 import { PranchaDaEntrada } from "./Gravuras";
 import LinksLegais from "./LinksLegais";
-import Marca from "./Marca";
 import QuemFaz from "./QuemFaz";
 
 // ---------------------------------------------------------------------
 // Moldura das telas de quem ainda não entrou (login, cadastro, pedir o
-// link e criar a senha nova): a marca, a frase do A Par com a gravura do
+// link e criar a senha nova): a marca e a frase do hub com a gravura do
 // ninho (dez/2026, no lugar da cascata em miniatura) à esquerda e o
 // formulário no papel à direita. No celular, a frase fica em cima e o
 // formulário embaixo, sem a gravura.
@@ -17,12 +17,12 @@ export default function TelaDeEntrada({ aviso, children }) {
   const [vendoQuemFaz, setVendoQuemFaz] = useState(false);
   return (
     <div className="flex min-h-screen flex-col px-4 py-6 sm:px-8 lg:px-16">
-      <Marca />
+      <MarcaDoHub />
 
       <div className="mx-auto grid w-full max-w-6xl flex-1 items-center gap-10 py-10 lg:grid-cols-[1.15fr_1fr] lg:gap-20">
         <div className="flex flex-col gap-8">
           <p className="max-w-xl text-balance font-titulo text-[2rem] font-light leading-[1.08] tracking-tight text-ardosia sm:text-[2.75rem] lg:text-[3.375rem] lg:leading-[1.06]">
-            Quanto sobra no fim do mês, para você e para a casa.
+            As suas contas e o seu condomínio, com uma entrada só.
           </p>
           <PranchaDaEntrada className="hidden h-auto w-full max-w-xl text-ardosia sm:block" />
         </div>

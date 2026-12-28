@@ -1,7 +1,7 @@
 // O círculo com o "A" e o nome do app. No topo da barra lateral o círculo é
 // um pouco menor e mais leve que nas telas de entrada (gravura, dez/2026).
 const VARIANTES = {
-  // Telas de quem ainda não entrou (TelaDeEntrada.jsx)
+  // Antes do hub, nas telas de entrar (hoje: MarcaDoHub.jsx)
   entrada: { linha: "gap-2", circulo: "size-8 font-bold text-nevoa" },
   // Topo da barra lateral (sideBar.jsx)
   barra: {

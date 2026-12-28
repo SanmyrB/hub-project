@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { LogOut, Megaphone, User, Users } from "lucide-react";
+import { LogOut, Megaphone, User, UserCheck, Users } from "lucide-react";
 import EscolhaTema from "./EscolhaTema";
 import ModalPerfil from "./ModalPerfil";
 import JanelaMensagens from "./JanelaMensagens";
@@ -28,18 +28,26 @@ const Divisor = () => <div className="my-1 border-t border-borda/50" />;
 
 // O círculo com a inicial (canto direito de todas as páginas) abre este
 // menu: perfil, Família, tema e Sair (desde a gravura, dez/2026, o Sair
-// saiu da barra lateral). Para o administrador, também "Mensagens do A Par".
-export default function MenuUsuario({ session }) {
+// saiu da barra lateral). Para o administrador, também "Pedidos de acesso" e
+// "Mensagens do A Par". soConta: nas telas do hub, sem os itens do A Par;
+// ali, administrador diz se a conta é a dele.
+export default function MenuUsuario({
+  session,
+  soConta = false,
+  administrador = false,
+}) {
   const { aberto, setAberto, caixa } = usePopover();
   const [perfil, setPerfil] = useState(false);
   const [mensagens, setMensagens] = useState(false);
   const [admin, setAdmin] = useState(() => souAdministrador.agora() === true);
+  const podeMensagens = soConta ? administrador : admin;
   const navigate = useNavigate();
   const nome = nomeDaSessao(session) || "Usuário";
   const email = session?.user?.email ?? "";
 
   // A permissão de verdade fica no banco; aqui só decide se mostra o item
   useEffect(() => {
+    if (soConta) return;
     let ativo = true;
     // Sem resposta, o item só não aparece
     souAdministrador().then(
@@ -49,7 +57,7 @@ export default function MenuUsuario({ session }) {
     return () => {
       ativo = false;
     };
-  }, []);
+  }, [soConta]);
 
   const irPara = (rota) => {
     setAberto(false);
@@ -91,10 +99,17 @@ export default function MenuUsuario({ session }) {
           }}>
             Meu perfil
           </Item>
-          <Item icone={Users} onClick={() => irPara(ROTAS.configuracoes)}>
-            Família
-          </Item>
-          {admin && (
+          {!soConta && (
+            <Item icone={Users} onClick={() => irPara(ROTAS.configuracoes)}>
+              Família
+            </Item>
+          )}
+          {!soConta && admin && (
+            <Item icone={UserCheck} onClick={() => irPara(ROTAS.pedidos)}>
+              Pedidos de acesso
+            </Item>
+          )}
+          {podeMensagens && (
             <Item icone={Megaphone} onClick={() => {
               setAberto(false);
               setMensagens(true);
@@ -115,7 +130,7 @@ export default function MenuUsuario({ session }) {
       )}
 
       <ModalPerfil aberto={perfil} onFechar={() => setPerfil(false)} />
-      {admin && (
+      {podeMensagens && (
         <JanelaMensagens aberto={mensagens} onFechar={() => setMensagens(false)} />
       )}
     </div>

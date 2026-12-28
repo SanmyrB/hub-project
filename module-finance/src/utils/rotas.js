@@ -8,6 +8,9 @@ export const ROTAS = {
   privacidade: "/privacidade",
   convite: "/convite/:codigo",
   primeiroAcesso: "/primeiro-acesso",
+  // Hub: pedir um módulo (conta nova) e responder os pedidos (administrador)
+  acesso: "/acesso",
+  pedidos: "/pedidos",
   home: "/home",
   inicio: "/home/inicio",
   transacoes: "/home/transações",

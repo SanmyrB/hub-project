@@ -1,4 +1,11 @@
-import { useState, useEffect, useSyncExternalStore, Suspense } from "react";
+import {
+  lazy,
+  useCallback,
+  useState,
+  useEffect,
+  useSyncExternalStore,
+  Suspense,
+} from "react";
 import {
   HomePage,
   AuthPage,
@@ -40,6 +47,14 @@ import {
   lerLocal,
 } from "./utils/armazenamento";
 import { ROTAS } from "./utils/rotas";
+import {
+  buscarMeusModulos,
+  souAdministradorDoHub,
+} from "../../module-center-hub/src/services/modulos";
+import { temModulo } from "../../module-center-hub/src/utils/modulos";
+
+const Acesso = lazy(() => import("../../module-center-hub/src/pages/acesso"));
+const Pedidos = lazy(() => import("../../module-center-hub/src/pages/pedidos"));
 
 // Quem abre o link de "Esqueceu a senha?" já recebe uma sessão (o link
 // funciona como um login de uso único), mas ela só serve para cadastrar a
@@ -67,33 +82,50 @@ function telaAntes({ session, recuperando, precisaCodigo }) {
   return null;
 }
 
-// As páginas internas, e o convite de quem já entrou, esperam a configuração
-// inicial. configurado: null = ainda verificando | false = falta fazer
-function telaDaConfiguracao(configurado) {
+// As páginas internas, e o convite de quem já entrou, esperam o administrador
+// liberar o A Par e a configuração inicial.
+// liberado: null = ainda verificando | false = falta pedir ou liberar
+// configurado: null = ainda verificando | false = falta fazer
+function telaDaConfiguracao({ liberado, configurado }) {
+  if (liberado === false) return <Navigate to={ROTAS.acesso} replace />;
   if (configurado == null) return <Carregando telaCheia />;
   if (!configurado) return <Navigate to={ROTAS.primeiroAcesso} replace />;
   return null;
 }
 
 function RotaPrivada({ conta, children }) {
-  return telaAntes(conta) ?? telaDaConfiguracao(conta.configurado) ?? children;
+  return telaAntes(conta) ?? telaDaConfiguracao(conta) ?? children;
 }
 
 // A configuração inicial só abre para quem entrou e ainda não configurou
 function RotaPrimeiroAcesso({ conta, children }) {
   const antes = telaAntes(conta);
   if (antes) return antes;
+  if (conta.liberado === false) return <Navigate to={ROTAS.acesso} replace />;
   if (conta.configurado == null) return <Carregando telaCheia />;
   return conta.configurado ? <Navigate to={ROTAS.home} replace /> : children;
+}
+
+// Pedir um módulo: só para quem entrou e ainda não tem o A Par liberado. O
+// administrador não pede: vai para os pedidos dos outros.
+function RotaAcesso({ conta, children }) {
+  const antes = telaAntes(conta);
+  if (antes) return antes;
+  if (conta.liberado == null) return <Carregando telaCheia />;
+  if (conta.liberado) return <Navigate to={ROTAS.home} replace />;
+  return conta.admin ? <Navigate to={ROTAS.pedidos} replace /> : children;
 }
 
 const App = () => {
   const [session, setSession] = useState(null);
   const [carregando, setCarregando] = useState(true);
-  // Resposta de "já configurou?" de cada usuário (troca de conta = nova consulta)
-  const [config, setConfig] = useState({ usuario: null, configurado: null });
+  // Módulos de cada usuário e a resposta de "já configurou o A Par?" (troca
+  // de conta = nova consulta)
+  const [config, setConfig] = useState({ usuario: null });
   const usuarioId = session?.user?.id ?? null;
-  const configurado = config.usuario === usuarioId ? config.configurado : null;
+  const doUsuario = config.usuario === usuarioId ? config : null;
+  const liberado = doUsuario?.liberado ?? null;
+  const configurado = doUsuario?.configurado ?? null;
   // Id do usuário cuja sessão veio do link de redefinição de senha
   const [recuperacao, setRecuperacao] = useState(() =>
     lerLocal(CHAVES.recuperacao),
@@ -103,7 +135,14 @@ const App = () => {
   // nesse meio-tempo, a tela do código não toma o lugar de Meu perfil
   const confirmando = useSyncExternalStore(assinarConfirmacao, estaConfirmando);
   const precisaCodigo = !confirmando && precisaDoCodigo(session);
-  const conta = { session, recuperando, precisaCodigo, configurado };
+  const conta = {
+    session,
+    recuperando,
+    precisaCodigo,
+    liberado,
+    configurado,
+    admin: doUsuario?.admin ?? false,
+  };
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -131,20 +170,36 @@ const App = () => {
     return () => data.subscription.unsubscribe();
   }, []);
 
+  const lerConta = useCallback(async () => {
+    const modulos = await buscarMeusModulos();
+    const liberado = temModulo(modulos, "financas");
+    return {
+      usuario: usuarioId,
+      modulos,
+      liberado,
+      // Só importa para quem não tem o A Par (RotaAcesso)
+      admin: !liberado && (await souAdministradorDoHub()),
+      // Sem o A Par liberado não há espaço para configurar
+      configurado: liberado ? await buscarConfiguracao() : null,
+    };
+  }, [usuarioId]);
+
+  // Quem ativou as duas etapas espera o código: antes dele o banco recusa
   useEffect(() => {
-    if (!usuarioId) return;
+    if (!usuarioId || precisaCodigo || doUsuario) return;
     let ativo = true;
-    buscarConfiguracao()
-      .then((ok) => ativo && setConfig({ usuario: usuarioId, configurado: ok }))
+    lerConta()
       .catch((err) => {
-        // Sem resposta do banco: não trava quem já usa o app
+        // Sem resposta do banco: não trava quem já usa o app. Os dados
+        // continuam protegidos: o banco confere cada acesso.
         console.error(err);
-        if (ativo) setConfig({ usuario: usuarioId, configurado: true });
-      });
+        return { usuario: usuarioId, liberado: true, configurado: true };
+      })
+      .then((nova) => ativo && setConfig(nova));
     return () => {
       ativo = false;
     };
-  }, [usuarioId]);
+  }, [usuarioId, precisaCodigo, doUsuario, lerConta]);
 
   if (carregando) return <Carregando telaCheia />;
 
@@ -196,7 +251,7 @@ const App = () => {
             ) : (
               <Convite
                 session={session}
-                telaAntes={session && telaDaConfiguracao(configurado)}
+                telaAntes={session && telaDaConfiguracao(conta)}
               />
             )
           }
@@ -209,11 +264,30 @@ const App = () => {
               <PrimeiroAcesso
                 session={session}
                 onConcluido={() =>
-                  setConfig({ usuario: usuarioId, configurado: true })
+                  setConfig((c) => ({ ...c, configurado: true }))
                 }
               />
             </RotaPrimeiroAcesso>
           }
+        />
+
+        <Route
+          path={ROTAS.acesso}
+          element={
+            <RotaAcesso conta={conta}>
+              <Acesso
+                session={session}
+                modulos={doUsuario?.modulos}
+                onMudou={async () => setConfig(await lerConta())}
+              />
+            </RotaAcesso>
+          }
+        />
+
+        {/* Só o administrador: quem confere é o banco */}
+        <Route
+          path={ROTAS.pedidos}
+          element={telaAntes(conta) ?? <Pedidos session={session} temAPar={liberado} />}
         />
 
         <Route
