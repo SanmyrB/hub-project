@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { LogOut, Megaphone, User, UserCheck, Users } from "lucide-react";
+import { LayoutGrid, LogOut, Megaphone, User, UserCheck, Users } from "lucide-react";
 import EscolhaTema from "./EscolhaTema";
 import ModalPerfil from "./ModalPerfil";
 import JanelaMensagens from "./JanelaMensagens";
@@ -9,6 +9,8 @@ import { souAdministrador } from "../services/avisos";
 import { sair } from "../services/perfil";
 import { ROTAS } from "../utils/rotas";
 import { nomeDaSessao } from "../utils/texto";
+import { ModulosDaPessoa } from "../../../module-center-hub/src/utils/contexto";
+import { liberados, porPedir } from "../../../module-center-hub/src/utils/modulos";
 
 function Item({ icone: Icone, children, ...props }) {
   return (
@@ -40,6 +42,8 @@ export default function MenuUsuario({
   const [perfil, setPerfil] = useState(false);
   const [mensagens, setMensagens] = useState(false);
   const [admin, setAdmin] = useState(() => souAdministrador.agora() === true);
+  const modulos = useContext(ModulosDaPessoa);
+  const podePedir = liberados(modulos).length > 0 && porPedir(modulos).length > 0;
   const podeMensagens = soConta ? administrador : admin;
   const navigate = useNavigate();
   const nome = nomeDaSessao(session) || "Usuário";
@@ -102,6 +106,11 @@ export default function MenuUsuario({
           {!soConta && (
             <Item icone={Users} onClick={() => irPara(ROTAS.configuracoes)}>
               Família
+            </Item>
+          )}
+          {podePedir && (
+            <Item icone={LayoutGrid} onClick={() => irPara(ROTAS.acesso)}>
+              Pedir outro módulo
             </Item>
           )}
           {!soConta && admin && (

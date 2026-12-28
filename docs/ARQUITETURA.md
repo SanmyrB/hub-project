@@ -48,7 +48,7 @@ flowchart TD
 | raiz | configuração do site, `public/` e rotinas do GitHub |
 | `module-center-hub` | pedido e liberação de acesso; depois, a escolha do módulo |
 | `module-finance` | A Par |
-| `module-neighborhood` | condomínio (a construir) |
+| `module-neighborhood` | condomínio: `comum.js` reúne tudo o que ele usa do A Par, e `services/banco.js` é a única conexão |
 | `docs` | estes documentos |
 
 As senhas ficam no `.env.local` e nos segredos do GitHub, nunca no código. Os arquivos `.sql` ficam na pasta `supabase`, só no computador, e são testados antes de rodar no banco real.

@@ -17,7 +17,7 @@ O projeto começou com o A Par, um sistema de finanças pessoais. Outras necessi
 | Módulo | Para quê | Situação |
 |---|---|---|
 | [A Par](../module-finance/README.md) | Finanças pessoais e da Família | em uso |
-| [Condomínio](../docs/PRD-condominio.md) | O síndico cuida das contas, e os moradores veem para onde foi o dinheiro | próximo módulo (nome a definir) |
+| [Condomínio](../docs/PRD-condominio.md) | O síndico cuida das contas, e os moradores veem para onde foi o dinheiro | etapa 1 em teste local (nome a definir) |
 | Trabalho | A definir | ideia |
 | Vida pessoal | A definir | ideia |
 
@@ -49,7 +49,7 @@ Quem tem um módulo só entra direto nele. Quem tiver mais de um vai escolher on
 
 - **Pronto no código, ainda não publicado:** a entrada do hub, o pedido de acesso, a tela de espera e a tela em que o administrador responde.
 - **Falta ligar:** os e-mails que avisam do pedido e da resposta.
-- **Vem com o condomínio:** a escolha do módulo e a troca pelo menu.
+- **Mais de um módulo:** quem tem dois ou mais escolhe onde entrar e troca pelo alto do menu. Quem tem um só entra direto nele. Pelo menu da conta dá para pedir outro.
 
 ## Nesta pasta
 

@@ -71,6 +71,7 @@ describe("paginaSemDados", () => {
   it("decodifica a aba e esconde o código do convite", () => {
     expect(paginaSemDados("/home/transa%C3%A7%C3%B5es")).toBe("/home/transações");
     expect(paginaSemDados("/convite/k9Xq2LmZp8RtVw4Yb7Nc")).toBe("/convite/[código]");
+    expect(paginaSemDados("/painel/0f3a91c2")).toBe("/painel/[código]");
   });
 
   it("esconde pedaços longos ou ids", () => {

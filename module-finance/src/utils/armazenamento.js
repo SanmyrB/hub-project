@@ -24,6 +24,8 @@ export const CHAVES = {
   espacoAtivo: (usuario) => `espaco_ativo:${usuario}`,
   tutorialVisto: (usuario, pagina) => `tutorial-visto:${usuario}:${pagina}`,
   lembreteDoisFatores: (usuario) => `lembrete_2fa:${usuario}`,
+  // Condomínio: o último mês fechado que o síndico já avisou ("2026-12")
+  mesAvisado: (usuario) => `condominio-avisado:${usuario}`,
   respostasDaConfiguracao: (usuario) => `primeiro-acesso:${usuario}`,
 };
 

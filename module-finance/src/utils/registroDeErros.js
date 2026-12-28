@@ -56,7 +56,7 @@ export function paginaSemDados(pathname = "") {
   } catch {
     // endereço mal formado: fica como veio
   }
-  p = p.replace(/^\/convite\/[^/]+/, "/convite/[código]");
+  p = p.replace(/^\/(convite|painel)\/[^/]+/, "/$1/[código]");
   p = p
     .split("/")
     .map((parte) => (parte.length >= 20 || /^[0-9a-f-]{32,36}$/i.test(parte) ? "[id]" : parte))

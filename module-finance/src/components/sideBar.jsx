@@ -9,6 +9,7 @@ import SeletorEspaco from "./SeletorEspaco";
 import RelatarProblema from "./RelatarProblema";
 import QuemFaz from "./QuemFaz";
 import Marca from "./Marca";
+import TrocarModulo from "../../../module-center-hub/src/components/TrocarModulo";
 import { Capim } from "./Gravuras";
 import { ABAS, CONTA_E_AJUDA } from "./menu";
 
@@ -90,8 +91,15 @@ export default function Sidebar({ espacos }) {
           ${aberto ? "translate-x-0" : "-translate-x-full"}
           lg:sticky lg:top-0 lg:h-screen lg:w-56 lg:translate-x-0 xl:w-64`}
       >
-        <div className="mb-6 flex items-center justify-between gap-2 px-2.5">
-          <Marca onde="barra" />
+        <div className="mb-6 flex items-center justify-between gap-2">
+          <TrocarModulo
+            atual="financas"
+            reserva={
+              <div className="px-2.5">
+                <Marca onde="barra" />
+              </div>
+            }
+          />
           <button
             type="button"
             onClick={onFechar}

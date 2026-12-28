@@ -313,6 +313,10 @@ function Formulario({ secaoInicial }) {
             <ul className="flex list-disc flex-col gap-1 pl-5 text-muda">
               <li>o seu espaço pessoal e tudo o que está nele são apagados;</li>
               <li>
+                se você é o síndico, o condomínio também é apagado, e o link dos
+                moradores para de funcionar;
+              </li>
+              <li>
                 na Família, os seus lançamentos privados são apagados e os
                 outros continuam com ela, sem o seu nome;
               </li>

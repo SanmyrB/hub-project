@@ -11,6 +11,14 @@ export const ROTAS = {
   // Hub: pedir um módulo (conta nova) e responder os pedidos (administrador)
   acesso: "/acesso",
   pedidos: "/pedidos",
+  modulos: "/modulos",
+  condominio: "/condominio",
+  condominioMes: "/condominio/mes",
+  condominioUnidades: "/condominio/unidades",
+  condominioPainel: "/condominio/painel",
+  condominioConfiguracoes: "/condominio/configuracoes",
+  // Dos moradores: sem login, só com o código do link
+  painelDosMoradores: "/painel/:codigo",
   home: "/home",
   inicio: "/home/inicio",
   transacoes: "/home/transações",

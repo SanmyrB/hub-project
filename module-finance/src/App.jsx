@@ -51,10 +51,28 @@ import {
   buscarMeusModulos,
   souAdministradorDoHub,
 } from "../../module-center-hub/src/services/modulos";
-import { temModulo } from "../../module-center-hub/src/utils/modulos";
+import { ModulosDaPessoa } from "../../module-center-hub/src/utils/contexto";
+import { buscarMeusPaineis } from "../../module-neighborhood/src/services/paineis";
+import {
+  comPaineis,
+  destinoDeQuemEntrou,
+  liberados,
+  podeEscolher,
+  temProprio,
+  temModulo,
+} from "../../module-center-hub/src/utils/modulos";
 
 const Acesso = lazy(() => import("../../module-center-hub/src/pages/acesso"));
 const Pedidos = lazy(() => import("../../module-center-hub/src/pages/pedidos"));
+const Modulos = lazy(() => import("../../module-center-hub/src/pages/modulos"));
+const Condominio = lazy(
+  () => import("../../module-neighborhood/src/pages/condominio"),
+);
+const PainelDosMoradores = lazy(
+  () => import("../../module-neighborhood/src/pages/painel"),
+);
+
+const SEM_MODULOS = [];
 
 // Quem abre o link de "Esqueceu a senha?" já recebe uma sessão (o link
 // funciona como um login de uso único), mas ela só serve para cadastrar a
@@ -87,7 +105,7 @@ function telaAntes({ session, recuperando, precisaCodigo }) {
 // liberado: null = ainda verificando | false = falta pedir ou liberar
 // configurado: null = ainda verificando | false = falta fazer
 function telaDaConfiguracao({ liberado, configurado }) {
-  if (liberado === false) return <Navigate to={ROTAS.acesso} replace />;
+  if (liberado === false) return <Navigate to={ROTAS.modulos} replace />;
   if (configurado == null) return <Carregando telaCheia />;
   if (!configurado) return <Navigate to={ROTAS.primeiroAcesso} replace />;
   return null;
@@ -101,20 +119,32 @@ function RotaPrivada({ conta, children }) {
 function RotaPrimeiroAcesso({ conta, children }) {
   const antes = telaAntes(conta);
   if (antes) return antes;
-  if (conta.liberado === false) return <Navigate to={ROTAS.acesso} replace />;
+  if (conta.liberado === false) return <Navigate to={ROTAS.modulos} replace />;
   if (conta.configurado == null) return <Carregando telaCheia />;
   return conta.configurado ? <Navigate to={ROTAS.home} replace /> : children;
 }
 
-// Pedir um módulo: só para quem entrou e ainda não tem o A Par liberado. O
-// administrador não pede: vai para os pedidos dos outros.
-function RotaAcesso({ conta, children }) {
+// Telas do hub, que esperam a lista de módulos. pode(conta): se a pessoa não
+// pode ver a tela, vai para o lugar dela (destinoDeQuemEntrou). Sem a lista
+// (o banco não respondeu), vai para o A Par, como sempre foi.
+function RotaDoHub({ conta, pode, children }) {
   const antes = telaAntes(conta);
   if (antes) return antes;
   if (conta.liberado == null) return <Carregando telaCheia />;
-  if (conta.liberado) return <Navigate to={ROTAS.home} replace />;
-  return conta.admin ? <Navigate to={ROTAS.pedidos} replace /> : children;
+  if (!conta.modulos) return <Navigate to={ROTAS.home} replace />;
+  if (pode(conta)) return children;
+  return (
+    <Navigate to={destinoDeQuemEntrou(conta.modulos, conta.admin)} replace />
+  );
 }
+
+// Pedir um módulo: quem não tem nenhum (menos o administrador, que responde
+// os pedidos dos outros) ou quem tem e ainda falta algum
+const podePedir = ({ modulos, admin }) =>
+  liberados(modulos).length
+    ? modulos.some((m) => m.situacao !== "liberado")
+    : !admin;
+const podeCondominio = ({ modulos }) => temModulo(modulos, "condominio");
 
 const App = () => {
   const [session, setSession] = useState(null);
@@ -141,6 +171,7 @@ const App = () => {
     precisaCodigo,
     liberado,
     configurado,
+    modulos: doUsuario?.modulos,
     admin: doUsuario?.admin ?? false,
   };
 
@@ -171,18 +202,28 @@ const App = () => {
   }, []);
 
   const lerConta = useCallback(async () => {
-    const modulos = await buscarMeusModulos();
+    const [doHub, paineis] = await Promise.all([
+      buscarMeusModulos(),
+      // Um extra: sem resposta, o resto do hub abre igual
+      buscarMeusPaineis().catch((err) => {
+        console.error(err);
+        return [];
+      }),
+    ]);
+    const modulos = comPaineis(doHub, paineis);
     const liberado = temModulo(modulos, "financas");
     return {
       usuario: usuarioId,
       modulos,
       liberado,
-      // Só importa para quem não tem o A Par (RotaAcesso)
-      admin: !liberado && (await souAdministradorDoHub()),
+      // Só importa para quem não tem nenhum módulo (destinoDeQuemEntrou)
+      admin: !temProprio(modulos) && (await souAdministradorDoHub()),
       // Sem o A Par liberado não há espaço para configurar
       configurado: liberado ? await buscarConfiguracao() : null,
     };
   }, [usuarioId]);
+
+  const relerConta = async () => setConfig(await lerConta());
 
   // Quem ativou as duas etapas espera o código: antes dele o banco recusa
   useEffect(() => {
@@ -204,6 +245,7 @@ const App = () => {
   if (carregando) return <Carregando telaCheia />;
 
   return (
+    <ModulosDaPessoa value={conta.modulos ?? SEM_MODULOS}>
     <Suspense fallback={<Carregando telaCheia />}>
       <Routes>
         <Route
@@ -211,7 +253,7 @@ const App = () => {
           element={
             session ? (
               <Navigate
-                to={recuperando ? ROTAS.novaSenha : ROTAS.home}
+                to={recuperando ? ROTAS.novaSenha : ROTAS.modulos}
                 replace
               />
             ) : (
@@ -274,13 +316,39 @@ const App = () => {
         <Route
           path={ROTAS.acesso}
           element={
-            <RotaAcesso conta={conta}>
+            <RotaDoHub conta={conta} pode={podePedir}>
               <Acesso
                 session={session}
                 modulos={doUsuario?.modulos}
-                onMudou={async () => setConfig(await lerConta())}
+                onMudou={relerConta}
               />
-            </RotaAcesso>
+            </RotaDoHub>
+          }
+        />
+        <Route
+          path={ROTAS.modulos}
+          element={
+            <RotaDoHub conta={conta} pode={({ modulos }) => podeEscolher(modulos)}>
+              <Modulos session={session} modulos={doUsuario?.modulos} />
+            </RotaDoHub>
+          }
+        />
+        <Route
+          path={`${ROTAS.condominio}/*`}
+          element={
+            <RotaDoHub conta={conta} pode={podeCondominio}>
+              <Condominio session={session} onSaiu={relerConta} />
+            </RotaDoHub>
+          }
+        />
+        {/* Dos moradores: abre com ou sem login */}
+        <Route
+          path={ROTAS.painelDosMoradores}
+          element={
+            <PainelDosMoradores
+              comConta={!!usuarioId && !recuperando && !precisaCodigo}
+              onMudou={relerConta}
+            />
           }
         />
 
@@ -327,6 +395,7 @@ const App = () => {
         <Route path="*" element={<Navigate to={ROTAS.entrada} replace />} />
       </Routes>
     </Suspense>
+    </ModulosDaPessoa>
   );
 };
 

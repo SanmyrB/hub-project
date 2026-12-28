@@ -1,7 +1,9 @@
 import { useState } from "react";
-import { Check } from "lucide-react";
+import { Link } from "react-router-dom";
+import { ArrowLeft, Check } from "lucide-react";
 import Button from "../../../module-finance/src/components/button";
 import FaixaDeErro from "../../../module-finance/src/components/FaixaDeErro";
+import { ROTAS } from "../../../module-finance/src/utils/rotas";
 import { mensagemDoErro } from "../../../module-finance/src/utils/erros";
 import {
   nomeDaSessao,
@@ -10,7 +12,22 @@ import {
 import DesenhoDoModulo from "../components/DesenhoDoModulo";
 import PaginaDoHub from "../components/PaginaDoHub";
 import { pedirModulos } from "../services/modulos";
-import { jaPediu, nomeDaSituacao, textoDoModulo } from "../utils/modulos";
+import {
+  jaPediu,
+  liberados,
+  nomeDaSituacao,
+  porPedir,
+  textoDoModulo,
+} from "../utils/modulos";
+
+const Voltar = () => (
+  <Link
+    to={ROTAS.entrada}
+    className="mt-9 inline-flex items-center gap-2 font-semibold text-ardosia hover:underline"
+  >
+    <ArrowLeft size={18} aria-hidden /> Voltar
+  </Link>
+);
 
 function Escolha({ modulo, marcado, onMudar }) {
   return (
@@ -48,7 +65,7 @@ function Escolha({ modulo, marcado, onMudar }) {
   );
 }
 
-function Pedir({ session, modulos, onMudou }) {
+function Pedir({ session, modulos, onMudou, voltar }) {
   // Com um módulo só, ele já vem marcado
   const [marcados, setMarcados] = useState(() =>
     modulos.length === 1 ? [modulos[0].id] : [],
@@ -108,12 +125,13 @@ function Pedir({ session, modulos, onMudou }) {
           </div>
         </div>
       </form>
+      {voltar && <Voltar />}
     </PaginaDoHub>
   );
 }
 
-function Aguardar({ session, modulos }) {
-  const pedidos = modulos.filter((m) => m.situacao);
+function Aguardar({ session, modulos, voltar }) {
+  const pedidos = modulos.filter((m) => m.situacao && m.situacao !== "liberado");
   const esperando = pedidos.some((m) => m.situacao === "pedido");
   return (
     <PaginaDoHub
@@ -141,12 +159,22 @@ function Aguardar({ session, modulos }) {
           </div>
         ))}
       </div>
+      {voltar && <Voltar />}
     </PaginaDoHub>
   );
 }
 
 // Conta sem nenhum módulo liberado (App.jsx): escolhe o que quer usar e,
-// depois, vê a situação do pedido. onMudou: busca os módulos de novo.
+// depois, vê a situação do pedido. Quem já tem um módulo pede aqui os que
+// faltam (menu da conta). onMudou: busca os módulos de novo.
 export default function Acesso(props) {
+  if (liberados(props.modulos).length) {
+    const faltam = porPedir(props.modulos);
+    return faltam.length ? (
+      <Pedir {...props} modulos={faltam} voltar />
+    ) : (
+      <Aguardar {...props} voltar />
+    );
+  }
   return jaPediu(props.modulos) ? <Aguardar {...props} /> : <Pedir {...props} />;
 }
