@@ -123,6 +123,8 @@ const ARGUMENTOS = {
 
 // Argumentos de exemplo das gravações (as que não estão aqui recebem um id)
 const ARGUMENTOS_GRAVACAO = {
+  // Aporte 1 passa para a meta 2
+  trocarMetaDoMovimento: [1, 2],
   criarCompraParcelada: [
     { valorTotal: 100, parcelas: 2, data: "2026-12-01", descricao: "x" },
   ],
@@ -176,6 +178,7 @@ const INVALIDA = {
   atualizarAplicacao: ["aplicacoes"],
   registrarMovimento: ["lancamentos"],
   excluirMovimento: ["lancamentos"],
+  trocarMetaDoMovimento: ["lancamentos"],
   registrarAtualizacao: ["aplicacao_atualizacoes"],
   excluirAtualizacao: ["aplicacao_atualizacoes"],
   // Sino de avisos e mensagens do administrador

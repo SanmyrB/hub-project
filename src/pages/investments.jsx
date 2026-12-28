@@ -20,6 +20,7 @@ import {
   buscarPaginaDeInvestimentos,
   excluirAtualizacao,
   excluirMovimento,
+  trocarMetaDoMovimento,
 } from "../services/investimentos";
 import { restaurarDaLixeira } from "../services/searchData";
 import { avisar } from "../utils/avisos";
@@ -31,8 +32,10 @@ import { mensagemDoErro } from "../utils/erros";
 import {
   CLASSES,
   LIQUIDEZ,
+  aceitaMeta,
   fraseDaMeta,
   pct,
+  podeSerReserva,
   qtd,
 } from "../utils/investimentos";
 import { motivoParaNaoReativar } from "../utils/reativarMeta";
@@ -235,6 +238,8 @@ const Investments = ({ session, familia }) => {
   const [modal, setModal] = useState(null);
   const [historicoAberto, setHistoricoAberto] = useState(null);
   const [excluindo, setExcluindo] = useState(null); // item do histórico a confirmar
+  // Aporte do histórico com a meta sendo trocada: { id, meta: "12" | "" }
+  const [trocandoMeta, setTrocandoMeta] = useState(null);
 
   const recarregar = useCallback(() => {
     setErroDaAcao("");
@@ -273,6 +278,14 @@ const Investments = ({ session, familia }) => {
         );
       }
       setExcluindo(null);
+      recarregar();
+    });
+
+  const salvarMeta = (item, meta) =>
+    tentar("salvar", async () => {
+      await trocarMetaDoMovimento(item.id, meta ? Number(meta) : null);
+      avisar("Meta trocada");
+      setTrocandoMeta(null);
       recarregar();
     });
 
@@ -501,6 +514,22 @@ const Investments = ({ session, familia }) => {
   // ---------- Investimentos ----------
   function historico(a) {
     const modo = a.modo;
+    // Metas que este aporte pode ter (a reserva só em renda fixa com
+    // liquidez diária ou D+1, a mesma regra do Novo aporte e do banco)
+    const metasDoAporte = metas.filter(
+      (m) => m.tipo !== "reserva" || podeSerReserva(a),
+    );
+    const nomeDaMeta = (id) => {
+      const m = metas.find((x) => String(x.id) === String(id));
+      return m ? `${m.icone ? `${m.icone} ` : ""}${m.nome}` : "outra meta";
+    };
+    // O lápis só no aporte pessoal (o da Família fica como está)
+    const podeTrocar = (h) =>
+      h.origem === "movimento" &&
+      h.tipo === "aporte" &&
+      !h.meta_familia_id &&
+      aceitaMeta(a) &&
+      metasDoAporte.length > 0;
     return (
       <div className="flex flex-col gap-1 border-t pt-3 text-xs">
         {a.historico.length === 0 && (
@@ -550,16 +579,77 @@ const Investments = ({ session, familia }) => {
                     </button>
                   </span>
                 ) : (
-                  <button
-                    type="button"
-                    onClick={() => setExcluindo(chave)}
-                    aria-label="Excluir"
-                    className="rounded p-1 text-muda transition hover:bg-erro-fundo hover:text-erro"
-                  >
-                    <Trash2 size={13} />
-                  </button>
+                  <span className="flex">
+                    {podeTrocar(h) && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setTrocandoMeta({
+                            id: h.id,
+                            meta: h.meta_id ? String(h.meta_id) : "",
+                          })
+                        }
+                        aria-label="Trocar a meta"
+                        title="Trocar a meta"
+                        className="rounded p-1 text-muda transition hover:bg-superficie hover:text-ardosia"
+                      >
+                        <Pencil size={13} />
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setExcluindo(chave)}
+                      aria-label="Excluir"
+                      className="rounded p-1 text-muda transition hover:bg-erro-fundo hover:text-erro"
+                    >
+                      <Trash2 size={13} />
+                    </button>
+                  </span>
                 )}
               </div>
+              {/* A meta do aporte, embaixo, alinhada com o nome (a data ocupa
+                  4rem + o espaço); trocando, a escolha ocupa a largura */}
+              {trocandoMeta?.id !== h.id && (h.meta_id || podeTrocar(h)) && (
+                <p className="truncate pl-[4.5rem] text-muda">
+                  {h.meta_id ? nomeDaMeta(h.meta_id) : "Sem meta"}
+                </p>
+              )}
+              {trocandoMeta?.id === h.id && (
+                <div className="mb-1 mt-1.5 flex flex-col gap-2 pl-[4.5rem]">
+                  <select
+                    aria-label="Meta do aporte"
+                    value={trocandoMeta.meta}
+                    onChange={(e) =>
+                      setTrocandoMeta({ id: h.id, meta: e.target.value })
+                    }
+                    className="campo campo-pequeno w-full bg-cartao"
+                  >
+                    <option value="">Sem meta</option>
+                    {metasDoAporte.map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.icone ? `${m.icone} ` : ""}
+                        {m.nome}
+                      </option>
+                    ))}
+                  </select>
+                  <span className="flex gap-4">
+                    <button
+                      type="button"
+                      onClick={() => salvarMeta(h, trocandoMeta.meta)}
+                      className="font-semibold text-ardosia"
+                    >
+                      Salvar
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setTrocandoMeta(null)}
+                      className="text-muda"
+                    >
+                      Cancelar
+                    </button>
+                  </span>
+                </div>
+              )}
               {/* Resgate com imposto: o descontado e o que caiu na conta, embaixo,
                   alinhado com o nome (a data ocupa 4rem + o espaço) */}
               {Number(h.imposto) > 0 && (

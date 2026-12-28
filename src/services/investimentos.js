@@ -195,6 +195,20 @@ export const registrarMovimento = gravacao(
   },
 );
 
+// Troca a meta de um aporte (o lápis do Histórico, prévia 40). metaId null =
+// sem meta. O banco confere a regra da reserva (checar_movimento_investimento:
+// só renda fixa com liquidez diária ou D+1).
+export const trocarMetaDoMovimento = gravacao(
+  ["lancamentos"],
+  async (id, metaId) => {
+    const { error } = await supabase
+      .from("lancamentos")
+      .update({ meta_id: metaId })
+      .eq("id", id);
+    if (error) throw error;
+  },
+);
+
 export const excluirMovimento = gravacao(["lancamentos"], async (id) => {
   const { error } = await supabase.from("lancamentos").delete().eq("id", id);
   if (error) throw error;
