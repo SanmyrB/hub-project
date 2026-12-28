@@ -61,7 +61,6 @@ export const camposDaCategoria = ({ nome, privada, classificacao }) => ({
 // novoValor: o saldo (ou o preço da cota) da aba "atualizar"
 // valor: o do movimento (com cotas, quantidade × preço)
 // limiteDaMeta: no resgate ligado a uma meta, quanto ela tem na aplicação
-// imposto (resgate): o IR e o IOF descontados; null = campo vazio
 // daCasa: a meta é da Família | brl: o formatador da tela (some com o olho)
 export function problemaDoMovimento(m, brl) {
   const { aplicacao, aba, cotas } = m;
@@ -85,13 +84,6 @@ export function problemaDoMovimento(m, brl) {
     )
       return `Você tem ${qtd(aplicacao.cotas)} para vender.`;
   } else if (!(m.valor > 0)) return "Informe um valor maior que zero.";
-
-  // O imposto sai do bruto: o que cai na conta tem de ser mais que zero
-  if (aba === "resgate" && m.imposto != null) {
-    if (!(m.imposto >= 0)) return "Informe o imposto em reais, como 30,00.";
-    if (m.imposto >= m.valor - MEIO_CENTAVO)
-      return "O imposto precisa ser menor que o valor bruto.";
-  }
 
   // Resgate ligado a uma meta: até o que a meta tem nesta aplicação
   const limite = m.limiteDaMeta;

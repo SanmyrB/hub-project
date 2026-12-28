@@ -1,6 +1,7 @@
 import { useState } from "react";
 import Janela from "./Janela";
 import Campo from "./Campo";
+import OpcaoExtra from "./OpcaoExtra";
 import Button from "./button";
 import Seletor from "./Seletor";
 import DataPorExtenso from "./DataPorExtenso";
@@ -35,8 +36,8 @@ const vazio = (inicial, aplicacoes) => ({
   preco: "",
   carteira_id: "",
   meta_id: "",
-  // No resgate: o IR e o IOF que o banco descontou (opcional)
-  imposto: "",
+  // No resgate de renda fixa: tirou tudo (a aplicação fica zerada no app)
+  tudo: false,
 });
 
 // Botão e confirmação de cada aba (as abas de cada classe vêm de
@@ -124,13 +125,10 @@ function Formulario({
   const q = paraNumero(form.quantidade);
   const pr = paraNumero(form.preco);
   const totalCotas = q > 0 && pr > 0 ? Math.round(q * pr * 100) / 100 : null;
-  // Resgate: o bruto sai da aplicação; na conta cai o bruto menos o imposto
-  const bruto = cotas ? totalCotas : paraNumero(form.valor);
-  const imposto = paraNumero(form.imposto);
-  const liquido =
-    bruto > 0 && !(imposto < 0)
-      ? (Math.round(bruto * 100) - Math.round((imposto || 0) * 100)) / 100
-      : null;
+  // Resgate: o valor é o que caiu na conta, como no comprovante (o imposto
+  // já vem descontado; desde 28/12/2026 a janela não pede mais o imposto).
+  // Resgatei tudo (renda fixa): a aplicação fica zerada no app
+  const tudo = aba === "resgate" && !cotas && form.tudo;
 
   // Metas que aceitam esta aplicação (reserva só em renda fixa diária/D+1)
   const servePara = (m) =>
@@ -170,9 +168,9 @@ function Formulario({
         quantidade: q,
         preco: pr,
         carteiraId,
+        // Resgatei tudo: sai tudo, mesmo o que passa do que a meta tem ali
         limiteDaMeta:
-          aba === "resgate" && escolhida ? daMetaAqui(escolhida) : null,
-        imposto: aba === "resgate" ? imposto : null,
+          aba === "resgate" && escolhida && !tudo ? daMetaAqui(escolhida) : null,
         daCasa,
       },
       moeda.brl,
@@ -199,14 +197,20 @@ function Formulario({
           tipo: aba,
           valor,
           quantidade: comCotas ? q : null,
-          // Vazio ou zero: sem imposto (o banco guarda vazio)
-          imposto: aba === "resgate" && imposto > 0 ? imposto : null,
           aplicacao_id: apl.id,
           carteira_id: Number(carteiraId),
           meta_id: escolhida && !daCasa ? Number(escolhida) : null,
           meta_familia_id: daCasa ? Number(escolhida.slice(2)) : null,
           descricao: `${rotulo} · ${apl.nome}`,
         });
+        // Resgatei tudo: o saldo vai a zero no mesmo dia, depois do resgate
+        // (utils/investimentos.js, foiDepoisDoSaldo)
+        if (tudo)
+          await registrarAtualizacao({
+            aplicacao_id: apl.id,
+            data: form.data,
+            saldo: 0,
+          });
       }
       avisar(feito);
       onSalvo?.();
@@ -372,7 +376,7 @@ function Formulario({
                 />
                 <DataPorExtenso valor={form.data} />
               </Campo>
-              <Campo label={aba === "resgate" ? "Valor bruto (R$)" : "Valor (R$)"}>
+              <Campo label={aba === "resgate" ? "Valor resgatado (R$)" : "Valor (R$)"}>
                 <input
                   name="valor"
                   inputMode="decimal"
@@ -385,28 +389,24 @@ function Formulario({
             </div>
           )}
 
-          {aba === "resgate" && (
-            <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-2">
-              <Campo
-                label="Imposto descontado (R$)"
-                dica="IR e IOF que o banco tirou. Deixe vazio se não teve."
+          {aba === "resgate" && !cotas && (
+            <>
+              <p className="-mt-1 text-sm text-muda">
+                O que caiu na conta, como no comprovante do banco. O imposto
+                já vem descontado.
+              </p>
+              <OpcaoExtra
+                marcado={form.tudo}
+                onMudar={(v) => set({ tudo: v })}
+                rotulo="Resgatei tudo"
               >
-                <input
-                  name="imposto"
-                  inputMode="decimal"
-                  placeholder="0,00"
-                  value={form.imposto}
-                  onChange={mudar}
-                  className="campo"
-                />
-              </Campo>
-              <div className="flex justify-between gap-3 rounded-lg bg-nevoa px-3 py-2.5 text-sm sm:mt-7">
-                <span className="text-muda">Cai na conta</span>
-                <span className="font-semibold tabular-nums">
-                  {liquido != null ? brl(liquido) : "—"}
-                </span>
-              </div>
-            </div>
+                <p className="text-sm text-muda">
+                  A aplicação fica zerada, mesmo que o valor não bata com os{" "}
+                  {moeda.brl(apl.valor)} que o app calcula. O rendimento fica
+                  o que você recebeu a mais do que aplicou.
+                </p>
+              </OpcaoExtra>
+            </>
           )}
 
           <Campo label={rotuloConta}>

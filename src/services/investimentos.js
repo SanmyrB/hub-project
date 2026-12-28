@@ -179,7 +179,10 @@ export const atualizarMeta = gravacao(["metas"], async (id, campos) => {
 
 // ---------- Movimentos ----------
 // { data, tipo: aporte | resgate | provento, valor, aplicacao_id,
-//   carteira_id, meta_id?, quantidade?, imposto? (só no resgate), descricao }
+//   carteira_id, meta_id?, quantidade?, descricao }
+// O resgate grava o que caiu na conta. A coluna imposto ficou só nos
+// resgates da primeira versão do 5.11 (dezembro de 2026), quando a janela
+// pedia o bruto e o imposto.
 export const registrarMovimento = gravacao(
   ["lancamentos"],
   async (movimento) => {

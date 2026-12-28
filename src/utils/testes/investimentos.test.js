@@ -47,6 +47,22 @@ describe("posicao: renda fixa (saldo informado)", () => {
     expect(p.valor).toBe(1500);
     expect(p.rendimento).toBe(0);
   });
+
+  it("resgatei tudo: o saldo zero gravado logo depois zera a aplicação", () => {
+    // Prévia 39: resgata o que caiu na conta (o imposto já descontado) e a
+    // janela grava o saldo 0 no mesmo dia, depois do resgate
+    const movs = [
+      { id: 1, aplicacao_id: 1, data: "2026-10-01", tipo: "aporte", valor: "3800", criado_em: "2026-10-01T10:00:00Z" },
+      { id: 2, aplicacao_id: 1, data: "2026-12-28", tipo: "resgate", valor: "3840.50", criado_em: "2026-12-28T10:00:00Z" },
+    ];
+    const ups = [
+      { aplicacao_id: 1, data: "2026-12-01", saldo: "3850", criado_em: "2026-12-01T10:00:00Z" },
+      { aplicacao_id: 1, data: "2026-12-28", saldo: "0", criado_em: "2026-12-28T10:00:01Z" },
+    ];
+    const p = posicao(cdb, movs, ups);
+    expect(p.valor).toBe(0);
+    expect(p.rendimento).toBeCloseTo(40.5, 10);
+  });
 });
 
 describe("posicao: cotas (preço médio)", () => {

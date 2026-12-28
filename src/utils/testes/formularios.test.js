@@ -79,16 +79,9 @@ describe("movimento de investimento", () => {
     expect(problemaDoMovimento({ ...resgate, valor: 11, limiteDaMeta: 0 }, brl)).toBe("Esta meta não tem dinheiro em CDB.");
   });
 
-  it("imposto do resgate: vazio vale; número de 0 até menos que o bruto", () => {
-    const r = { ...certo, aba: "resgate", valor: 1000 };
-    expect(problemaDoMovimento({ ...r, imposto: null }, brl)).toBe("");
-    expect(problemaDoMovimento({ ...r, imposto: 0 }, brl)).toBe("");
-    expect(problemaDoMovimento({ ...r, imposto: 30 }, brl)).toBe("");
-    expect(problemaDoMovimento({ ...r, imposto: NaN }, brl)).toBe("Informe o imposto em reais, como 30,00.");
-    expect(problemaDoMovimento({ ...r, imposto: -1 }, brl)).toBe("Informe o imposto em reais, como 30,00.");
-    expect(problemaDoMovimento({ ...r, imposto: 1000 }, brl)).toBe("O imposto precisa ser menor que o valor bruto.");
-    // No aporte o campo não existe: o que vier é ignorado
-    expect(problemaDoMovimento({ ...certo, imposto: 5000 }, brl)).toBe("");
+  it("resgate sem limite da meta (resgatei tudo): passa mesmo acima do que a meta tem", () => {
+    const r = { ...certo, aba: "resgate", valor: 3840.5, limiteDaMeta: null };
+    expect(problemaDoMovimento(r, brl)).toBe("");
   });
 });
 

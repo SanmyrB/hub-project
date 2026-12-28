@@ -26,9 +26,11 @@ export const TIPOS = {
 // Dinheiro que volta para a carteira, como em utils/carteira.js
 const ENTRAM = ["entrada", "resgate", "provento"];
 
-// Quanto o lançamento mexe na carteira. No resgate, o banco desconta o
-// imposto (IR e IOF, lancamentos.imposto): a aplicação perde o valor bruto
-// e a conta recebe o bruto menos o imposto.
+// Quanto o lançamento mexe na carteira. No resgate com imposto
+// (lancamentos.imposto, gravado só enquanto a janela pedia o bruto e o
+// imposto, na primeira versão do 5.11, em dezembro de 2026): a aplicação perde o bruto e a conta recebe o
+// bruto menos o imposto. Os resgates novos gravam o que caiu na conta, sem
+// imposto, e este é o próprio valor.
 export function valorNaConta(l) {
   const valor = Number(l.valor);
   if (l.tipo !== "resgate" || !l.imposto) return valor;

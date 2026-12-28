@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import Janela from "./Janela";
 import Campo from "./Campo";
+import OpcaoExtra from "./OpcaoExtra";
 import Button from "./button";
 import useEnvio from "../hooks/useEnvio";
 import {
@@ -55,26 +56,6 @@ const vazio = () => ({
   repetir: false,
   meses: 12,
 });
-
-// Caixa de opção que abre mais campos quando marcada
-function OpcaoExtra({ marcado, onMudar, rotulo, children }) {
-  return (
-    <div
-      className={`flex flex-col gap-3 rounded-xl ${marcado ? "border border-borda p-4" : ""}`}
-    >
-      <label className="flex cursor-pointer items-center gap-2.5 text-sm font-medium text-grafite">
-        <input
-          type="checkbox"
-          checked={marcado}
-          onChange={(e) => onMudar(e.target.checked)}
-          className="size-4 accent-ardosia"
-        />
-        {rotulo}
-      </label>
-      {marcado && children}
-    </div>
-  );
-}
 
 
 // Opção da lista de categorias que abre o "Nova categoria" dentro da janela
