@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   comTaxa,
   fraseDoPainel,
@@ -14,6 +14,11 @@ import {
   mesesDe,
   mesmoNome,
 } from "../condominio";
+
+// No GitHub não há .env.local: sem isto, o cliente do Supabase não abre
+vi.mock("../../../../module-finance/src/services/connectionLogin", () => ({
+  supabase: { auth: { onAuthStateChange: () => {} } },
+}));
 
 // brl usa espaço que não quebra entre o R$ e o número
 const limpo = (t) => t.replace(/\u00a0/g, " ");
