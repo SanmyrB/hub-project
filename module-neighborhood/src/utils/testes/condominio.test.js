@@ -93,10 +93,10 @@ describe("condomínio", () => {
 
   it("a taxa entra nos gastos sem dizer quantos pagaram", () => {
     const agua = { categoria: "Água", valor: 100 };
-    const lista = comTaxa([agua], { valor: 114, cada: 9.5 });
+    const lista = comTaxa([agua], { valor: 114 });
     expect(lista.map((s) => s.valor)).toEqual([114, 100]);
-    expect(limpo(lista[0].descricao)).toBe("R$ 9,50 por pagamento");
-    expect(comTaxa([agua], { valor: 0, cada: null })).toEqual([agua]);
+    expect(lista[0].descricao).toBe("");
+    expect(comTaxa([agua], { valor: 0 })).toEqual([agua]);
     expect(comTaxa([agua], undefined)).toEqual([agua]);
   });
 

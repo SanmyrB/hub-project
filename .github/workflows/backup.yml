@@ -60,7 +60,9 @@ jobs:
       # aviso. A 3.6.0 (de 10/12/2026) era a versão em uso nos backups
       # desde 12/12. Para trocar, mude aqui, rode o workflow à mão ("Run
       # workflow") e confira se termina sem erro.
-      - uses: supabase/setup-cli@v1
+      # A ferramenta e a guarda do arquivo ficam fixas pelo commit: uma tag
+      # trocada no repositório delas não alcança a senha do banco
+      - uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb # v1.7.3
         with:
           version: 3.6.0
 
@@ -109,7 +111,7 @@ jobs:
           rm -rf backup backup.tar.gz
           echo "ARQUIVO=$arquivo" >> "$GITHUB_ENV"
 
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: ${{ env.ARQUIVO }}
           path: ${{ env.ARQUIVO }}

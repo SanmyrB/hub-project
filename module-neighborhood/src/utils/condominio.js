@@ -58,18 +58,14 @@ export function lerRetido(texto, valor) {
 }
 
 // As saídas com a taxa da imobiliária junto, da maior para a menor. Ela não é
-// um registro: sai sozinha de cada pagamento marcado. Sem quantidade, que
-// diria aos moradores quantos pagaram.
+// um registro: sai sozinha de cada pagamento marcado. Sem a quantidade nem o
+// valor por pagamento, que diriam aos moradores quantos pagaram.
 export const TAXA = "Taxa da imobiliária";
 export const comTaxa = (saidas, taxa) =>
   Number(taxa?.valor)
     ? [
         ...saidas,
-        {
-          categoria: TAXA,
-          descricao: taxa.cada ? `${brl(taxa.cada)} por pagamento` : "",
-          valor: Number(taxa.valor),
-        },
+        { categoria: TAXA, descricao: "", valor: Number(taxa.valor) },
       ].sort((a, b) => b.valor - a.valor)
     : saidas;
 

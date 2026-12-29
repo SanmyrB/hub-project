@@ -56,7 +56,7 @@ Conversa de 28/12/2026 com a pessoa que vai testar a primeira versão:
 - Quanto entrou, quanto saiu e quanto há em caixa no mês.
 - As saídas por categoria e a lista do que foi pago.
 - O painel não mostra nada sobre atrasos, nem nome, e-mail, unidade ou quem pagou.
-- A taxa da imobiliária aparece sem a quantidade de pagamentos, que diria quantos pagaram.
+- A taxa da imobiliária aparece só com o total, sem a quantidade de pagamentos nem o valor de cada um, que diriam quantos pagaram.
 - O endereço do painel é longo e difícil de adivinhar, vale 30 dias, e o síndico pode renová-lo ou trocá-lo. Avisar os moradores já renova. Quem guardou o painel no hub continua vendo depois do prazo.
 
 **Mensagem pronta**
