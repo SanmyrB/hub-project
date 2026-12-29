@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import {
   Search,
   ChevronDown,
@@ -20,9 +20,8 @@ import FaixaDeErro from "../components/FaixaDeErro";
 import SeletorMes from "../components/selectMonth";
 import ModalTransacao from "../components/ModalTransacao";
 import DataPorExtenso from "../components/DataPorExtenso";
-import JanelaExportar from "../components/JanelaExportar";
-import JanelaImportar from "../components/JanelaImportar";
 import JanelaLixeira from "../components/JanelaLixeira";
+import { abrirPagina } from "./carregadores";
 import { Capim } from "../components/Gravuras";
 import Button from "../components/button";
 import TransacoesDaFamilia from "../components/TransacoesDaFamilia";
@@ -86,6 +85,9 @@ import { juntarNomes, nomeDaSessao, plural } from "../utils/texto";
 import { mensagemDoErro } from "../utils/erros";
 import { avisar } from "../utils/avisos";
 import { avisarComDesfazer } from "../utils/desfazer";
+
+const JanelaExportar = lazy(abrirPagina("janelaExportar"));
+const JanelaImportar = lazy(abrirPagina("janelaImportar"));
 
 // Filtros: o campo padrão, em texto menor e sem largura fixa
 const CAMPO = "campo w-auto text-sm";
@@ -1199,23 +1201,26 @@ const Transactions = ({ session, familia }) => {
         </div>
       </section>
 
-      <JanelaExportar
-        aberto={exportando}
-        onFechar={() => setExportando(false)}
-        linhas={visiveis}
-        contas={contas}
-        mes={mesAberto}
-      />
+      {/* Baixadas depois da página: clicar antes de chegarem abre assim que chegam */}
+      <Suspense fallback={null}>
+        <JanelaExportar
+          aberto={exportando}
+          onFechar={() => setExportando(false)}
+          linhas={visiveis}
+          contas={contas}
+          mes={mesAberto}
+        />
 
-      <JanelaImportar
-        aberto={importando}
-        onFechar={() => setImportando(false)}
-        onImportado={recarregar}
-        carteiras={contas.carteiras.filter((c) => c.ativa)}
-        temCartao={contas.cartoes.some((c) => c.ativo)}
-        categorias={categoriasAtivas}
-        titular={nomeDaSessao(session)}
-      />
+        <JanelaImportar
+          aberto={importando}
+          onFechar={() => setImportando(false)}
+          onImportado={recarregar}
+          carteiras={contas.carteiras.filter((c) => c.ativa)}
+          temCartao={contas.cartoes.some((c) => c.ativo)}
+          categorias={categoriasAtivas}
+          titular={nomeDaSessao(session)}
+        />
+      </Suspense>
 
       <JanelaLixeira
         aberto={vendoLixeira}

@@ -1,6 +1,7 @@
 import { useContext } from "react";
 import { Link } from "react-router-dom";
 import { Building2, Check, ChevronsUpDown } from "lucide-react";
+import Flutuante from "../../../module-finance/src/components/Flutuante";
 import usePopover from "../../../module-finance/src/hooks/usePopover";
 import { ModulosDaPessoa } from "../utils/contexto";
 import { ehCondominio, liberados, rotaDoModulo } from "../utils/modulos";
@@ -51,7 +52,8 @@ export default function TrocarModulo({ atual, reserva = null }) {
         <ChevronsUpDown size={18} className="shrink-0 text-muda" aria-hidden />
       </button>
       {aberto && (
-        <ul className="absolute inset-x-0 top-full z-10 mt-2 rounded-2xl bg-cartao p-2 shadow-xl">
+        <Flutuante className="entra-menu absolute inset-x-0 top-full z-10 mt-2 origin-top rounded-2xl bg-cartao p-2 shadow-xl">
+          <ul>
           {meus.map((m) => (
             <li key={m.id}>
               <Link
@@ -75,7 +77,8 @@ export default function TrocarModulo({ atual, reserva = null }) {
               </Link>
             </li>
           ))}
-        </ul>
+          </ul>
+        </Flutuante>
       )}
     </div>
   );

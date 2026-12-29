@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Send, Trash2 } from "lucide-react";
+import { EsqueletoDeLinhas } from "./Esqueletos";
 import Janela from "./Janela";
 import Button from "./button";
 import FaixaDeErro from "./FaixaDeErro";
@@ -216,7 +217,7 @@ function Enviadas({ versao, onMudou }) {
       <h3 className="font-semibold text-grafite">Enviadas nos últimos 30 dias</h3>
       <FaixaDeErro>{erro}</FaixaDeErro>
       {lista === null ? (
-        !erro && <p className="text-sm text-muda">Carregando…</p>
+        !erro && <EsqueletoDeLinhas className="-mx-5" />
       ) : lista.length === 0 ? (
         <p className="text-sm text-muda">Nenhuma mensagem enviada.</p>
       ) : (

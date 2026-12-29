@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from "react";
 import { Pencil, Plus } from "lucide-react";
 import Button from "./button";
 import Cabecalho from "./Cabecalho";
+import Enchimento from "./Enchimento";
 import Esqueleto from "./Esqueleto";
 import ModalMeta from "./ModalMeta";
 import MetasEncerradas from "./MetasEncerradas";
@@ -68,7 +69,6 @@ export default function MetasDaFamilia({ session, familia }) {
   const nomeDe = (id) => nomeDoMembro(nomes, id);
 
   function cardMeta(m) {
-    const largura = `${Math.min((m.pct ?? 0) * 100, 100)}%`;
     return (
       <article
         key={m.id}
@@ -104,9 +104,9 @@ export default function MetasDaFamilia({ session, familia }) {
         </p>
 
         <div className="h-2 overflow-hidden rounded-full bg-nevoa">
-          <div
-            className={`h-2 rounded-full ${m.concluida ? "bg-entrada" : "bg-ardosia"}`}
-            style={{ width: largura }}
+          <Enchimento
+            pct={(m.pct ?? 0) * 100}
+            cor={m.concluida ? "bg-entrada" : "bg-ardosia"}
           />
         </div>
 

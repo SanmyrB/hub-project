@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Copy, Send } from "lucide-react";
 import {
   Button,
-  Carregando,
+  EsqueletoDeLinhas,
   FaixaDeErro,
   Janela,
   SeletorMes,
@@ -118,7 +118,7 @@ export default function JanelaMensagem({
             })}
           />
         ) : (
-          !erro && <Carregando />
+          !erro && <EsqueletoDeLinhas />
         )}
       </div>
     </Janela>

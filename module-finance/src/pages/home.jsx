@@ -2,7 +2,7 @@ import { Suspense, useEffect, useState } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Users } from "lucide-react";
 import Aside from "../components/sideBar";
-import Carregando from "../components/Carregando";
+import { EsqueletoDaCasca, EsqueletoDaPagina } from "../components/Esqueletos";
 import Avisos from "../components/Avisos";
 import LimiteDeErro from "../components/LimiteDeErro";
 import LembreteDoisFatores from "../components/LembreteDoisFatores";
@@ -43,7 +43,7 @@ const HomePage = ({ session }) => {
   }, [pathname]);
 
   if (convite || (depois && pathname !== depois))
-    return <Carregando telaCheia />;
+    return <EsqueletoDaCasca />;
 
   return (
     <div className="flex min-h-screen">
@@ -78,10 +78,10 @@ const HomePage = ({ session }) => {
             o espaço em uso muda (já com a Família certa), para buscar os
             dados do espaço escolhido */}
         {espacos.carregando ? (
-          <Carregando />
+          <EsqueletoDaPagina />
         ) : (
           <LimiteDeErro chave={`${pathname}|${espacos.ativo}`}>
-            <Suspense key={espacos.ativo} fallback={<Carregando />}>
+            <Suspense key={espacos.ativo} fallback={<EsqueletoDaPagina />}>
               {/* As páginas leem os espaços daqui (useOutletContext), sem
                   buscar a Família de novo */}
               <Outlet context={espacos} />

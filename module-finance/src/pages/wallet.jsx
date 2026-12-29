@@ -5,6 +5,9 @@ import Cabecalho from "../components/Cabecalho";
 import TutorialDaPagina from "../components/TutorialDaPagina";
 import ModalCartao from "../components/modalCartao";
 import ModalCarteira from "../components/ModalCarteira";
+import Enchimento from "../components/Enchimento";
+import { Chegou } from "../components/Espera";
+import { EsqueletoDaCarteira } from "../components/Esqueletos";
 import CarteiraDaFamilia from "../components/CarteiraDaFamilia";
 import PagarFatura from "../components/PagarFatura";
 import {
@@ -391,7 +394,6 @@ const Wallet = ({ session }) => {
         onSalvo={recarregar}
       />
 
-      {carregando && <p className="text-sm text-muda">Carregando cartões…</p>}
       {erro && (
         <p className="text-sm text-erro">
           {mensagemDoErro(erro, "carregar os cartões e as carteiras")}
@@ -400,99 +402,101 @@ const Wallet = ({ session }) => {
       {/* Cartões à esquerda e carteiras em lista à direita (gravura, dez/2026) */}
       {/* Os dois papéis com a mesma altura: o que sobra se divide entre as
           linhas das carteiras e o espaço em volta do cartão */}
-      <div className="grid items-stretch gap-8 lg:grid-cols-[1.55fr_1fr]">
-        <section data-tour="cartoes" className="flex min-w-0 flex-col">
-          <div className="mb-3.5 flex min-h-9 items-center justify-between gap-3">
-            <h2 className="text-xl font-medium">Meus cartões</h2>
-            {cartoes.length > 0 && (
-              <span className="text-sm text-muda">
-                {plural(cartoes.length, "cartão", "cartões")}
-              </span>
+      {carregando ? (
+        <EsqueletoDaCarteira />
+      ) : (
+        <Chegou className="grid items-stretch gap-8 lg:grid-cols-[1.55fr_1fr]">
+          <section data-tour="cartoes" className="flex min-w-0 flex-col">
+            <div className="mb-3.5 flex min-h-9 items-center justify-between gap-3">
+              <h2 className="text-xl font-medium">Meus cartões</h2>
+              {cartoes.length > 0 && (
+                <span className="text-sm text-muda">
+                  {plural(cartoes.length, "cartão", "cartões")}
+                </span>
+              )}
+            </div>
+
+            {!erro && cartoes.length === 0 && (
+              <p className="rounded-xl border border-dashed border-borda p-6 text-sm text-muda">
+                Você ainda não tem cartões cadastrados.
+              </p>
             )}
-          </div>
 
-          {!carregando && !erro && cartoes.length === 0 && (
-            <p className="rounded-xl border border-dashed border-borda p-6 text-sm text-muda">
-              Você ainda não tem cartões cadastrados.
-            </p>
-          )}
+            {cartao && (
+              <div className="flex flex-1 flex-col rounded-xl border border-borda/60 bg-cartao px-6 py-7 md:px-8">
+                <div className="grid flex-1 items-center gap-8 xl:grid-cols-[minmax(0,24rem)_1fr]">
+                  <CarrosselCartoes
+                    cartoes={cartoes}
+                    selecionado={indice}
+                    onChange={setSelecionado}
+                    onEditar={setEditando}
+                  />
 
-          {cartao && (
-            <div className="flex flex-1 flex-col rounded-xl border border-borda/60 bg-cartao px-6 py-7 md:px-8">
-              <div className="grid flex-1 items-center gap-8 xl:grid-cols-[minmax(0,24rem)_1fr]">
-                <CarrosselCartoes
-                  cartoes={cartoes}
-                  selecionado={indice}
-                  onChange={setSelecionado}
-                  onEditar={setEditando}
-                />
-
-                <dl className="min-w-0">
-                  <dt className="text-sm text-muda">
-                    Limite disponível no {cartao.nome}
-                  </dt>
-                  <dd
-                    className={`mt-0.5 font-titulo text-[1.875rem] font-medium tabular-nums
-                      ${estourou ? "text-erro" : "text-ardosia"}`}
-                  >
-                    {semLimite ? "—" : brl(resumo.disponivel)}
-                  </dd>
-                  {semLimite ? (
-                    <dd className="mt-1 text-sm italic text-muda">
-                      Cadastre o limite do cartão para ver o disponível
+                  <dl className="min-w-0">
+                    <dt className="text-sm text-muda">
+                      Limite disponível no {cartao.nome}
+                    </dt>
+                    <dd
+                      className={`mt-0.5 font-titulo text-[1.875rem] font-medium tabular-nums
+                        ${estourou ? "text-erro" : "text-ardosia"}`}
+                    >
+                      {semLimite ? "—" : brl(resumo.disponivel)}
                     </dd>
-                  ) : (
-                    <>
-                      <dd className="mt-2.5">
-                        <div
-                          className="h-1 overflow-hidden rounded-full bg-borda/30"
-                          role="progressbar"
-                          aria-valuenow={Math.round(resumo.percentual)}
-                          aria-valuemin={0}
-                          aria-valuemax={100}
-                          aria-label="Limite comprometido"
-                        >
+                    {semLimite ? (
+                      <dd className="mt-1 text-sm italic text-muda">
+                        Cadastre o limite do cartão para ver o disponível
+                      </dd>
+                    ) : (
+                      <>
+                        <dd className="mt-2.5">
                           <div
-                            className={`h-full rounded-full transition-all ${estourou ? "bg-erro" : "bg-ardosia"}`}
-                            style={{ width: `${resumo.percentual}%` }}
-                          />
-                        </div>
+                            className="h-1 overflow-hidden rounded-full bg-borda/30"
+                            role="progressbar"
+                            aria-valuenow={Math.round(resumo.percentual)}
+                            aria-valuemin={0}
+                            aria-valuemax={100}
+                            aria-label="Limite comprometido"
+                          >
+                            <Enchimento
+                              pct={resumo.percentual}
+                              cor={estourou ? "bg-erro" : "bg-ardosia"}
+                            />
+                          </div>
+                        </dd>
+                        <dd className="mt-2 text-sm italic text-muda">
+                          {brl(resumo.usado)} usados de {brl(resumo.limite)} ·{" "}
+                          {Math.round(resumo.percentual)}%
+                        </dd>
+                      </>
+                    )}
+                  </dl>
+                </div>
+
+                <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-borda/45 pt-5">
+                  <div>
+                    <dt className="text-sm text-muda">Próxima fatura</dt>
+                    <dd className="mt-0.5 font-titulo text-[1.1875rem] font-medium tabular-nums">
+                      {brl(resumo.proximaFatura?.valor ?? 0)}
+                    </dd>
+                    {resumo.proximaFatura && (
+                      <dd className="text-sm italic text-muda">
+                        vence {dataCurta(resumo.proximaFatura.vencimento)}
                       </dd>
-                      <dd className="mt-2 text-sm italic text-muda">
-                        {brl(resumo.usado)} usados de {brl(resumo.limite)} ·{" "}
-                        {Math.round(resumo.percentual)}%
-                      </dd>
-                    </>
-                  )}
+                    )}
+                  </div>
+                  <div>
+                    <dt className="text-sm text-muda">
+                      Parcelas das faturas seguintes
+                    </dt>
+                    <dd className="mt-0.5 font-titulo text-[1.1875rem] font-medium tabular-nums">
+                      {brl(resumo.futuras)}
+                    </dd>
+                  </div>
                 </dl>
               </div>
+            )}
+          </section>
 
-              <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-borda/45 pt-5">
-                <div>
-                  <dt className="text-sm text-muda">Próxima fatura</dt>
-                  <dd className="mt-0.5 font-titulo text-[1.1875rem] font-medium tabular-nums">
-                    {brl(resumo.proximaFatura?.valor ?? 0)}
-                  </dd>
-                  {resumo.proximaFatura && (
-                    <dd className="text-sm italic text-muda">
-                      vence {dataCurta(resumo.proximaFatura.vencimento)}
-                    </dd>
-                  )}
-                </div>
-                <div>
-                  <dt className="text-sm text-muda">
-                    Parcelas das faturas seguintes
-                  </dt>
-                  <dd className="mt-0.5 font-titulo text-[1.1875rem] font-medium tabular-nums">
-                    {brl(resumo.futuras)}
-                  </dd>
-                </div>
-              </dl>
-            </div>
-          )}
-        </section>
-
-        {!carregando && (
           <section data-tour="carteiras" className="flex min-w-0 flex-col">
             {!erro && (
               <div className="mb-3.5 flex min-h-9 items-center justify-between gap-3">
@@ -570,8 +574,8 @@ const Wallet = ({ session }) => {
               </div>
             )}
           </section>
-        )}
-      </div>
+        </Chegou>
+      )}
 
       {cartao && (
         <section data-tour="faturas">

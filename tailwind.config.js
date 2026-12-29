@@ -47,6 +47,8 @@ export default {
         lg: "0 0 0 1px rgb(var(--cor-borda) / 0.55), 0 12px 28px -14px rgb(58 35 24 / 0.32)",
         xl: "0 0 0 1px rgb(var(--cor-borda) / 0.55), 0 18px 40px -18px rgb(58 35 24 / 0.35)",
       },
+      // chega rápido e assenta devagar (movimento, theme/tailwind.css)
+      transitionTimingFunction: { suave: "cubic-bezier(0.23, 1, 0.32, 1)" },
       fontFamily: {
         titulo: ['"Bricolage Grotesque"', "system-ui", "sans-serif"],
         sans: ["Figtree", "system-ui", "sans-serif"],

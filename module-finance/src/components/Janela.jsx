@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent } from "react";
 import { X } from "lucide-react";
+import Flutuante from "./Flutuante";
 
 // Janelas abertas, da de baixo para a de cima: o Esc fecha só a de cima
 // (uma janela pode abrir outra, como Categorias abre Nova categoria)
@@ -43,14 +44,14 @@ export default function Janela({
   if (!aberto) return null;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-sm sm:items-center sm:p-4"
+    <Flutuante
+      className="entra-fundo fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:backdrop-blur-sm sm:items-center sm:p-4"
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label={titulo}
-        className={`max-h-[95vh] w-full supports-[height:100dvh]:max-h-[95dvh] ${largura} overflow-y-auto overflow-x-hidden overscroll-contain rounded-t-2xl bg-cartao p-6 shadow-xl sm:rounded-2xl`}
+        className={`entra-janela max-h-[95vh] w-full supports-[height:100dvh]:max-h-[95dvh] ${largura} overflow-y-auto overflow-x-hidden overscroll-contain rounded-t-2xl bg-cartao p-6 shadow-xl sm:rounded-2xl`}
       >
         <div className="mb-5 flex items-center justify-between">
           <div>
@@ -71,6 +72,6 @@ export default function Janela({
         </div>
         {children}
       </div>
-    </div>
+    </Flutuante>
   );
 }

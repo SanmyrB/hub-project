@@ -9,6 +9,7 @@ import {
   UserCheck,
   Users,
 } from "lucide-react";
+import Flutuante from "./Flutuante";
 import EscolhaTema from "./EscolhaTema";
 import ModalPerfil from "./ModalPerfil";
 import JanelaMensagens from "./JanelaMensagens";
@@ -98,9 +99,9 @@ export default function MenuUsuario({
       </button>
 
       {aberto && (
-        <div
+        <Flutuante
           role="menu"
-          className="absolute right-0 top-full z-40 mt-3 w-72 max-w-[calc(100vw-2rem)] rounded-2xl bg-cartao p-2 shadow-xl ring-1 ring-borda/60"
+          className="entra-menu absolute origin-top-right right-0 top-full z-40 mt-3 w-72 max-w-[calc(100vw-2rem)] rounded-2xl bg-cartao p-2 shadow-xl ring-1 ring-borda/60"
         >
           <div className="px-3 py-2">
             <p className="truncate font-semibold text-grafite">{nome}</p>
@@ -154,7 +155,7 @@ export default function MenuUsuario({
           <Item icone={LogOut} onClick={sairDaConta}>
             Sair
           </Item>
-        </div>
+        </Flutuante>
       )}
 
       <ModalPerfil aberto={perfil} onFechar={() => setPerfil(false)} />

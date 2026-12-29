@@ -32,7 +32,7 @@ import {
   buscarConfiguracao,
 } from "./services/primeiroAcesso";
 import Button from "./components/button";
-import Carregando from "./components/Carregando";
+import AbrindoTela from "./components/AbrindoTela";
 import AceiteTermos from "./components/AceiteTermos";
 import VerificarCodigo from "./components/VerificarCodigo";
 import { precisaAceitarTermos } from "./utils/legal";
@@ -120,7 +120,7 @@ const SemResposta = ({ onTentar }) => (
 function telaDaConfiguracao({ liberado, configurado, tentarDeNovo }) {
   if (tentarDeNovo) return <SemResposta onTentar={tentarDeNovo} />;
   if (liberado === false) return <Navigate to={ROTAS.modulos} replace />;
-  if (configurado == null) return <Carregando telaCheia />;
+  if (configurado == null) return <AbrindoTela />;
   if (!configurado) return <Navigate to={ROTAS.primeiroAcesso} replace />;
   return null;
 }
@@ -135,7 +135,7 @@ function RotaPrimeiroAcesso({ conta, children }) {
   if (antes) return antes;
   if (conta.tentarDeNovo) return <SemResposta onTentar={conta.tentarDeNovo} />;
   if (conta.liberado === false) return <Navigate to={ROTAS.modulos} replace />;
-  if (conta.configurado == null) return <Carregando telaCheia />;
+  if (conta.configurado == null) return <AbrindoTela />;
   return conta.configurado ? <Navigate to={ROTAS.home} replace /> : children;
 }
 
@@ -145,7 +145,7 @@ function RotaDoHub({ conta, pode, children }) {
   const antes = telaAntes(conta);
   if (antes) return antes;
   if (conta.tentarDeNovo) return <SemResposta onTentar={conta.tentarDeNovo} />;
-  if (conta.liberado == null) return <Carregando telaCheia />;
+  if (conta.liberado == null) return <AbrindoTela />;
   if (pode(conta)) return children;
   return (
     <Navigate to={destinoDeQuemEntrou(conta.modulos, conta.admin)} replace />
@@ -262,11 +262,11 @@ const App = () => {
     };
   }, [usuarioId, precisaCodigo, doUsuario, lerConta]);
 
-  if (carregando) return <Carregando telaCheia />;
+  if (carregando) return <AbrindoTela />;
 
   return (
     <ModulosDaPessoa value={conta.modulos ?? SEM_MODULOS}>
-    <Suspense fallback={<Carregando telaCheia />}>
+    <Suspense fallback={<AbrindoTela />}>
       <Routes>
         <Route
           path={ROTAS.entrada}

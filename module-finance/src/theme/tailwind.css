@@ -180,6 +180,46 @@
   }
 }
 
+/* Movimento (prévia 73): curto e só com opacidade e deslocamento, para mostrar
+   de onde a coisa veio. A saída fica em hooks/useSaida.js. Trocar de mês ou
+   de aba, abrir seções e listas não têm movimento: são de uso constante. */
+@keyframes aparecer {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes subir {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes abrir {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+  }
+}
+@layer components {
+  .entra-fundo {
+    animation: aparecer 160ms theme("transitionTimingFunction.suave") backwards;
+  }
+  .entra-janela,
+  .entra-aviso {
+    animation: subir 200ms theme("transitionTimingFunction.suave") backwards;
+  }
+  .entra-menu {
+    animation: abrir 140ms theme("transitionTimingFunction.suave") backwards;
+  }
+  .entra-conteudo {
+    animation: aparecer 180ms theme("transitionTimingFunction.suave") backwards;
+  }
+  /* Só aparece se a espera passar de 150 ms (components/Espera.jsx) */
+  .entra-esqueleto {
+    animation: aparecer 200ms linear 150ms backwards;
+  }
+}
+
 /* Peças padrão dos gráficos (recharts) no tema escuro. Regra de CSS vale
    mais que o atributo do SVG, então cobre também as cores fixas. */
 .dark .recharts-default-tooltip {

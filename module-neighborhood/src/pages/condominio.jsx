@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { Navigate, Route, Routes, Outlet, useLocation } from "react-router-dom";
-import { Avisos, Button, Carregando, FaixaDeErro, LimiteDeErro } from "../comum";
+import {
+  Avisos,
+  Button,
+  EsqueletoDaCasca,
+  FaixaDeErro,
+  LimiteDeErro,
+} from "../comum";
 import Casca from "../components/Casca";
 import { buscarCondominio, erroDoCondominio } from "../services/condominio";
 import Configuracoes from "./configuracoes";
@@ -59,7 +65,7 @@ export default function Condominio({ session, onSaiu }) {
         </Button>
       </div>
     ) : (
-      <Carregando telaCheia />
+      <EsqueletoDaCasca />
     );
   if (!condominio)
     return <PrimeiraVez session={session} onConcluido={recarregar} />;

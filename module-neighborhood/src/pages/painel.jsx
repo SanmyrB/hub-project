@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
-  Carregando,
+  Chegou,
   FaixaDeErro,
   ROTAS,
   SeletorMes,
@@ -9,6 +9,7 @@ import {
   dataBR,
   diaMes,
 } from "../comum";
+import EsqueletoDoPainel from "../components/EsqueletoDoPainel";
 import FaixaDoHub from "../components/FaixaDoHub";
 import { erroDoCondominio, verPainel } from "../services/condominio";
 import { comTaxa, fraseDoPainel } from "../utils/condominio";
@@ -118,9 +119,9 @@ export default function Painel({ comConta, onMudou }) {
   }, [codigo, mes]);
 
   const { dados, lido, erro } = estado;
-  if (!lido && !erro) return <Carregando telaCheia />;
+  if (!lido && !erro) return <EsqueletoDoPainel />;
   return (
-    <div className="min-h-screen bg-nevoa">
+    <Chegou className="min-h-screen bg-nevoa">
       {comConta && dados && !dados.vencido && (
         <FaixaDoHub key={codigo} codigo={codigo} onMudou={onMudou} />
       )}
@@ -140,6 +141,6 @@ export default function Painel({ comConta, onMudou }) {
         </div>
       )}
       </div>
-    </div>
+    </Chegou>
   );
 }

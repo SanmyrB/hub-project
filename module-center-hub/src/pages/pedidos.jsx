@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
-import Carregando from "../../../module-finance/src/components/Carregando";
+import { Chegou } from "../../../module-finance/src/components/Espera";
 import FaixaDeErro from "../../../module-finance/src/components/FaixaDeErro";
 import Button from "../../../module-finance/src/components/button";
 import { mensagemDoErro } from "../../../module-finance/src/utils/erros";
 import { ROTAS } from "../../../module-finance/src/utils/rotas";
+import EsqueletoDosPedidos from "../components/EsqueletoDosPedidos";
 import PaginaDoHub from "../components/PaginaDoHub";
 import { buscarPedidos, responderPedido } from "../services/modulos";
 import { diaDe, nomeDaSituacao, separarPedidos } from "../utils/modulos";
@@ -101,7 +102,6 @@ export default function Pedidos({ session, temAPar }) {
     setOcupado(false);
   }
 
-  if (!pedidos && !erro) return <Carregando telaCheia />;
   const { abertos, respondidos } = separarPedidos(pedidos ?? []);
   const linha = (p) => (
     <Pedido
@@ -120,17 +120,22 @@ export default function Pedidos({ session, temAPar }) {
       administrador={!!pedidos}
     >
       <FaixaDeErro className="mt-7">{erro}</FaixaDeErro>
-      {pedidos && !abertos.length && (
-        <p className="mt-7 text-muda">Nenhum pedido esperando resposta.</p>
-      )}
-      {abertos.length > 0 && (
-        <ul className={`mt-7 ${LISTA}`}>{abertos.map(linha)}</ul>
-      )}
-      {respondidos.length > 0 && (
-        <>
-          <h2 className="mt-9 text-xl font-medium">Respondidos</h2>
-          <ul className={`mt-3 ${LISTA}`}>{respondidos.map(linha)}</ul>
-        </>
+      {!pedidos && !erro && <EsqueletoDosPedidos />}
+      {pedidos && (
+        <Chegou>
+          {!abertos.length && (
+            <p className="mt-7 text-muda">Nenhum pedido esperando resposta.</p>
+          )}
+          {abertos.length > 0 && (
+            <ul className={`mt-7 ${LISTA}`}>{abertos.map(linha)}</ul>
+          )}
+          {respondidos.length > 0 && (
+            <>
+              <h2 className="mt-9 text-xl font-medium">Respondidos</h2>
+              <ul className={`mt-3 ${LISTA}`}>{respondidos.map(linha)}</ul>
+            </>
+          )}
+        </Chegou>
       )}
       {temAPar && (
         <Link

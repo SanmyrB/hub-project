@@ -14,6 +14,8 @@ import { mensagemDoErro } from "../utils/erros";
 import { ROTAS } from "../utils/rotas";
 import { plural } from "../utils/texto";
 import BotaoRedondo from "./BotaoRedondo";
+import { EsqueletoDeLinhas } from "./Esqueletos";
+import Flutuante from "./Flutuante";
 
 // Um aviso: a frase, o texto da mensagem (ou da proposta) e de onde veio
 function Item({ aviso, novo, onResponder }) {
@@ -137,10 +139,10 @@ export default function SinoDeAvisos() {
       </BotaoRedondo>
 
       {aberto && (
-        <div
+        <Flutuante
           role="dialog"
           aria-label="Avisos"
-          className="absolute right-0 top-full z-40 mt-3 w-[23rem] max-w-[calc(100vw-2rem)] rounded-2xl bg-cartao p-2 shadow-xl ring-1 ring-borda/60"
+          className="entra-menu absolute origin-top-right right-0 top-full z-40 mt-3 w-[23rem] max-w-[calc(100vw-2rem)] rounded-2xl bg-cartao p-2 shadow-xl ring-1 ring-borda/60"
         >
           <div className="flex items-baseline justify-between px-3 py-2">
             <p className="font-semibold text-grafite">Avisos</p>
@@ -152,7 +154,7 @@ export default function SinoDeAvisos() {
             </p>
           )}
           {lista === null ? (
-            !erro && <p className="px-3 py-6 text-center text-sm text-muda">Carregando…</p>
+            !erro && <EsqueletoDeLinhas className="-mx-2" />
           ) : lista.length === 0 ? (
             <p className="px-3 py-6 text-center text-sm text-muda">
               Nenhum aviso. Aqui aparecem as mensagens do A Par e, na Família,
@@ -171,7 +173,7 @@ export default function SinoDeAvisos() {
               ))}
             </ul>
           )}
-        </div>
+        </Flutuante>
       )}
     </div>
   );

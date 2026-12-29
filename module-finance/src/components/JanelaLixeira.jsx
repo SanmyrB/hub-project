@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { RotateCcw } from "lucide-react";
+import { EsqueletoDeLinhas } from "./Esqueletos";
 import FaixaDeErro from "./FaixaDeErro";
 import Janela from "./Janela";
 import useAcao from "../hooks/useAcao";
@@ -95,7 +96,7 @@ function Conteudo({ onRestaurado }) {
       <FaixaDeErro>{erro}</FaixaDeErro>
 
       {itens === null ? (
-        !erro && <p className="py-6 text-center text-sm text-muda">Abrindo a lixeira…</p>
+        !erro && <EsqueletoDeLinhas className="-mx-5" />
       ) : itens.length === 0 ? (
         <p className="py-6 text-center text-sm text-muda">
           A lixeira está vazia. O que você excluir fica aqui por{" "}

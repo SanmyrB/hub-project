@@ -25,6 +25,8 @@ import { restaOuPassou } from "../utils/resumoDoMes";
 // Quem pediu ao sistema para reduzir os movimentos vê os gráficos já
 // desenhados (a animação do recharts é feita em JavaScript, e a regra de
 // CSS de theme/tailwind.css não chega nela)
+// (o padrão da linha é 1500, e o gráfico chegava depois da leitura)
+const DURACAO_MS = 400;
 const animar = !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 // Cada grupo de gasto tem um tom da escala de marrons; âmbar e vermelho só
@@ -227,6 +229,7 @@ export function GraficoRitmo({ pontos, diaHoje, pontoHoje, mostrar, eixo }) {
             dot={false}
             connectNulls
             isAnimationActive={animar}
+            animationDuration={DURACAO_MS}
           />
           <Line
             type="monotone"
@@ -236,6 +239,7 @@ export function GraficoRitmo({ pontos, diaHoje, pontoHoje, mostrar, eixo }) {
             strokeWidth={2.5}
             dot={false}
             isAnimationActive={animar}
+            animationDuration={DURACAO_MS}
           />
           {/* Hoje sobre a linha do mês típico */}
           {diaHoje && pontoHoje?.tipico != null && (

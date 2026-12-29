@@ -156,7 +156,7 @@ export default function CarrosselCartoes({
                 onClick={() => onChange(i)}
                 aria-label={`Ver ${c.nome}`}
                 aria-current={i === selecionado}
-                className={`h-2 rounded-full transition-all
+                className={`h-2 rounded-full transition-colors
                   ${i === selecionado ? "w-5 bg-ardosia" : "w-2 bg-borda hover:bg-muda"}`}
               />
             ))}

@@ -1,7 +1,15 @@
 import { useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import { Pencil, Plus } from "lucide-react";
-import { Button, Carregando, FaixaDeErro, brl, plural } from "../comum";
+import {
+  Button,
+  Chegou,
+  EsqueletoDeLinhas,
+  FaixaDeErro,
+  PAPEL,
+  brl,
+  plural,
+} from "../comum";
 import JanelaUnidade from "../components/JanelaUnidade";
 import JanelaValor from "../components/JanelaValor";
 import Topo from "../components/Topo";
@@ -33,9 +41,11 @@ export default function Unidades() {
         </Button>
       </Topo>
       <FaixaDeErro className="mt-6">{erro}</FaixaDeErro>
-      {!dados && !erro && <Carregando />}
+      {!dados && !erro && (
+        <EsqueletoDeLinhas linhas={6} className={`mt-6 ${PAPEL}`} />
+      )}
       {dados && (
-        <>
+        <Chegou>
           <section className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-borda/60 bg-cartao px-6 py-5">
             <div>
               <p className="text-sm text-muda">Valor do condomínio</p>
@@ -82,7 +92,7 @@ export default function Unidades() {
               </li>
             ))}
           </ul>
-        </>
+        </Chegou>
       )}
       {janela?.unidade && (
         <JanelaUnidade unidade={janela.unidade} onFechar={fechar} onSalvo={recarregar} />

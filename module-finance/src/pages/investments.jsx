@@ -3,6 +3,9 @@ import { History, Pencil, Plus, Trash2 } from "lucide-react";
 import Cabecalho from "../components/Cabecalho";
 import TutorialDaPagina from "../components/TutorialDaPagina";
 import Button from "../components/button";
+import Enchimento from "../components/Enchimento";
+import { Chegou } from "../components/Espera";
+import { EsqueletoDasMetas } from "../components/Esqueletos";
 import ModalMovimento from "../components/ModalMovimento";
 import ModalAplicacao from "../components/ModalAplicacao";
 import ModalMeta from "../components/ModalMeta";
@@ -318,7 +321,6 @@ const Investments = ({ session, familia }) => {
   // uma linha com onde está, aportado e rendimento
   function cardMeta(m) {
     const reserva = m.tipo === "reserva";
-    const largura = `${Math.min((m.pct ?? 0) * 100, 100)}%`;
     const cor = m.concluida ? "bg-entrada" : "bg-ardosia";
     const lugares = m.ondeEsta.filter((o) => o.valor > 0);
     const frase = fraseDaMeta(m, brl);
@@ -373,10 +375,7 @@ const Investments = ({ session, familia }) => {
           <ReguaDaReserva meta={m} brl={brl} />
         ) : (
           <div className="h-1 overflow-hidden rounded-full bg-borda/30">
-            <div
-              className={`h-1 rounded-full ${cor}`}
-              style={{ width: largura }}
-            />
+            <Enchimento pct={(m.pct ?? 0) * 100} cor={cor} />
           </div>
         )}
 
@@ -1081,11 +1080,13 @@ const Investments = ({ session, familia }) => {
         </p>
       )}
 
-      {!pagina
-        ? !erro && <p className="text-sm text-muda">Carregando…</p>
-        : aba === "metas"
-          ? abaMetas()
-          : abaInvestimentos()}
+      {pagina ? (
+        <Chegou className="flex flex-col gap-6">
+          {aba === "metas" ? abaMetas() : abaInvestimentos()}
+        </Chegou>
+      ) : (
+        !erro && <EsqueletoDasMetas />
+      )}
 
       <ModalMovimento
         aberto={modal?.tipo === "movimento"}

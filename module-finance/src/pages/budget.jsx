@@ -10,6 +10,7 @@ import {
 import { Link, useOutletContext } from "react-router-dom";
 import Cabecalho from "../components/Cabecalho";
 import TutorialDaPagina from "../components/TutorialDaPagina";
+import Enchimento from "../components/Enchimento";
 import Esqueleto from "../components/Esqueleto";
 import SeletorMes from "../components/selectMonth";
 import ModalCategoria from "../components/ModalCategoria";
@@ -241,7 +242,6 @@ function Andamento({ item, modo }) {
     );
 
   const passou = situacao === "estourou";
-  const largura = `${Math.min(pct, 1) * 100}%`;
   const marca = passou && realizado > 0 ? `${(orcado / realizado) * 100}%` : null;
   let direita;
   if (modo === "meta")
@@ -261,10 +261,9 @@ function Andamento({ item, modo }) {
         <span className="sr-only"> de {brl(orcado)}</span>
       </span>
       <div className="relative col-span-2 row-start-2 h-1 rounded-full bg-borda/30 sm:col-span-1 sm:row-start-auto">
-        <div
-          className={`absolute inset-y-0 left-0 rounded-full transition-all ${COR_DA_BARRA[situacao]}`}
-          style={{ width: largura }}
-        />
+        <div className="absolute inset-0 overflow-hidden rounded-full">
+          <Enchimento pct={pct * 100} cor={COR_DA_BARRA[situacao]} />
+        </div>
         {marca && (
           <i
             aria-hidden="true"

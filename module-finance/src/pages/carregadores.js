@@ -23,6 +23,9 @@ const PAGINAS = {
   convite: () => import("./convite"),
   privacidade: () => import("./privacidade"),
   termos: () => import("./termos"),
+  // Janelas pesadas de Transações: chegam depois da página, sem segurá-la
+  janelaExportar: () => import("../components/JanelaExportar"),
+  janelaImportar: () => import("../components/JanelaImportar"),
 };
 
 let abrindo = 0; // páginas que o React está abrindo

@@ -3,7 +3,7 @@ import { useOutletContext } from "react-router-dom";
 import { Check, Minus, Pencil, Plus } from "lucide-react";
 import {
   Button,
-  Carregando,
+  Chegou,
   FaixaDeErro,
   SeletorMes,
   avisar,
@@ -15,6 +15,7 @@ import {
   plural,
   somarMeses,
 } from "../comum";
+import EsqueletoDoMes from "../components/EsqueletoDoMes";
 import ContasDoMes from "../components/ContasDoMes";
 import JanelaMovimento from "../components/JanelaMovimento";
 import JanelaPagamento from "../components/JanelaPagamento";
@@ -274,15 +275,16 @@ export default function Mes() {
         </div>
       )}
       {dados ? (
-        <Conteudo
-          key={mes}
-          dados={dados}
-          mes={mes}
-          comeca={comeca}
-          recarregar={recarregar}
-        />
+        <Chegou key={mes}>
+          <Conteudo
+            dados={dados}
+            mes={mes}
+            comeca={comeca}
+            recarregar={recarregar}
+          />
+        </Chegou>
       ) : (
-        !erro && <Carregando />
+        !erro && <EsqueletoDoMes />
       )}
     </>
   );

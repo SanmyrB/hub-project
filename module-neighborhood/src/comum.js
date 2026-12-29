@@ -6,9 +6,15 @@
 export { default as Avisos } from "../../module-finance/src/components/Avisos";
 export { default as Button } from "../../module-finance/src/components/button";
 export { default as Campo } from "../../module-finance/src/components/Campo";
-export { default as Carregando } from "../../module-finance/src/components/Carregando";
 export { default as ConfirmarAcao } from "../../module-finance/src/components/ConfirmarAcao";
 export { default as DataPorExtenso } from "../../module-finance/src/components/DataPorExtenso";
+export { Chegou, Espera } from "../../module-finance/src/components/Espera";
+export {
+  Bloco,
+  EsqueletoDaCasca,
+  EsqueletoDeLinhas,
+  PAPEL,
+} from "../../module-finance/src/components/Esqueletos";
 export { default as FaixaDeErro } from "../../module-finance/src/components/FaixaDeErro";
 export { default as Janela } from "../../module-finance/src/components/Janela";
 export { default as LimiteDeErro } from "../../module-finance/src/components/LimiteDeErro";
@@ -37,6 +43,7 @@ export { brl } from "../../module-finance/src/utils/moeda";
 export { paraCampo, paraNumero } from "../../module-finance/src/utils/numero";
 export { ROTAS } from "../../module-finance/src/utils/rotas";
 export { maiuscula, plural } from "../../module-finance/src/utils/texto";
+export { vezes } from "../../module-finance/src/utils/vezes";
 export { default as MarcaDoHub } from "../../module-center-hub/src/components/MarcaDoHub";
 export { NOME_DO_HUB } from "../../module-center-hub/src/utils/modulos";
 export { default as TrocarModulo } from "../../module-center-hub/src/components/TrocarModulo";
