@@ -272,7 +272,7 @@ export function JanelaEditarProjeto({
               <button
                 type="button"
                 onClick={() => setJuntando(true)}
-                className="mt-1 self-start rounded font-semibold text-ardosia underline underline-offset-[3px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-celeste"
+                className="mt-1 min-h-11 self-start rounded lg:min-h-0 font-semibold text-ardosia underline underline-offset-[3px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-celeste"
               >
                 Juntar outro nome
               </button>

@@ -373,7 +373,7 @@ const Transactions = ({ session, familia }) => {
       <button
         type="button"
         onClick={() => setOrdem((o) => proximaOrdem(o, campo))}
-        className={`inline-flex items-center gap-1 transition hover:text-ardosia ${
+        className={`-my-3 inline-flex items-center gap-1 py-3 transition hover:text-ardosia ${
           ativo ? "text-ardosia" : ""
         } ${className}`}
       >
@@ -513,16 +513,20 @@ const Transactions = ({ session, familia }) => {
               : "hover:bg-superficie"
         }`}
       >
-        <input
-          type="checkbox"
-          checked={marcado}
-          disabled={!ehEditavel(l)}
-          onChange={() => marcar(l.id)}
+        <label
           onClick={(e) => e.stopPropagation()}
-          aria-label={`Selecionar ${l.descricao || "lançamento"}`}
-          title={ehEditavel(l) ? "Selecionar" : motivoBloqueio(l)}
-          className={CAIXA}
-        />
+          className="-m-3.5 flex p-3.5"
+        >
+          <input
+            type="checkbox"
+            checked={marcado}
+            disabled={!ehEditavel(l)}
+            onChange={() => marcar(l.id)}
+            aria-label={`Selecionar ${l.descricao || "lançamento"}`}
+            title={ehEditavel(l) ? "Selecionar" : motivoBloqueio(l)}
+            className={CAIXA}
+          />
+        </label>
         {!porDia && (
           <span className="whitespace-nowrap text-sm tabular-nums text-muda">
             {diaMes(l.data)}
@@ -530,7 +534,7 @@ const Transactions = ({ session, familia }) => {
         )}
         <span className="min-w-0">
           <span className="flex min-w-0 items-center gap-2">
-            <span className="truncate font-medium text-grafite">
+            <span className="min-w-0 break-words font-medium text-grafite sm:truncate">
               {l.descricao || "—"}
             </span>
             {l.parcela && (
@@ -542,9 +546,9 @@ const Transactions = ({ session, familia }) => {
           </span>
           {/* No celular as etiquetas ficam na segunda linha, para a
               descrição ter a linha de cima inteira (prévia 27) */}
-          <span className="flex min-w-0 items-center gap-1.5 text-xs text-muda xl:hidden">
+          <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muda sm:flex-nowrap xl:hidden">
             <span className="contents sm:hidden">{etiquetas}</span>
-            <span className="min-w-0 truncate">
+            <span className="min-w-0 sm:truncate">
               {nomeCategoria(l)}
               <span className="lg:hidden">
                 {" "}
@@ -1116,19 +1120,21 @@ const Transactions = ({ session, familia }) => {
                 <div
                   className={`${porDia ? GRADE_POR_DIA : GRADE} sticky top-0 z-10 border-b border-borda/50 bg-superficie py-3 text-sm font-semibold text-grafite`}
                 >
-                  <input
-                    type="checkbox"
-                    checked={todosMarcados}
-                    ref={(el) => {
-                      if (el)
-                        el.indeterminate =
-                          selecionados.length > 0 && !todosMarcados;
-                    }}
-                    onChange={marcarTodos}
-                    disabled={marcaveis.length === 0}
-                    aria-label="Selecionar todos"
-                    className={CAIXA}
-                  />
+                  <label className="-m-3.5 flex p-3.5">
+                    <input
+                      type="checkbox"
+                      checked={todosMarcados}
+                      ref={(el) => {
+                        if (el)
+                          el.indeterminate =
+                            selecionados.length > 0 && !todosMarcados;
+                      }}
+                      onChange={marcarTodos}
+                      disabled={marcaveis.length === 0}
+                      aria-label="Selecionar todos"
+                      className={CAIXA}
+                    />
+                  </label>
                   {porDia ? (
                     // Sem a coluna da data: a ordem por data fica aqui
                     <span className="flex items-center gap-3">

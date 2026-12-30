@@ -24,7 +24,7 @@ export default function CaixaAceite({ marcado, onMudar }) {
         required
         checked={marcado}
         onChange={(e) => onMudar(e.target.checked)}
-        className="mt-0.5 h-4 w-4 shrink-0 accent-ardosia"
+        className="size-5 shrink-0 lg:mt-0.5 lg:size-4 accent-ardosia"
       />
       <label htmlFor={id}>
         Li e aceito os {link(ROTAS.termos, "Termos de Uso")} e a{" "}

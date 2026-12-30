@@ -136,7 +136,7 @@ export function JanelaMeta({
                 type="button"
                 aria-label={`Tirar a evidência: ${e.texto}`}
                 onClick={() => onTirarEvidencia(e)}
-                className="rounded p-1 text-muda transition hover:text-ardosia focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-celeste"
+                className="-my-2.5 rounded p-3.5 text-muda lg:m-0 lg:p-1 transition hover:text-ardosia focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-celeste"
               >
                 <X size={16} />
               </button>

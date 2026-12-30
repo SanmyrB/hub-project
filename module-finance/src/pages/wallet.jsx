@@ -534,14 +534,21 @@ const Wallet = ({ session }) => {
                 </dl>
                 <ul className="flex flex-1 flex-col divide-y divide-borda/30">
                   {saldos.carteiras.map((c) => (
-                    <li key={c.id} className="flex flex-1 items-center gap-3 py-3">
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-grafite">{c.nome}</p>
-                        <p className="flex flex-wrap gap-x-2 text-xs text-muda">
+                    <li
+                      key={c.id}
+                      className="grid flex-1 grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-3 py-3 lg:flex"
+                    >
+                      <div className="contents lg:block lg:min-w-0 lg:flex-1">
+                        <p className="min-w-0 break-words text-grafite lg:truncate">
+                          {c.nome}
+                        </p>
+                        {/* No celular, embaixo e na largura toda */}
+                        <p className="order-last col-span-3 flex flex-wrap gap-x-2 text-xs text-muda">
                           <span>{rotuloDoTipo[c.tipo] ?? "Carteira"}</span>
                           {(c.entradasMes > 0 || c.saidasMes > 0) && (
                             <span>
-                              · no mês, entrou{" "}
+                              <span className="max-lg:hidden">· </span>
+                              no mês, entrou{" "}
                               <span className="text-entrada">
                                 {brl(c.entradasMes)}
                               </span>{" "}
@@ -564,7 +571,7 @@ const Wallet = ({ session }) => {
                         type="button"
                         onClick={() => abrirCarteira(c)}
                         aria-label={`Editar ${c.nome}`}
-                        className="flex size-8 shrink-0 items-center justify-center rounded-full text-muda transition hover:bg-superficie hover:text-ardosia"
+                        className="-my-2 -mr-3 flex size-11 shrink-0 items-center justify-center rounded-full text-muda transition hover:bg-superficie hover:text-ardosia lg:m-0 lg:size-8"
                       >
                         <Pencil size={15} />
                       </button>
@@ -666,7 +673,7 @@ const Wallet = ({ session }) => {
                       <p className="font-medium capitalize text-grafite">
                         {mesAno(m.mes)}
                       </p>
-                      <p className="truncate text-xs text-muda">
+                      <p className="text-xs text-muda">
                         {cartoesDoMes(m)}, vence {vencimentosDoMes(m)}
                       </p>
                       <Prazo dias={m.proxima.diasParaVencer} />

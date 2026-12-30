@@ -131,7 +131,7 @@ export default function SinoDeAvisos() {
         {n > 0 && (
           <span
             aria-hidden
-            className="absolute right-1 top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-erro px-1 text-[11px] font-bold leading-none text-cartao"
+            className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-erro px-1 text-[11px] font-bold leading-none text-cartao"
           >
             {textoDoNumero(n)}
           </span>

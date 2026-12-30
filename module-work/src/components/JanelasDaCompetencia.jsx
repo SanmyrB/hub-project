@@ -18,8 +18,8 @@ export const JanelaCompetencia = ({
       <ul className="max-h-[50vh] overflow-y-auto">
         {c.notas.map((n) => (
           <li key={n.dia} className="border-t border-borda/40 py-3">
-            <div className="flex items-center gap-3">
-              <span className="flex-1 text-sm tabular-nums text-muda">
+            <div className="flex items-center gap-3 max-[375px]:flex-wrap max-[375px]:justify-between">
+              <span className="flex-1 text-sm max-[375px]:basis-full tabular-nums text-muda">
                 {dataBR(n.dia)}
               </span>
               <VerNota atual={n.nota} />
@@ -27,7 +27,7 @@ export const JanelaCompetencia = ({
                 type="button"
                 aria-label={`Tirar a nota de ${dataBR(n.dia)}`}
                 onClick={() => onTirarNota(n)}
-                className="rounded p-1 text-muda transition hover:text-ardosia focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-celeste"
+                className="-my-2 rounded p-3.5 text-muda lg:m-0 lg:p-1 transition hover:text-ardosia focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-celeste"
               >
                 <X size={16} />
               </button>
@@ -137,7 +137,7 @@ export function JanelaNotas({ competencias, hoje, onSalvar, onFechar }) {
             {competencias.map((c) => (
               <li
                 key={c.id}
-                className="flex items-center justify-between gap-3 border-t border-borda/40 py-2"
+                className="flex flex-col gap-1 border-t border-borda/40 py-2 md:flex-row md:items-center md:justify-between md:gap-3"
               >
                 <span className="min-w-0 break-words font-semibold text-ardosia">
                   {c.nome}

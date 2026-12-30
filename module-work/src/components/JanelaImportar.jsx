@@ -206,13 +206,14 @@ export default function JanelaImportar({ usuario, ultima, onImportou, onFechar }
             }`}
           >
             <Upload size={26} className="text-ardosia" aria-hidden />
-            <p>Arraste o arquivo para cá</p>
+            <p className="md:hidden">Escolha o arquivo exportado do Artia</p>
+            <p className="hidden md:block">Arraste o arquivo para cá</p>
             <Escolher ocupado={ocupado} onArquivo={ler}>
               Escolher arquivo
             </Escolher>
           </div>
           <p className="mt-4 text-sm text-muda">
-            O arquivo é lido neste computador. Só as atividades são gravadas, na
+            O arquivo é lido neste aparelho. Só as atividades são gravadas, na
             sua conta.
           </p>
           <p className="mt-3 text-sm text-muda">

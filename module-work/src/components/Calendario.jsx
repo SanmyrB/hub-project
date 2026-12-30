@@ -10,14 +10,18 @@ import {
   vencida,
 } from "../utils/atividades";
 
-const COLUNAS = "grid grid-cols-[repeat(5,minmax(0,1fr))_44px_44px]";
+const COLUNAS =
+  "grid grid-cols-7 md:grid-cols-[repeat(5,minmax(0,1fr))_44px_44px]";
 const FOCO =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-celeste";
 
 export function TrocarMes({ mes, onMes }) {
   return (
     <div className="flex items-center gap-3">
-      <span aria-live="polite" className="font-titulo text-xl text-ardosia">
+      <span
+        aria-live="polite"
+        className="flex-1 font-titulo text-xl text-ardosia md:flex-none"
+      >
         {maiuscula(mesPorExtenso(mes))}
       </span>
       {[
@@ -29,7 +33,7 @@ export function TrocarMes({ mes, onMes }) {
           type="button"
           aria-label={rotulo}
           onClick={() => onMes(somarMeses(mes, n))}
-          className={`flex size-9 items-center justify-center rounded-full border border-borda text-ardosia transition hover:bg-cartao ${FOCO}`}
+          className={`flex size-11 items-center justify-center rounded-full border border-borda text-ardosia transition hover:bg-cartao md:size-9 ${FOCO}`}
         >
           <Icone size={18} />
         </button>
@@ -68,7 +72,7 @@ function Dia({ dia, mes, hoje, fimDeSemana, atividades, onAbrir }) {
   const resto = atividades.length - quantas;
   return (
     <div
-      className={`flex min-h-28 flex-col gap-1 border-b border-r border-borda/35 p-1.5 ${
+      className={`relative flex min-h-14 flex-col items-center gap-1 border-b border-r border-borda/35 p-1.5 md:min-h-28 md:items-stretch ${
         fimDeSemana ? "bg-latte/35" : ""
       }`}
     >
@@ -85,8 +89,25 @@ function Dia({ dia, mes, hoje, fimDeSemana, atividades, onAbrir }) {
       >
         {Number(dia.slice(8))}
       </time>
+      {/* No celular não cabe o título: o dia mostra quantas são, e tocar abre */}
+      {atividades.length > 0 && (
+        <button
+          type="button"
+          onClick={() => onAbrir(dia)}
+          aria-label={`Ver as atividades de ${dataBR(dia)}: ${atividades.length}`}
+          className={`flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-xs font-semibold tabular-nums after:absolute after:inset-0 md:hidden ${FOCO} ${
+            atividades.some((a) => vencida(a, hoje))
+              ? "bg-saida text-cartao"
+              : atividades.every(concluida)
+                ? "border border-borda text-muda"
+                : "bg-latte text-ardosia"
+          }`}
+        >
+          {atividades.length}
+        </button>
+      )}
       {quantas > 0 && atividades.length > 0 && (
-        <ul className="flex flex-col gap-1">
+        <ul className="hidden flex-col gap-1 md:flex">
           {atividades.slice(0, quantas).map((a) => (
             <Tarefa key={a.id} atividade={a} hoje={hoje} />
           ))}
@@ -97,7 +118,7 @@ function Dia({ dia, mes, hoje, fimDeSemana, atividades, onAbrir }) {
           type="button"
           onClick={() => onAbrir(dia)}
           aria-label={`Ver as atividades de ${dataBR(dia)}`}
-          className={`self-start rounded px-1.5 py-0.5 text-[0.8125rem] font-semibold text-ardosia underline underline-offset-2 ${FOCO}`}
+          className={`hidden self-start rounded px-1.5 py-0.5 md:block text-[0.8125rem] font-semibold text-ardosia underline underline-offset-2 ${FOCO}`}
         >
           {fimDeSemana ? resto : `mais ${resto}`}
         </button>
@@ -139,7 +160,7 @@ export default function Calendario({ atividades, mes, hoje }) {
           className={`${COLUNAS} border-b border-borda/50 text-sm text-muda`}
         >
           {["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"].map((d) => (
-            <span key={d} className="px-2 py-2">
+            <span key={d} className="py-2 text-center md:px-2 md:text-left">
               {d}
             </span>
           ))}

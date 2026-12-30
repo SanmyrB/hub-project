@@ -15,6 +15,7 @@ import {
   JanelaEditarProjeto,
   JanelaProjeto,
 } from "../components/JanelaProjeto";
+import { Numero, Numeros } from "../components/Numeros";
 import SemAtividades from "../components/SemAtividades";
 import Topo from "../components/Topo";
 import { mudarCadastro } from "../services/guardado";
@@ -29,26 +30,19 @@ import {
 } from "../utils/projetos";
 
 const EM_ANDAMENTO =
-  "grid grid-cols-[minmax(0,1fr)_116px_260px_140px_116px_18px] gap-5 px-6";
+  "grid grid-cols-[minmax(0,1fr)_18px] gap-x-3 gap-y-3 px-4 lg:grid-cols-[minmax(0,1fr)_116px_260px_140px_116px_18px] lg:gap-5 lg:px-6";
 const ENTREGUES =
-  "grid grid-cols-[minmax(0,1fr)_140px_minmax(0,230px)_140px_24px] gap-6 px-6";
+  "grid grid-cols-[minmax(0,1fr)_18px] gap-x-3 gap-y-3 px-4 lg:grid-cols-[minmax(0,1fr)_140px_minmax(0,230px)_140px_24px] lg:gap-6 lg:px-6";
 const FOCO =
   "rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-celeste";
 const LINK = `font-semibold text-ardosia underline underline-offset-[3px] ${FOCO}`;
-
-const Numero = ({ rotulo, children }) => (
-  <div>
-    <p className="text-sm opacity-80">{rotulo}</p>
-    <p className="text-xl font-semibold tabular-nums">{children}</p>
-  </div>
-);
 
 function Faixa({ emAndamento, hoje }) {
   const proxima = emAndamento.find((p) => p.entrega);
   const atrasam = emAndamento.filter((p) => p.previsao.atrasa);
   const [pior] = atrasam;
   return (
-    <section className="mt-6 flex flex-wrap items-end justify-between gap-x-8 gap-y-4 rounded-xl bg-ardosia px-7 py-5 text-nevoa">
+    <section className="mt-6 flex flex-wrap items-end justify-between gap-x-8 gap-y-4 rounded-xl bg-ardosia px-5 py-5 text-nevoa md:px-7">
       <div className="min-w-0">
         {proxima && !pior && (
           <p className="text-sm opacity-80">Próxima entrega</p>
@@ -72,7 +66,7 @@ function Faixa({ emAndamento, hoje }) {
           </p>
         )}
       </div>
-      <div className="flex flex-wrap gap-x-10 gap-y-3">
+      <Numeros>
         <Numero rotulo="Em andamento">{emAndamento.length}</Numero>
         <Numero rotulo="Sem entrega definida">
           {emAndamento.filter((p) => !p.entrega).length}
@@ -80,15 +74,20 @@ function Faixa({ emAndamento, hoje }) {
         <Numero rotulo="Atividades vencidas">
           {emAndamento.reduce((n, p) => n + p.vencidas, 0)}
         </Numero>
-      </div>
+      </Numeros>
     </section>
   );
 }
 
+// No celular não há o cabeçalho da tabela: o rótulo vai junto do valor
+const Rotulo = ({ children }) => (
+  <span className="text-sm font-normal text-muda lg:hidden">{children} </span>
+);
+
 function VaiDarTempo({ previsao: v, comEntrega }) {
   const Icone = v.atrasa ? CircleAlert : v.termina && comEntrega ? Check : null;
   return (
-    <div>
+    <div className="col-span-2 lg:col-span-1">
       <p
         className={`flex items-start gap-1.5 font-semibold ${
           v.atrasa ? "text-saida" : v.ritmo ? "text-ardosia" : "text-muda"
@@ -102,10 +101,13 @@ function VaiDarTempo({ previsao: v, comEntrega }) {
   );
 }
 
+const LADO =
+  "col-span-2 flex flex-wrap items-baseline justify-between gap-x-4 lg:col-span-1 lg:block";
+
 // A linha inteira abre o projeto; "Definir entrega" vai direto para a edição
 const Linha = ({ projeto: p, hoje, onAbrir, onEditar }) => (
   <li
-    className={`${p.entregueEm ? ENTREGUES : EM_ANDAMENTO} relative items-center border-t border-borda/40 py-5 transition hover:bg-superficie`}
+    className={`${p.entregueEm ? ENTREGUES : EM_ANDAMENTO} relative border-t border-borda/40 py-4 first:border-t-0 lg:items-center lg:py-5 lg:first:border-t transition hover:bg-superficie`}
   >
     <div className="min-w-0">
       <button
@@ -132,8 +134,9 @@ const Linha = ({ projeto: p, hoje, onAbrir, onEditar }) => (
       )}
     </div>
     {p.entregueEm ? (
-      <div>
+      <div className={LADO}>
         <p className="font-semibold tabular-nums text-ardosia">
+          <Rotulo>Entregue em</Rotulo>
           {dataBR(p.entregueEm)}
         </p>
         {p.entrega && (
@@ -141,8 +144,9 @@ const Linha = ({ projeto: p, hoje, onAbrir, onEditar }) => (
         )}
       </div>
     ) : p.entrega ? (
-      <div>
+      <div className={LADO}>
         <p className="font-semibold tabular-nums text-ardosia">
+          <Rotulo>Entrega</Rotulo>
           {diaMes(p.entrega)}
         </p>
         <p
@@ -155,7 +159,7 @@ const Linha = ({ projeto: p, hoje, onAbrir, onEditar }) => (
       <button
         type="button"
         onClick={onEditar}
-        className={`relative z-[1] justify-self-start ${LINK}`}
+        className={`relative z-[1] -my-2.5 min-h-11 justify-self-start lg:my-0 lg:min-h-0 ${LINK}`}
       >
         Definir entrega
       </button>
@@ -163,9 +167,10 @@ const Linha = ({ projeto: p, hoje, onAbrir, onEditar }) => (
     {!p.entregueEm && (
       <VaiDarTempo previsao={p.previsao} comEntrega={!!p.entrega} />
     )}
-    <div>
+    <div className="col-span-2 lg:col-span-1">
       <p className="mb-1.5 text-sm tabular-nums">
         {p.concluidas} de {p.atividades.length}
+        <span className="lg:hidden"> concluídas</span>
       </p>
       <div className="h-1.5 overflow-hidden rounded-full bg-borda/30">
         <Enchimento
@@ -174,10 +179,15 @@ const Linha = ({ projeto: p, hoje, onAbrir, onEditar }) => (
         />
       </div>
     </div>
-    <p className="text-right text-sm tabular-nums">
+    <p className="text-sm tabular-nums lg:text-right">
+      <Rotulo>{p.entregueEm ? "Horas" : "Horas que faltam"}</Rotulo>
       {p.entregueEm ? horasDoProjeto(p) : horas(p.previsao.falta)}
     </p>
-    <ChevronRight size={18} className="text-muda" aria-hidden />
+    <ChevronRight
+      size={18}
+      className="col-start-2 row-start-1 mt-1 text-muda lg:col-auto lg:row-auto lg:mt-0"
+      aria-hidden
+    />
   </li>
 );
 
@@ -251,11 +261,11 @@ export default function Projetos() {
       </div>
       <div className="mt-4 overflow-x-auto rounded-xl border border-borda/60 bg-cartao">
         {mostrados.length ? (
-          <div className="min-w-[58rem]">
+          <div className="lg:min-w-[58rem]">
             {aba === "andamento" ? (
               <div
                 aria-hidden="true"
-                className={`${EM_ANDAMENTO} py-2.5 text-sm text-muda`}
+                className={`${EM_ANDAMENTO} !hidden py-2.5 text-sm text-muda lg:!grid`}
               >
                 <span>Projeto</span>
                 <span>Entrega</span>
@@ -266,7 +276,7 @@ export default function Projetos() {
             ) : (
               <div
                 aria-hidden="true"
-                className={`${ENTREGUES} py-2.5 text-sm text-muda`}
+                className={`${ENTREGUES} !hidden py-2.5 text-sm text-muda lg:!grid`}
               >
                 <span>Projeto</span>
                 <span>Entregue em</span>

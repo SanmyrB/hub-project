@@ -96,14 +96,14 @@ export default function Configuracoes() {
       <section className={CARTAO}>
         <h2 className="text-xl font-medium">Cópia de segurança</h2>
         <p className="mt-1 text-muda">
-          Os dados ficam na sua conta e aparecem em qualquer computador. Por
+          Os dados ficam na sua conta e aparecem em qualquer aparelho. Por
           serem da empresa, não entram no backup do Quintal: guarde a cópia em
           uma pasta da empresa.
         </p>
         <p className="mt-3 min-h-6">{resumoDe(dias)}</p>
         <div className="mt-4 flex flex-wrap gap-3">
           <Button
-            className="!w-auto"
+            className="md:!w-auto"
             disabled={ocupado || !temDados}
             icon={<Download size={18} aria-hidden />}
             onClick={salvar}
@@ -111,7 +111,7 @@ export default function Configuracoes() {
             Salvar cópia
           </Button>
           <label
-            className={`inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-borda px-4 py-2.5 font-semibold text-ardosia transition focus-within:ring-4 focus-within:ring-celeste/60 hover:bg-celeste/25 ${
+            className={`inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-borda px-4 py-2.5 font-semibold text-ardosia transition focus-within:ring-4 focus-within:ring-celeste/60 hover:bg-celeste/25 md:w-auto ${
               ocupado ? "pointer-events-none opacity-50" : ""
             }`}
           >
@@ -155,7 +155,7 @@ export default function Configuracoes() {
           ) : (
             <Button
               variante="perigo"
-              className="!w-auto"
+              className="md:!w-auto"
               icon={<Trash2 size={18} aria-hidden />}
               onClick={() => setApagando(true)}
             >

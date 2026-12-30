@@ -201,11 +201,11 @@ export default function CategoriasDivididas({ familia }) {
             return (
               <li key={categoria.id} className="flex flex-col gap-2 px-4 py-2.5 text-sm">
                 <div className="flex items-center justify-between gap-3">
-                  <span className="min-w-0 truncate text-grafite">
+                  <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-grafite">
                     {categoria.nome}
                     {nomeDaCasa && (
                       <span
-                        className="ml-2 rounded-full bg-nevoa px-2 py-0.5 text-xs text-muda"
+                        className="rounded-full bg-nevoa px-2 py-0.5 text-xs text-muda"
                         title="Tem o mesmo nome de uma categoria da Família: no Orçamento da Família, os gastos entram juntos"
                       >
                         nome da casa

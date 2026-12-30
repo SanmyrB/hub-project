@@ -98,7 +98,7 @@ export default function Atividades() {
 
   const importar = (
     <Button
-      className="!w-auto"
+      className="md:!w-auto"
       icon={<Upload size={18} aria-hidden />}
       onClick={() => setJanela("importar")}
     >
@@ -134,11 +134,13 @@ export default function Atividades() {
               onMudancas={() => setJanela("mudancas")}
             />
           )}
-          <div className="mt-6 flex flex-wrap items-center gap-3">
-            <Alternar opcoes={VISOES} atual={visao} onMudar={setVisao} />
+          <div className="mt-6 flex flex-wrap items-center gap-x-2 gap-y-3 md:gap-x-3">
+            <div className="w-full md:w-auto">
+              <Alternar opcoes={VISOES} atual={visao} onMudar={setVisao} />
+            </div>
             <Seletor
               aria-label="Projeto"
-              className="w-48"
+              className="min-w-[10.25rem] flex-1 max-md:[&_select]:!pl-3 max-md:[&_select]:!pr-7 max-md:[&_svg]:right-2 md:w-48 md:flex-none"
               value={projetoValido}
               onChange={(e) => setProjeto(e.target.value)}
             >
@@ -150,7 +152,7 @@ export default function Atividades() {
             {!naFila && (
             <Seletor
               aria-label="Situação"
-              className="w-48"
+              className="min-w-[11.25rem] flex-1 max-md:[&_select]:!pl-3 max-md:[&_select]:!pr-7 max-md:[&_svg]:right-2 md:w-48 md:flex-none"
               value={situacao}
               onChange={(e) => setEscolhida(e.target.value)}
             >
@@ -162,7 +164,7 @@ export default function Atividades() {
             </Seletor>
             )}
             {naLista ? (
-              <div className="relative min-w-56 flex-1">
+              <div className="relative min-w-full flex-1 md:min-w-56">
                 <Search
                   size={17}
                   aria-hidden
@@ -178,7 +180,7 @@ export default function Atividades() {
                 />
               </div>
             ) : naFila ? null : (
-              <div className="ml-auto">
+              <div className="w-full md:ml-auto md:w-auto">
                 <TrocarMes mes={mes} onMes={setMes} />
               </div>
             )}

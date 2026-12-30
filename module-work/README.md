@@ -1,6 +1,6 @@
 # Trabalho
 
-Módulo do Quintal para acompanhar as atividades do Artia. Só para computador.
+Módulo do Quintal para acompanhar as atividades do Artia. Funciona no computador e no celular.
 
 **Os dados são da empresa.** Ficam no banco, na conta de cada pessoa (schema `trabalho`, `services/guardado.js`): cada função confere o acesso e só devolve o que é de quem está logado. Nenhum exemplo real entra neste repositório, que é público, e as tabelas ficam fora do backup semanal, que é guardado no GitHub. Em Configurações dá para salvar e restaurar uma cópia.
 

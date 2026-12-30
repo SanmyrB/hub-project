@@ -251,7 +251,7 @@ function PainelDaFamilia({ familia }) {
               setEditando(true);
             }}
             aria-label="Renomear a Família"
-            className="rounded-full p-2 text-muda transition hover:bg-nevoa hover:text-ardosia"
+            className="-my-1.5 rounded-full p-3.5 text-muda transition hover:bg-nevoa hover:text-ardosia lg:my-0 lg:p-2"
           >
             <Pencil size={16} />
           </button>

@@ -65,7 +65,7 @@ const ResetPassword = () => {
         </Button>
         <a
           href={ROTAS.entrada}
-          className="mt-2 w-fit rounded text-sm font-semibold text-ardosia underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-celeste"
+          className="mt-2 inline-flex min-h-11 w-fit items-center rounded lg:min-h-0 text-sm font-semibold text-ardosia underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-celeste"
         >
           Voltar para o login
         </a>

@@ -47,14 +47,14 @@ export default function LembreteDoisFatores({ session }) {
             <button
               type="button"
               onClick={agoraNao}
-              className="text-muda hover:text-ardosia"
+              className="min-h-11 text-muda hover:text-ardosia lg:min-h-0"
             >
               Agora não
             </button>
             <button
               type="button"
               onClick={() => setPerfil(true)}
-              className="rounded-lg bg-ardosia px-3 py-1.5 font-semibold text-cartao hover:bg-ardosia-forte"
+              className="min-h-11 rounded-lg bg-ardosia px-4 py-1.5 font-semibold text-cartao hover:bg-ardosia-forte lg:min-h-0 lg:px-3"
             >
               Ativar agora
             </button>

@@ -47,3 +47,4 @@ export { vezes } from "../../module-finance/src/utils/vezes";
 export { default as MarcaDoHub } from "../../module-center-hub/src/components/MarcaDoHub";
 export { NOME_DO_HUB } from "../../module-center-hub/src/utils/modulos";
 export { default as TrocarModulo } from "../../module-center-hub/src/components/TrocarModulo";
+export { default as CascaDoModulo } from "../../module-center-hub/src/components/CascaDoModulo";

@@ -3,7 +3,7 @@ import { Enchimento, dataBR, diaMes } from "../comum";
 import { SEM_PROJETO, agrupar, horasDe, vencida } from "../utils/atividades";
 
 const COLUNAS =
-  "grid grid-cols-[minmax(0,1fr)_minmax(0,190px)_90px_150px_140px] gap-4 px-5";
+  "px-4 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,190px)_90px_150px_140px] lg:gap-4 lg:px-5";
 const POR_VEZ = 50;
 
 // O ano só aparece quando não é o atual ou o seguinte
@@ -11,8 +11,8 @@ const termino = (fim, hoje) =>
   Math.abs(fim.slice(0, 4) - hoje.slice(0, 4)) > 1 ? dataBR(fim) : diaMes(fim);
 
 const Linha = ({ atividade: a, hoje, parada }) => (
-  <li className={`${COLUNAS} items-center border-t border-borda/40 py-2.5`}>
-    <div className="flex min-w-0 items-center gap-3">
+  <li className={`${COLUNAS} border-t border-borda/40 py-3 lg:items-center lg:py-2.5`}>
+    <div className="flex min-w-0 items-start justify-between gap-3 lg:items-center lg:justify-start">
       <div className="min-w-0">
         <p className="break-words font-semibold text-ardosia">{a.titulo}</p>
         <p className="text-sm tabular-nums text-muda">{a.id}</p>
@@ -26,23 +26,25 @@ const Linha = ({ atividade: a, hoje, parada }) => (
         </span>
       )}
     </div>
-    <span className={`break-words ${a.projeto ? "" : "text-muda"}`}>
+    <span className={`block break-words text-[0.9375rem] lg:text-base ${a.projeto ? "" : "text-muda"}`}>
       {a.projeto || SEM_PROJETO}
     </span>
-    <span
-      className={`tabular-nums ${
-        !a.fim ? "text-muda" : vencida(a, hoje) ? "font-semibold text-saida" : ""
-      }`}
-    >
-      {a.fim ? termino(a.fim, hoje) : "Sem data"}
-    </span>
-    <span className="flex items-center gap-2.5">
-      <span className="h-1.5 w-20 overflow-hidden rounded-full bg-borda/30">
-        <Enchimento pct={a.pct} cor="bg-ardosia" />
+    <div className="mt-1 flex items-center justify-between gap-4 lg:contents">
+      <span
+        className={`w-20 tabular-nums lg:w-auto ${
+          !a.fim ? "text-muda" : vencida(a, hoje) ? "font-semibold text-saida" : ""
+        }`}
+      >
+        {a.fim ? termino(a.fim, hoje) : "Sem data"}
       </span>
-      <span className="text-sm tabular-nums">{Math.round(a.pct)}%</span>
-    </span>
-    <span className="text-right text-sm tabular-nums">{horasDe(a)}</span>
+      <span className="flex items-center gap-2.5">
+        <span className="h-1.5 w-20 overflow-hidden rounded-full bg-borda/30">
+          <Enchimento pct={a.pct} cor="bg-ardosia" />
+        </span>
+        <span className="text-sm tabular-nums">{Math.round(a.pct)}%</span>
+      </span>
+      <span className="w-24 text-right text-sm tabular-nums lg:w-auto">{horasDe(a)}</span>
+    </div>
   </li>
 );
 
@@ -51,7 +53,7 @@ function Grupo({ nome, itens, hoje, paradas }) {
   const mostra = todas ? itens : itens.slice(0, POR_VEZ);
   return (
     <section>
-      <h2 className="border-t border-borda/40 bg-superficie px-5 py-2 font-sans text-sm font-semibold text-ardosia">
+      <h2 className="border-t border-borda/40 bg-superficie px-4 py-2 lg:px-5 font-sans text-sm font-semibold text-ardosia">
         {nome}
       </h2>
       <ul>
@@ -82,8 +84,8 @@ export default function Lista({ atividades, hoje, paradas }) {
     );
   return (
     <div className="mt-5 overflow-x-auto rounded-xl border border-borda/60 bg-cartao">
-      <div className="min-w-[52rem]">
-        <div aria-hidden="true" className={`${COLUNAS} py-2.5 text-sm text-muda`}>
+      <div className="lg:min-w-[52rem]">
+        <div aria-hidden="true" className={`${COLUNAS} hidden py-2.5 text-sm text-muda`}>
           <span>Atividade</span>
           <span>Projeto</span>
           <span>Término</span>

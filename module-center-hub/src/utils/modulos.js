@@ -11,7 +11,7 @@ export const NOME_DO_HUB = "Quintal";
 const TEXTOS = {
   financas: "Para organizar as suas finanças e as da Família.",
   condominio: "Para o síndico cuidar das contas do condomínio.",
-  trabalho: "Para acompanhar as atividades do Artia, só no computador.",
+  trabalho: "Para acompanhar as atividades e as metas do trabalho.",
 };
 export const textoDoModulo = (id) => TEXTOS[id] ?? "";
 

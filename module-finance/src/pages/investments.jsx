@@ -103,7 +103,7 @@ function ComSinal({ v, className = "" }) {
   const neg = v < -ZERO_NA_TELA;
   return (
     <span
-      className={`tabular-nums ${neg ? "text-erro" : "text-entrada"} ${className}`}
+      className={`whitespace-nowrap tabular-nums ${neg ? "text-erro" : "text-entrada"} ${className}`}
     >
       {neg ? "− " : "+ "}
       {brl(Math.abs(v))}
@@ -160,7 +160,7 @@ function ReguaDaReserva({ meta: m, brl }) {
             key={i}
             className={`absolute whitespace-nowrap ${
               i === 0 ? "" : i === meses ? "-translate-x-full" : "-translate-x-1/2"
-            }`}
+            } ${meses > 4 && i === meses - 1 ? "max-sm:hidden" : ""}`}
             style={{ left: `${(i / meses) * 100}%` }}
           >
             {i === meses ? `${i} meses` : i}
@@ -358,7 +358,7 @@ const Investments = ({ session, familia }) => {
             type="button"
             onClick={() => setModal({ tipo: "meta", item: m })}
             aria-label={`Editar ${m.nome}`}
-            className="-my-1 shrink-0 rounded-full p-2.5 text-ardosia transition hover:bg-celeste/25 sm:my-0 sm:-ml-1.5 sm:p-1.5"
+            className="-my-1 -mr-3.5 shrink-0 rounded-full p-3.5 text-ardosia transition hover:bg-celeste/25 sm:mx-0 sm:my-0 sm:-ml-1.5 sm:p-1.5"
           >
             <Pencil size={15} />
           </button>
@@ -392,8 +392,8 @@ const Investments = ({ session, familia }) => {
         )}
 
         <div className="mt-auto flex items-end justify-between gap-3 border-t border-borda/40 pt-4">
-          <dl className="grid flex-1 grid-cols-3 gap-3">
-            <div>
+          <dl className="grid flex-1 grid-cols-2 gap-3 sm:grid-cols-3">
+            <div className="col-span-2 sm:col-span-1">
               <dt className="text-[0.8125rem] text-muda">Onde está</dt>
               <dd className="font-medium text-grafite">
                 {lugares.length === 0
@@ -755,7 +755,7 @@ const Investments = ({ session, familia }) => {
             type="button"
             onClick={() => setModal({ tipo: "aplicacao", item: a })}
             aria-label={`Editar ${a.nome}`}
-            className="rounded-full p-1.5 text-ardosia transition hover:bg-celeste/25"
+            className="-my-2 rounded-full p-3.5 text-ardosia lg:my-0 lg:p-1.5 transition hover:bg-celeste/25"
           >
             <Pencil size={15} />
           </button>
@@ -1063,7 +1063,7 @@ const Investments = ({ session, familia }) => {
             type="button"
             onClick={() => trocarAba(v)}
             aria-pressed={aba === v}
-            className={`-mb-px border-b-2 px-0.5 pb-2.5 text-[0.97rem] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-celeste ${
+            className={`-mb-px min-h-11 border-b-2 lg:min-h-0 px-0.5 pb-2.5 text-[0.97rem] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-celeste ${
               aba === v
                 ? "border-ardosia font-semibold text-ardosia"
                 : "border-transparent text-muda hover:text-ardosia"

@@ -30,9 +30,11 @@ export function CaixaMostrarSenha({ marcado, onMudar, rotulo = "Mostrar senha" }
         type="checkbox"
         checked={marcado}
         onChange={(e) => onMudar(e.target.checked)}
-        className="h-4 w-4 shrink-0 accent-ardosia"
+        className="size-5 shrink-0 accent-ardosia lg:size-4"
       />
-      <label htmlFor={id}>{rotulo}</label>
+      <label htmlFor={id} className="-my-2 flex-1 py-3 lg:my-0 lg:py-0">
+        {rotulo}
+      </label>
     </div>
   );
 }

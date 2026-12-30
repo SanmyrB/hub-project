@@ -3,18 +3,12 @@ import { Pin } from "lucide-react";
 import { plural } from "../comum";
 import { SEM_PROJETO, horas, vencida } from "../utils/atividades";
 import { motivo } from "../utils/prioridade";
+import { Numero, Numeros } from "./Numeros";
 
 const POR_VEZ = 30;
 const FOCO =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-celeste";
 const CARTAO = "overflow-x-auto rounded-xl border border-borda/60 bg-cartao";
-
-const Numero = ({ rotulo, children }) => (
-  <div>
-    <p className="text-sm opacity-80">{rotulo}</p>
-    <p className="text-xl font-semibold tabular-nums">{children}</p>
-  </div>
-);
 
 const foraDaConta = (n) =>
   n > 0 &&
@@ -35,7 +29,7 @@ export function FaixaDaPrioridade({ prioridade, semanas }) {
         ? "Não cabe tudo até sexta"
         : "Cabe tudo até sexta";
   return (
-    <section className="mt-6 flex flex-wrap items-end justify-between gap-x-8 gap-y-4 rounded-xl bg-ardosia px-7 py-5 text-nevoa">
+    <section className="mt-6 flex flex-wrap items-end justify-between gap-x-8 gap-y-4 rounded-xl bg-ardosia px-5 py-5 text-nevoa md:px-7">
       <div className="min-w-0 max-w-xl">
         <h2 className="font-titulo text-[1.75rem] font-light leading-tight text-nevoa">
           {titulo}
@@ -50,11 +44,11 @@ export function FaixaDaPrioridade({ prioridade, semanas }) {
         {semConta && <p className="mt-1 text-[0.9375rem]">{semConta}</p>}
       </div>
       {comRitmo ? (
-        <div className="flex flex-wrap gap-x-10 gap-y-3">
+        <Numeros>
           <Numero rotulo="Para fazer">{horas(total)}</Numero>
           <Numero rotulo="Seu ritmo até sexta">{horas(capacidade)}</Numero>
           {naoCabem > 0 && <Numero rotulo="Não cabe">{horas(deFora)}</Numero>}
-        </div>
+        </Numeros>
       ) : (
         <p className="max-w-[380px] text-[0.9375rem]">
           {semanas
@@ -79,13 +73,20 @@ const Prazo = ({ atividade: a, hoje }) => (
   </span>
 );
 const Projeto = ({ nome }) => (
-  <span className={`break-words ${nome ? "" : "text-muda"}`}>
+  <span
+    className={`w-full break-words lg:w-auto ${nome ? "" : "text-muda"}`}
+  >
     {nome || SEM_PROJETO}
   </span>
 );
 
+// No celular, o projeto, o prazo e as horas vão para baixo do título; no
+// computador, cada um é uma coluna
+const DETALHES =
+  "col-start-2 flex flex-wrap gap-x-4 text-[0.9375rem] lg:contents lg:text-base";
+
 const Linha = ({ atividade: a, hoje, onFixar }) => (
-  <li className="grid grid-cols-[32px_minmax(0,1fr)_minmax(0,150px)_130px_144px_36px] items-center gap-4 border-t border-borda/40 px-5 py-2.5">
+  <li className="grid grid-cols-[32px_minmax(0,1fr)_44px] items-center gap-x-4 border-t border-borda/40 py-3 pl-4 pr-2 lg:grid-cols-[32px_minmax(0,1fr)_minmax(0,150px)_130px_144px_36px] lg:px-5 lg:py-2.5">
     <span
       className={`flex size-8 items-center justify-center rounded-full font-semibold tabular-nums ${
         a.posicao <= 3
@@ -96,20 +97,22 @@ const Linha = ({ atividade: a, hoje, onFixar }) => (
       {a.posicao}
     </span>
     <span className="break-words font-semibold text-ardosia">{a.titulo}</span>
-    <Projeto nome={a.projeto} />
-    <Prazo atividade={a} hoje={hoje} />
-    <span
-      className={`text-right tabular-nums ${a.falta == null ? "text-alerta" : ""}`}
-    >
-      {quantoFalta(a)}
-    </span>
+    <div className={DETALHES}>
+      <Projeto nome={a.projeto} />
+      <Prazo atividade={a} hoje={hoje} />
+      <span
+        className={`tabular-nums lg:text-right ${a.falta == null ? "text-alerta" : ""}`}
+      >
+        {quantoFalta(a)}
+      </span>
+    </div>
     <button
       type="button"
       aria-pressed={a.fixada}
       aria-label={`Fixar no topo: ${a.titulo}`}
       title={a.fixada ? "Tirar do topo" : "Fixar no topo"}
       onClick={() => onFixar(a.id, !a.fixada)}
-      className={`flex size-9 items-center justify-center rounded-full transition hover:bg-superficie hover:text-ardosia ${FOCO} ${
+      className={`col-start-3 row-start-1 -my-2 flex size-11 items-center justify-center rounded-full transition hover:bg-superficie hover:text-ardosia lg:col-auto lg:row-auto lg:my-0 lg:size-9 ${FOCO} ${
         a.fixada ? "text-ardosia" : "text-muda"
       }`}
     >
@@ -155,10 +158,10 @@ export default function Prioridade({ prioridade, serve, hoje, onFixar }) {
     <>
       <div className={`mt-5 ${CARTAO}`}>
         {grupos.length ? (
-          <div className="min-w-[44rem]">
+          <div className="lg:min-w-[44rem]">
             {grupos.map(({ nome, itens }) => (
               <section key={nome} className="group">
-                <h2 className="border-t border-borda/40 bg-superficie px-5 py-2 font-sans text-sm font-semibold text-ardosia group-first:border-t-0">
+                <h2 className="border-t border-borda/40 bg-superficie px-4 py-2 lg:px-5 font-sans text-sm font-semibold text-ardosia group-first:border-t-0">
                   {nome}
                 </h2>
                 <Cortada itens={itens}>
@@ -181,21 +184,23 @@ export default function Prioridade({ prioridade, serve, hoje, onFixar }) {
             Paradas: decida antes de continuar
           </h2>
           <div className={`mt-2 ${CARTAO}`}>
-            <div className="min-w-[44rem]">
+            <div className="lg:min-w-[44rem]">
               <Cortada itens={paradas}>
                 {(a) => (
                   <li
                     key={a.id}
-                    className="grid grid-cols-[minmax(0,1fr)_minmax(0,150px)_130px_196px] items-center gap-4 border-t border-borda/40 px-5 py-3 first:border-t-0"
+                    className="border-t border-borda/40 px-4 py-3 first:border-t-0 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,150px)_130px_196px] lg:items-center lg:gap-4 lg:px-5"
                   >
                     <span className="break-words font-semibold text-ardosia">
                       {a.titulo}
                     </span>
-                    <Projeto nome={a.projeto} />
-                    <Prazo atividade={a} hoje={hoje} />
-                    <span className="text-right tabular-nums">
-                      {quantoFalta(a)}
-                    </span>
+                    <div className={DETALHES}>
+                      <Projeto nome={a.projeto} />
+                      <Prazo atividade={a} hoje={hoje} />
+                      <span className="tabular-nums lg:text-right">
+                        {quantoFalta(a)}
+                      </span>
+                    </div>
                   </li>
                 )}
               </Cortada>

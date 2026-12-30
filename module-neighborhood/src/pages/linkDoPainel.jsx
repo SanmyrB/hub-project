@@ -81,7 +81,7 @@ export default function LinkDoPainel() {
               type="button"
               onClick={renovar}
               disabled={salvando}
-              className="font-semibold text-ardosia underline underline-offset-4 disabled:opacity-50"
+              className="-my-2.5 min-h-11 font-semibold text-ardosia underline underline-offset-4 disabled:opacity-50 lg:my-0 lg:min-h-0"
             >
               Renovar por 30 dias
             </button>

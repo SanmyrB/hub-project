@@ -97,7 +97,7 @@ function CartaoVisual({ cartao, cor, onEditar }) {
           type="button"
           onClick={() => onEditar(cartao)}
           aria-label={`Editar ${cartao.nome}`}
-          className="flex size-9 shrink-0 items-center justify-center rounded-full border border-[#FDF2CC]/40 transition hover:bg-[#FDF2CC]/15"
+          className="flex size-11 shrink-0 lg:size-9 items-center justify-center rounded-full border border-[#FDF2CC]/40 transition hover:bg-[#FDF2CC]/15"
         >
           <Pencil size={16} />
         </button>
@@ -144,11 +144,11 @@ export default function CarrosselCartoes({
             type="button"
             onClick={() => mover(-1)}
             aria-label="Cartão anterior"
-            className="rounded-full p-1.5 text-ardosia transition hover:bg-celeste/25"
+            className="rounded-full p-3 text-ardosia transition lg:p-1.5 transition hover:bg-celeste/25"
           >
             <ChevronLeft size={18} />
           </button>
-          <div className="flex gap-1.5">
+          <div className="flex lg:gap-1.5">
             {cartoes.map((c, i) => (
               <button
                 key={c.id}
@@ -156,16 +156,23 @@ export default function CarrosselCartoes({
                 onClick={() => onChange(i)}
                 aria-label={`Ver ${c.nome}`}
                 aria-current={i === selecionado}
-                className={`h-2 rounded-full transition-colors
-                  ${i === selecionado ? "w-5 bg-ardosia" : "w-2 bg-borda hover:bg-muda"}`}
-              />
+                className="group px-1 py-4 lg:p-0"
+              >
+                <span
+                  className={`block h-2 rounded-full transition-colors ${
+                    i === selecionado
+                      ? "w-5 bg-ardosia"
+                      : "w-2 bg-borda group-hover:bg-muda"
+                  }`}
+                />
+              </button>
             ))}
           </div>
           <button
             type="button"
             onClick={() => mover(1)}
             aria-label="Próximo cartão"
-            className="rounded-full p-1.5 text-ardosia transition hover:bg-celeste/25"
+            className="rounded-full p-3 text-ardosia transition lg:p-1.5 transition hover:bg-celeste/25"
           >
             <ChevronRight size={18} />
           </button>

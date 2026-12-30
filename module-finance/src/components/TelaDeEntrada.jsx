@@ -43,8 +43,8 @@ export default function TelaDeEntrada({ aviso, children }) {
       </div>
 
       <LinksLegais
-        className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muda"
-        classeDoLink="hover:text-ardosia hover:underline"
+        className="flex flex-wrap gap-x-6 lg:gap-y-2 text-sm text-muda"
+        classeDoLink="inline-flex min-h-11 items-center lg:min-h-0 hover:text-ardosia hover:underline"
         onQuemFaz={() => setVendoQuemFaz(true)}
       />
       <QuemFaz aberto={vendoQuemFaz} onFechar={() => setVendoQuemFaz(false)} />

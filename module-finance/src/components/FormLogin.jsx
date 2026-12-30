@@ -56,7 +56,7 @@ export default function FormLogin() {
       />
       <Link
         to={ROTAS.redefinirSenha}
-        className="my-2 text-sm text-secundaria hover:underline"
+        className="inline-flex min-h-11 w-fit items-center text-sm lg:my-2 lg:min-h-0 text-secundaria hover:underline"
       >
         Esqueceu a senha?
       </Link>

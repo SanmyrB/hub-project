@@ -12,6 +12,7 @@ import {
 } from "../comum";
 import JanelaEscolher from "../components/JanelaEscolher";
 import JanelaFecharSprint from "../components/JanelaFecharSprint";
+import { Numero, Numeros } from "../components/Numeros";
 import SemAtividades from "../components/SemAtividades";
 import Topo from "../components/Topo";
 import { mudarCadastro } from "../services/guardado";
@@ -39,28 +40,21 @@ import {
 const FOCO =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-celeste";
 const COLUNAS =
-  "grid grid-cols-[minmax(0,1fr)_minmax(0,140px)_64px_124px] items-center gap-4 px-5";
+  "px-4 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,140px)_64px_124px] lg:items-center lg:gap-4 lg:px-5";
 
 // "Agora não" vale até recarregar a página: a janela não insiste a cada visita
 const adiadas = new Set();
-
-const Numero = ({ rotulo, children }) => (
-  <div>
-    <p className="text-sm opacity-80">{rotulo}</p>
-    <p className="text-xl font-semibold tabular-nums">{children}</p>
-  </div>
-);
 
 const pctDe = (s) =>
   (s.concluidas.length / (s.atividades.length || 1)) * 100;
 
 const Faixa = ({ sprint: s }) => (
-  <section className="mt-6 rounded-xl bg-ardosia px-7 py-5 text-nevoa">
+  <section className="mt-6 rounded-xl bg-ardosia px-5 py-5 text-nevoa md:px-7">
     <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
       <p className="font-titulo text-[1.75rem] font-light leading-tight">
         {s.concluidas.length} de {s.atividades.length} concluídas
       </p>
-      <div className="flex flex-wrap gap-x-10 gap-y-3">
+      <Numeros>
         {!s.acabou && !s.fechada && (
           <Numero rotulo="Dias úteis restantes">{s.diasRestantes}</Numero>
         )}
@@ -71,7 +65,7 @@ const Faixa = ({ sprint: s }) => (
             estimado: soma(s.atividades, "estimado"),
           })}
         </Numero>
-      </div>
+      </Numeros>
     </div>
     <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-nevoa/25">
       <Enchimento pct={pctDe(s)} cor="bg-nevoa" />
@@ -92,7 +86,7 @@ function FaixaDoPlano({ sprint: s, costume }) {
     avisoSemEstimativa(semEstimativa),
   ].filter(Boolean);
   return (
-    <section className="mt-6 flex flex-wrap items-end justify-between gap-x-8 gap-y-4 rounded-xl bg-ardosia px-7 py-5 text-nevoa">
+    <section className="mt-6 flex flex-wrap items-end justify-between gap-x-8 gap-y-4 rounded-xl bg-ardosia px-5 py-5 text-nevoa md:px-7">
       <div className="min-w-0">
         <p className="font-titulo text-[1.75rem] font-light leading-tight">
           {!costume
@@ -109,10 +103,10 @@ function FaixaDoPlano({ sprint: s, costume }) {
           <p className="mt-1 text-[0.9375rem]">{apoio.join(" ")}</p>
         )}
       </div>
-      <div className="flex flex-wrap gap-x-10 gap-y-3">
+      <Numeros>
         <Numero rotulo="Escolhido">{escolhido}</Numero>
         {costuma && <Numero rotulo="Você costuma entregar">{costuma}</Numero>}
-      </div>
+      </Numeros>
     </section>
   );
 }
@@ -152,7 +146,7 @@ const Etiqueta = ({ children }) => (
 );
 
 const Linha = ({ atividade: a, hoje }) => (
-  <li className={`${COLUNAS} border-t border-borda/40 py-2.5`}>
+  <li className={`${COLUNAS} border-t border-borda/40 py-3 lg:py-2.5`}>
     <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
       {concluida(a) && (
         <Check size={16} aria-hidden className="shrink-0 text-muda" />
@@ -172,8 +166,8 @@ const Linha = ({ atividade: a, hoje }) => (
         Fora da última importação
       </span>
     ) : (
-      <>
-        <span className={`min-w-0 break-words ${a.projeto ? "" : "text-muda"}`}>
+      <div className="flex flex-wrap items-baseline gap-x-4 text-[0.9375rem] lg:contents lg:text-base">
+        <span className={`w-full min-w-0 break-words lg:w-auto ${a.projeto ? "" : "text-muda"}`}>
           {a.projeto || SEM_PROJETO}
         </span>
         <span
@@ -181,10 +175,17 @@ const Linha = ({ atividade: a, hoje }) => (
             vencida(a, hoje) ? "font-semibold text-saida" : ""
           }`}
         >
-          {a.fim ? diaMes(a.fim) : "—"}
+          {a.fim ? (
+            <>
+              <span className="lg:hidden">Até </span>
+              {diaMes(a.fim)}
+            </>
+          ) : (
+            "—"
+          )}
         </span>
-        <span className="text-right text-sm tabular-nums">{horasDe(a)}</span>
-      </>
+        <span className="text-sm tabular-nums lg:text-right">{horasDe(a)}</span>
+      </div>
     )}
   </li>
 );
@@ -192,7 +193,7 @@ const Linha = ({ atividade: a, hoje }) => (
 const Grupo = ({ nome, atividades, hoje }) =>
   atividades.length > 0 && (
     <section className="border-t border-borda/50 first:border-t-0">
-      <h2 className="bg-superficie px-5 py-2 font-sans text-sm font-semibold text-ardosia">
+      <h2 className="bg-superficie px-4 py-2 lg:px-5 font-sans text-sm font-semibold text-ardosia">
         {nome}
       </h2>
       <ul>
@@ -207,7 +208,7 @@ const Seta = ({ rotulo, icone: Icone, ...resto }) => (
   <button
     type="button"
     aria-label={rotulo}
-    className={`flex size-10 items-center justify-center rounded-full border border-borda text-ardosia transition hover:bg-superficie disabled:pointer-events-none disabled:opacity-40 ${FOCO}`}
+    className={`flex size-11 items-center justify-center rounded-full border border-borda text-ardosia transition hover:bg-superficie disabled:pointer-events-none disabled:opacity-40 md:size-10 ${FOCO}`}
     {...resto}
   >
     <Icone size={18} aria-hidden />
@@ -274,13 +275,13 @@ export default function Sprints() {
   }
 
   const escolher = (
-    <Button className="!w-auto" onClick={() => setJanela("escolher")}>
+    <Button className="flex-1 md:!w-auto md:flex-none" onClick={() => setJanela("escolher")}>
       Escolher atividades
     </Button>
   );
   const podeFechar = sprint.acabou && sprint.atividades.length > 0;
   const acao = sprint.fechada ? null : podeFechar ? (
-    <Button className="!w-auto" onClick={() => setJanela(vista)}>
+    <Button className="flex-1 md:!w-auto md:flex-none" onClick={() => setJanela(vista)}>
       Fechar a sprint
     </Button>
   ) : (
@@ -329,7 +330,7 @@ export default function Sprints() {
               </p>
             )}
             <div className="overflow-x-auto rounded-xl border border-borda/60 bg-cartao">
-              <div className="min-w-[38rem]">
+              <div className="lg:min-w-[38rem]">
                 <Grupo
                   nome={sprint.fechada ? "Ficaram abertas" : "Falta fazer"}
                   atividades={sprint.abertas}

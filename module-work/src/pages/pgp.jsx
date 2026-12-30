@@ -22,6 +22,7 @@ import {
   JanelaMeta,
 } from "../components/JanelasDaMeta";
 import { VerNota } from "../components/Notas";
+import { Numero, Numeros } from "../components/Numeros";
 import Topo from "../components/Topo";
 import { mudarCadastro } from "../services/guardado";
 import { concluida, porTermino } from "../utils/atividades";
@@ -48,23 +49,20 @@ const FOCO =
   "rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-celeste";
 const LINK = `font-semibold text-ardosia underline underline-offset-[3px] ${FOCO}`;
 const METAS =
-  "grid grid-cols-[minmax(0,1fr)_70px_210px_200px_84px_18px] items-center gap-5 px-6";
+  "grid grid-cols-[minmax(0,1fr)_18px] gap-x-3 gap-y-3 px-4 lg:grid-cols-[minmax(0,1fr)_70px_210px_200px_84px_18px] lg:items-center lg:gap-5 lg:px-6";
 const COMPETENCIAS =
-  "grid grid-cols-[minmax(0,1fr)_210px_110px_18px] items-center gap-6 px-6";
+  "grid grid-cols-[minmax(0,1fr)_auto_18px] items-center gap-x-3 gap-y-2 px-4 lg:grid-cols-[minmax(0,1fr)_210px_110px_18px] lg:gap-6 lg:px-6";
 // O nome abre a linha inteira
 const ABRIR =
   "block max-w-full break-words text-left font-semibold text-ardosia after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-celeste";
 const LINHA =
   "relative border-t border-borda/40 py-3.5 transition first:border-t-0 hover:bg-superficie";
+const SETA =
+  "col-start-2 row-start-1 mt-1 text-muda lg:col-auto lg:row-auto lg:mt-0";
+// No celular, a linha de baixo da meta usa a largura toda
+const TODA = "col-span-2 lg:col-span-1";
 const QUADRO =
   "mt-3 overflow-x-auto rounded-xl border border-borda/60 bg-cartao";
-
-const Numero = ({ rotulo, children }) => (
-  <div>
-    <p className="text-sm opacity-80">{rotulo}</p>
-    <p className="text-xl font-semibold tabular-nums">{children}</p>
-  </div>
-);
 
 function Faixa({ itens, ciclo, hoje }) {
   const metas = itens.map((i) => i.meta);
@@ -72,7 +70,7 @@ function Faixa({ itens, ciclo, hoje }) {
   const sem = metas.filter((m) => !m.evidencias.length).length;
   const prazo = proximoPrazo(metas, hoje);
   return (
-    <section className="mt-6 flex flex-wrap items-end justify-between gap-x-8 gap-y-4 rounded-xl bg-ardosia px-7 py-5 text-nevoa">
+    <section className="mt-6 flex flex-wrap items-end justify-between gap-x-8 gap-y-4 rounded-xl bg-ardosia px-5 py-5 text-nevoa md:px-7">
       <div className="min-w-0">
         <p className="font-titulo text-[1.75rem] font-light leading-tight">
           {atraso
@@ -85,7 +83,7 @@ function Faixa({ itens, ciclo, hoje }) {
           <p className="mt-1 break-words text-[0.9375rem]">{atraso.apoio}</p>
         )}
       </div>
-      <div className="flex flex-wrap gap-x-10 gap-y-3">
+      <Numeros>
         <Numero rotulo={atraso ? "Concluídas" : "Metas concluídas"}>
           {metas.filter(metaConcluida).length} de {metas.length}
         </Numero>
@@ -94,7 +92,7 @@ function Faixa({ itens, ciclo, hoje }) {
         {ciclo && (
           <Numero rotulo="Do ciclo já passou">{pctDoCiclo(ciclo, hoje)}%</Numero>
         )}
-      </div>
+      </Numeros>
     </section>
   );
 }
@@ -103,7 +101,7 @@ const Adicionar = ({ onClick, children }) => (
   <button
     type="button"
     onClick={onClick}
-    className={`flex items-center gap-1.5 ${LINK}`}
+    className={`-my-2.5 flex min-h-11 items-center gap-1.5 lg:my-0 lg:min-h-0 ${LINK}`}
   >
     <Plus size={16} aria-hidden />
     {children}
@@ -118,7 +116,7 @@ const Vazio = ({ children }) => (
 
 // O andamento, com uma marca no esperado para hoje
 const Andamento = ({ pct, esperado, naoComecou }) => (
-  <div>
+  <div className={TODA}>
     <div className="flex items-center gap-3">
       <div className="relative h-1.5 flex-1">
         <div className="h-full overflow-hidden rounded-full bg-borda/30">
@@ -147,7 +145,7 @@ const ICONES = { atrasada: CircleAlert, emDia: Check, concluida: Check };
 function Situacao({ situacao: { tipo, titulo, apoio } }) {
   const Icone = ICONES[tipo];
   return (
-    <div>
+    <div className={TODA}>
       <p
         className={`flex items-center gap-1.5 font-semibold ${
           tipo === "atrasada"
@@ -176,7 +174,7 @@ const LinhaDaMeta = ({ meta: m, situacao, projeto, hoje, onAbrir }) => (
       </p>
     </div>
     <span
-      className={`tabular-nums ${
+      className={`text-[0.9375rem] tabular-nums lg:text-base ${TODA} ${
         !m.prazo
           ? "text-muda"
           : m.prazo < hoje && !metaConcluida(m)
@@ -184,7 +182,14 @@ const LinhaDaMeta = ({ meta: m, situacao, projeto, hoje, onAbrir }) => (
             : ""
       }`}
     >
-      {m.prazo ? diaMes(m.prazo) : "Sem prazo"}
+      {m.prazo ? (
+        <>
+          <span className="lg:hidden">Prazo </span>
+          {diaMes(m.prazo)}
+        </>
+      ) : (
+        "Sem prazo"
+      )}
     </span>
     <Andamento
       pct={pctDaMeta(m)}
@@ -192,10 +197,13 @@ const LinhaDaMeta = ({ meta: m, situacao, projeto, hoje, onAbrir }) => (
       naoComecou={situacao.tipo === "naoComecou"}
     />
     <Situacao situacao={situacao} />
-    <span className={m.evidencias.length ? "" : "font-semibold text-alerta"}>
+    <span
+      className={`${TODA} ${m.evidencias.length ? "" : "font-semibold text-alerta"}`}
+    >
+      <span className="font-normal text-muda lg:hidden">Evidências: </span>
       {m.evidencias.length || "Nenhuma"}
     </span>
-    <ChevronRight size={18} className="text-muda" aria-hidden />
+    <ChevronRight size={18} className={SETA} aria-hidden />
   </li>
 );
 
@@ -203,22 +211,28 @@ function LinhaDaCompetencia({ competencia: c, onAbrir }) {
   const { texto, sentido } = mudancaDaNota(c);
   return (
     <li className={`${COMPETENCIAS} ${LINHA}`}>
-      <button type="button" onClick={onAbrir} className={ABRIR}>
+      <button
+        type="button"
+        onClick={onAbrir}
+        className={`col-span-2 lg:col-span-1 ${ABRIR}`}
+      >
         {c.nome}
       </button>
-      <VerNota atual={c.notas[0]?.nota} anterior={c.notas[1]?.nota} />
+      <div className="col-start-1 row-start-2 lg:col-auto lg:row-auto">
+        <VerNota atual={c.notas[0]?.nota} anterior={c.notas[1]?.nota} />
+      </div>
       <span
-        className={
+        className={`col-span-2 row-start-2 text-right lg:col-span-1 lg:row-auto lg:text-left ${
           sentido === 1
             ? "font-semibold text-entrada"
             : sentido === -1
               ? "font-semibold text-saida"
               : "text-muda"
-        }
+        }`}
       >
         {texto}
       </span>
-      <ChevronRight size={18} className="text-muda" aria-hidden />
+      <ChevronRight size={18} className="col-start-3 row-start-1 text-muda lg:col-auto lg:row-auto" aria-hidden />
     </li>
   );
 }
@@ -316,18 +330,21 @@ export default function Pgp() {
           </>
         }
       >
-        <div className="flex flex-wrap gap-3">
+        <div className="flex w-full flex-wrap gap-3">
           {competencias.length > 0 && (
             <Button
               variante="fantasma"
-              className="!w-auto border border-borda"
+              className="flex-1 whitespace-nowrap border border-borda !px-3 md:!w-auto md:flex-none md:!px-4"
               onClick={() => abrir("notas")}
             >
               Registrar notas
             </Button>
           )}
           {metas.length > 0 && (
-            <Button className="!w-auto" onClick={() => abrir("evidencia")}>
+            <Button
+              className="flex-1 whitespace-nowrap !px-3 md:!w-auto md:flex-none md:!px-4"
+              onClick={() => abrir("evidencia")}
+            >
               Registrar evidência
             </Button>
           )}
@@ -342,10 +359,10 @@ export default function Pgp() {
         </div>
         {metas.length ? (
           <div className={QUADRO}>
-            <div className="min-w-[58rem]">
+            <div className="lg:min-w-[58rem]">
               <div
                 aria-hidden="true"
-                className={`${METAS} border-b border-borda/50 py-2.5 text-sm text-muda`}
+                className={`${METAS} !hidden border-b border-borda/50 py-2.5 text-sm text-muda lg:!grid`}
               >
                 <span>Meta</span>
                 <span>Prazo</span>
@@ -386,7 +403,7 @@ export default function Pgp() {
         </div>
         {competencias.length ? (
           <div className={QUADRO}>
-            <ul className="min-w-[38rem]">
+            <ul className="lg:min-w-[38rem]">
               {competencias.map((c) => (
                 <LinhaDaCompetencia
                   key={c.id}

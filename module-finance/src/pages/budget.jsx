@@ -870,7 +870,7 @@ const Budget = ({ session }) => {
             type="button"
             onClick={() => setEditando(item)}
             aria-label={`Editar ${item.nome}`}
-            className="ml-auto rounded-full p-2 text-ardosia transition hover:bg-celeste/25 lg:hidden"
+            className="-my-2 -mr-3.5 ml-auto rounded-full p-3.5 text-ardosia transition hover:bg-celeste/25 lg:hidden"
           >
             <Pencil size={16} />
           </button>

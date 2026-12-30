@@ -140,7 +140,7 @@ export default function Pedidos({ session, temAPar }) {
       {temAPar && (
         <Link
           to={ROTAS.inicio}
-          className="mt-9 inline-flex items-center gap-2 font-semibold text-ardosia hover:underline"
+          className="mt-6 inline-flex min-h-11 items-center lg:mt-9 lg:min-h-0 gap-2 font-semibold text-ardosia hover:underline"
         >
           <ArrowLeft size={18} aria-hidden /> Voltar ao A Par
         </Link>

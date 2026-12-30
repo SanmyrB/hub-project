@@ -104,7 +104,7 @@ export default function Sidebar({ espacos }) {
             type="button"
             onClick={onFechar}
             aria-label="Fechar menu"
-            className="rounded-full p-1.5 text-muda transition hover:bg-nevoa lg:hidden"
+            className="-m-1.5 rounded-full p-3 text-muda transition hover:bg-nevoa lg:hidden"
           >
             <X size={20} />
           </button>

@@ -33,4 +33,4 @@ export {
   plural,
   semAcento,
 } from "../../module-finance/src/utils/texto";
-export { default as TrocarModulo } from "../../module-center-hub/src/components/TrocarModulo";
+export { default as CascaDoModulo } from "../../module-center-hub/src/components/CascaDoModulo";

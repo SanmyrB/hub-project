@@ -1,7 +1,11 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ROTAS } from "../utils/rotas";
 import { diaMes, mesPorExtenso, nomeDoMes } from "../utils/datas";
 import { plural } from "../utils/texto";
+
+// No celular, "Já preso" abre com os primeiros meses e um botão para o resto
+const NO_CELULAR = 3;
 
 // O topo do Início para quem tem fatura a pagar (plano de ação 5.9): no
 // lugar de Entrou e Saiu, que o banco já mostra, quanto fica na conta
@@ -94,6 +98,7 @@ export function TopoDepoisDaFatura({ conta, r, mes, mostrar }) {
 // Para onde vai a fatura (por categoria) e o que já está preso nas
 // faturas seguintes, lado a lado no computador
 export function FaturaEProximosMeses({ conta, categorias, meses, mostrar }) {
+  const [todos, setTodos] = useState(false);
   const compras = conta.faturas.reduce((s, f) => s + f.compras, 0);
   const total = meses.reduce((s, m) => s + m.valor, 0);
   return (
@@ -129,10 +134,10 @@ export function FaturaEProximosMeses({ conta, categorias, meses, mostrar }) {
               </div>
             </li>
           ))}
-          <li className="mt-1 border-t border-borda/50 pt-3">
+          <li className="mt-1 border-t border-borda/50 pt-1 lg:pt-3">
             <Link
               to={ROTAS.carteira}
-              className="font-semibold text-grafite underline underline-offset-4"
+              className="inline-flex min-h-11 items-center lg:min-h-0 font-semibold text-grafite underline underline-offset-4"
             >
               Ver as compras na Carteira
             </Link>
@@ -155,11 +160,13 @@ export function FaturaEProximosMeses({ conta, categorias, meses, mostrar }) {
           </p>
         ) : (
           <ul className="divide-y divide-borda/40 rounded-xl border border-borda/60 bg-cartao text-sm">
-            {meses.map((m) => (
+            {meses.map((m, i) => (
               // No celular: mês e valor numa linha, as compras embaixo
               <li
                 key={m.mes}
-                className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-0.5 px-5 py-3 sm:grid-cols-[6rem_1fr_auto]"
+                className={`grid grid-cols-[1fr_auto] gap-x-4 gap-y-0.5 px-5 py-3 sm:grid-cols-[6rem_1fr_auto] ${
+                  i >= NO_CELULAR && !todos ? "max-lg:hidden" : ""
+                }`}
               >
                 <span className="font-medium capitalize text-grafite">
                   {nomeDoMes(m.mes)}
@@ -178,6 +185,17 @@ export function FaturaEProximosMeses({ conta, categorias, meses, mostrar }) {
                 </span>
               </li>
             ))}
+            {meses.length > NO_CELULAR && !todos && (
+              <li className="px-5 lg:hidden">
+                <button
+                  type="button"
+                  onClick={() => setTodos(true)}
+                  className="min-h-11 font-semibold text-grafite underline underline-offset-4"
+                >
+                  Mostrar os {meses.length} meses
+                </button>
+              </li>
+            )}
           </ul>
         )}
       </section>
