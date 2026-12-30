@@ -26,4 +26,5 @@ Fica guardada uma importação por dia, e as anteriores formam o histórico. Um 
 - `utils/projetos.js`: junta o cadastro (entrega, nomes) com as atividades do Artia
 - `utils/previsao.js`: se o projeto chega a tempo, pelas horas que faltam e o ritmo nele
 - `utils/sprints.js`: datas, plano e fechamento das sprints de duas semanas
+- `utils/entrega.js`: quanto se entrega por sprint e se o plano cabe nisso
 - `utils/copia.js`: a cópia de segurança

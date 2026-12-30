@@ -34,6 +34,12 @@ import {
 } from "../projetos";
 import { contaDaEntrega, prever } from "../previsao";
 import {
+  baseDaMedia,
+  compararPlano,
+  costumaEntregar,
+  entramDepois,
+} from "../entrega";
+import {
   anteriores,
   destino,
   fechar,
@@ -525,5 +531,56 @@ describe("sprints", () => {
     const aqui = planejar([], P, escolher("4"), S);
     const r = juntarSprints(aqui, [...planejar([], P, [], S), ...planejar([], S, escolher("1"), S)]);
     expect(r.map((s) => [s.id, s.itens.length])).toEqual([[S, 1], [P, 1]]);
+  });
+});
+
+describe("quanto eu entrego por sprint?", () => {
+  // feitas de total, com h horas estimadas nas feitas e n que entraram depois
+  const fechada = (id, feitas, total, h, n) => ({
+    id,
+    planejada: true,
+    itens: Array.from({ length: total }, (_, i) => ({ id: String(i), titulo: "", depois: i < n })),
+    fechada: {
+      em: id,
+      levadas: [],
+      aprendi: "",
+      atividades: Array.from({ length: total }, (_, i) =>
+        a(String(i), { pct: i < feitas ? 100 : 50, estimado: i < feitas ? h / feitas : 99 }),
+      ),
+    },
+  });
+  // Os números da prévia 86
+  const tres = [
+    fechada("2026-11-30", 8, 10, 35, 2),
+    fechada("2026-12-14", 5, 6, 24, 1),
+    fechada("2026-12-28", 8, 10, 34, 3),
+  ];
+
+  it("faz a média das três últimas fechadas", () => {
+    const antiga = fechada("2026-11-16", 1, 9, 1, 0);
+    const aberta = { ...fechada("2027-01-11", 9, 9, 90, 0), fechada: null };
+    const c = costumaEntregar([antiga, ...tres, aberta]);
+    expect(c).toEqual({ sprints: 3, atividades: 7, horas: 31, pct: 81, depois: 2 });
+    expect([baseDaMedia(c), entramDepois(c)]).toEqual(["Média das 3 últimas sprints fechadas", "2 atividades"]);
+    expect(costumaEntregar([aberta])).toBe(null);
+    expect(baseDaMedia({ sprints: 1 })).toBe("Média de 1 sprint fechada: ainda pode mudar");
+    expect([0, 1 / 3, 1].map((depois) => entramDepois({ depois }))).toEqual(["Nenhuma", "Menos de 1 atividade", "1 atividade"]);
+  });
+
+  it("diz quanto passa, e conta as sem estimativa", () => {
+    const c = costumaEntregar(tres);
+    expect(compararPlano([a("1", { estimado: 53 }), a("2", {})], c)).toEqual({
+      escolhido: "53 h", costuma: "31 h", aMais: "22 h", semEstimativa: 1,
+    });
+    expect(compararPlano([a("1", { estimado: 31 })], c).aMais).toBe(null);
+  });
+
+  it("sem horas, compara o número de atividades", () => {
+    const nove = Array.from({ length: 9 }, (_, i) => a(String(i), {}));
+    expect(compararPlano(nove, costumaEntregar(tres))).toEqual({
+      escolhido: "9 atividades", costuma: "7 atividades", aMais: "2 atividades", semEstimativa: 0,
+    });
+    expect(compararPlano(nove, { atividades: 9, horas: 0 }).aMais).toBe(null);
+    expect(compararPlano(nove, null)).toMatchObject({ escolhido: "9 atividades", costuma: null, aMais: null });
   });
 });

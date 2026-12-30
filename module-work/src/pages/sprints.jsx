@@ -1,13 +1,28 @@
 import { useMemo, useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import { Check, ChevronLeft, ChevronRight } from "lucide-react";
-import { Button, Enchimento, avisar, dataBR, diaMes, hojeISO } from "../comum";
+import {
+  Button,
+  Enchimento,
+  avisar,
+  dataBR,
+  diaMes,
+  hojeISO,
+  plural,
+} from "../comum";
 import JanelaEscolher from "../components/JanelaEscolher";
 import JanelaFecharSprint from "../components/JanelaFecharSprint";
 import SemAtividades from "../components/SemAtividades";
 import Topo from "../components/Topo";
 import { mudarCadastro } from "../services/guardado";
-import { SEM_PROJETO, concluida, horasDe, vencida } from "../utils/atividades";
+import { SEM_PROJETO, concluida, horas, horasDe, vencida } from "../utils/atividades";
+import {
+  avisoSemEstimativa,
+  baseDaMedia,
+  compararPlano,
+  costumaEntregar,
+  entramDepois,
+} from "../utils/entrega";
 import { comNomes, horasDoProjeto, soma } from "../utils/projetos";
 import {
   anteriores,
@@ -61,6 +76,72 @@ const Faixa = ({ sprint: s }) => (
     <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-nevoa/25">
       <Enchimento pct={pctDe(s)} cor="bg-nevoa" />
     </div>
+  </section>
+);
+
+// Antes de a sprint começar: o plano cabe no que a pessoa costuma entregar?
+function FaixaDoPlano({ sprint: s, costume }) {
+  const { escolhido, costuma, aMais, semEstimativa } = compararPlano(
+    s.atividades,
+    costume,
+  );
+  const apoio = [
+    !costume && "A comparação aparece depois de fechar a primeira sprint.",
+    aMais &&
+      `${aMais.startsWith("1 ") ? "É" : "São"} ${aMais} a mais. Deixe parte para a próxima sprint.`,
+    avisoSemEstimativa(semEstimativa),
+  ].filter(Boolean);
+  return (
+    <section className="mt-6 flex flex-wrap items-end justify-between gap-x-8 gap-y-4 rounded-xl bg-ardosia px-7 py-5 text-nevoa">
+      <div className="min-w-0">
+        <p className="font-titulo text-[1.75rem] font-light leading-tight">
+          {!costume
+            ? plural(
+                s.atividades.length,
+                "atividade escolhida",
+                "atividades escolhidas",
+              )
+            : aMais
+              ? "Tem mais do que você costuma entregar"
+              : "Cabe no que você costuma entregar"}
+        </p>
+        {apoio.length > 0 && (
+          <p className="mt-1 text-[0.9375rem]">{apoio.join(" ")}</p>
+        )}
+      </div>
+      <div className="flex flex-wrap gap-x-10 gap-y-3">
+        <Numero rotulo="Escolhido">{escolhido}</Numero>
+        {costuma && <Numero rotulo="Você costuma entregar">{costuma}</Numero>}
+      </div>
+    </section>
+  );
+}
+
+const QuantoEntrega = ({ costume }) => (
+  <section>
+    <h2 className="font-titulo text-lg text-ardosia">Quanto você entrega</h2>
+    <dl className="mt-2 rounded-xl border border-borda/60 bg-cartao">
+      {[
+        [
+          "Por sprint",
+          plural(costume.atividades, "atividade", "atividades") +
+            (costume.horas ? `, ${horas(costume.horas)}` : ""),
+        ],
+        ["Do que planejou", `${costume.pct}%`],
+        ["Entram depois", entramDepois(costume)],
+      ].map(([rotulo, valor]) => (
+        <div
+          key={rotulo}
+          className="flex items-baseline justify-between gap-3 border-t border-borda/40 px-4 py-2.5 first:border-t-0"
+        >
+          <dt className="text-muda">{rotulo}</dt>
+          <dd className="text-right font-semibold tabular-nums text-ardosia">
+            {valor}
+          </dd>
+        </div>
+      ))}
+    </dl>
+    <p className="mt-2 text-sm text-muda">{baseDaMedia(costume)}</p>
   </section>
 );
 
@@ -168,6 +249,7 @@ export default function Sprints() {
     );
 
   const sprint = montar(vista);
+  const costume = costumaEntregar(sprints);
   const passadas = anteriores(sprints, hoje).filter((s) => s.id !== vista);
   const primeira = sprints[0]?.id < deHoje ? sprints[0].id : deHoje;
   const gravar = async (mudar) => {
@@ -231,8 +313,13 @@ export default function Sprints() {
         </div>
         {acao}
       </Topo>
-      {sprint.atividades.length > 0 && <Faixa sprint={sprint} />}
-      <div className="mt-6 grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_260px]">
+      {sprint.atividades.length > 0 &&
+        (hoje < vista ? (
+          <FaixaDoPlano sprint={sprint} costume={costume} />
+        ) : (
+          <Faixa sprint={sprint} />
+        ))}
+      <div className="mt-6 grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_300px]">
         {sprint.atividades.length ? (
           <div className="min-w-0">
             {sprint.fechada?.aprendi && (
@@ -273,6 +360,8 @@ export default function Sprints() {
             {!sprint.acabou && escolher}
           </section>
         )}
+        <div className="grid min-w-0 gap-6">
+        {costume && <QuantoEntrega costume={costume} />}
         {passadas.length > 0 && (
           <section>
             <h2 className="font-titulo text-lg text-ardosia">
@@ -294,6 +383,8 @@ export default function Sprints() {
                         </span>
                         <span className="text-sm text-muda">
                           {s.concluidas.length} de {s.atividades.length}
+                          {soma(s.concluidas, "estimado") > 0 &&
+                            `, ${horas(soma(s.concluidas, "estimado"))}`}
                         </span>
                       </span>
                       <span className="block h-1.5 overflow-hidden rounded-full bg-borda/30">
@@ -306,12 +397,14 @@ export default function Sprints() {
             </ul>
           </section>
         )}
+        </div>
       </div>
 
       {janela === "escolher" && (
         <JanelaEscolher
           inicio={vista}
           {...paraEscolher(sprints, vista, atual.atividades)}
+          costume={costume}
           novo={!sprint.planejada}
           hoje={hoje}
           onSalvar={salvarPlano}

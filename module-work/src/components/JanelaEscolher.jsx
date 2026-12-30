@@ -8,16 +8,18 @@ import {
   horas,
   vencida,
 } from "../utils/atividades";
+import { avisoSemEstimativa, compararPlano } from "../utils/entrega";
 import { soma } from "../utils/projetos";
 import { fimDaSprint, periodo } from "../utils/sprints";
 
 // opcoes e marcadas: de paraEscolher. novo: ainda não há plano salvo.
-// onSalvar recebe as atividades escolhidas e pode falhar.
+// costume: de costumaEntregar. onSalvar recebe as atividades escolhidas e pode falhar.
 export default function JanelaEscolher({
   inicio,
   opcoes,
   marcadas,
   novo,
+  costume,
   hoje,
   onSalvar,
   onFechar,
@@ -27,6 +29,7 @@ export default function JanelaEscolher({
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState("");
   const escolhidas = opcoes.filter((a) => ids.has(a.id));
+  const plano = compararPlano(escolhidas, costume);
   const mostradas = filtrar(opcoes, { situacao: "todas", busca });
 
   function marcar(id, sim) {
@@ -72,7 +75,7 @@ export default function JanelaEscolher({
           {diaMes(fimDaSprint(inicio))}
         </p>
       )}
-      <ul className="mt-2 max-h-[45vh] overflow-y-auto">
+      <ul className="mt-2 max-h-[40vh] overflow-y-auto">
         {mostradas.map((a) => (
           <li key={a.id} className="border-t border-borda/40">
             <label className="flex cursor-pointer items-center gap-3 py-2.5 pl-1">
@@ -112,6 +115,21 @@ export default function JanelaEscolher({
           </li>
         )}
       </ul>
+      {costume && escolhidas.length > 0 && (
+        <div className="mt-3 rounded-lg bg-superficie p-4" aria-live="polite">
+          <p
+            className={`font-semibold ${plano.aMais ? "text-alerta" : "text-ardosia"}`}
+          >
+            {plano.aMais
+              ? `${plano.aMais} a mais do que você costuma entregar`
+              : "Cabe no que você costuma entregar"}
+          </p>
+          <p className="mt-1 text-sm">
+            Você entrega cerca de {plano.costuma} por sprint.{" "}
+            {avisoSemEstimativa(plano.semEstimativa)}
+          </p>
+        </div>
+      )}
       <FaixaDeErro className="mt-3">{erro}</FaixaDeErro>
       <div className="mt-4 flex items-center justify-between gap-3">
         <p className="text-sm tabular-nums" aria-live="polite">
