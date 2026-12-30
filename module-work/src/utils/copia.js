@@ -75,6 +75,7 @@ const lista = (v, bom) => Array.isArray(v) && v.every((i) => !!i && bom(i));
 const metaBoa = (m) =>
   texto(m.id) &&
   texto(m.nome) &&
+  dataOuNada(m.comeca ?? null) &&
   dataOuNada(m.prazo) &&
   texto(m.projeto) &&
   lista(m.andamentos, (a) => dia(a.dia) && numero(a.pct)) &&

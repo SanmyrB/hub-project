@@ -14,9 +14,9 @@ export const Texto = ({ rotulo, valor, onMudar, ...resto }) => (
   </label>
 );
 
-export const Data = ({ rotulo, valor, onMudar, ...resto }) => (
+export const Data = ({ rotulo, dica, valor, onMudar, ...resto }) => (
   <label>
-    <Campo label={rotulo}>
+    <Campo label={rotulo} dica={dica}>
       <input
         type="date"
         value={valor}

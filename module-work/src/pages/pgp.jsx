@@ -1,6 +1,6 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useOutletContext } from "react-router-dom";
-import { ChevronRight, Plus } from "lucide-react";
+import { Check, ChevronRight, CircleAlert, Plus } from "lucide-react";
 import {
   Button,
   Enchimento,
@@ -25,6 +25,7 @@ import { VerNota } from "../components/Notas";
 import Topo from "../components/Topo";
 import { mudarCadastro } from "../services/guardado";
 import { concluida, porTermino } from "../utils/atividades";
+import { fraseDoAtraso, situacaoDaMeta } from "../utils/atraso";
 import {
   comAndamento,
   comEvidencia,
@@ -47,7 +48,7 @@ const FOCO =
   "rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-celeste";
 const LINK = `font-semibold text-ardosia underline underline-offset-[3px] ${FOCO}`;
 const METAS =
-  "grid grid-cols-[minmax(0,1fr)_90px_210px_110px_18px] items-center gap-6 px-6";
+  "grid grid-cols-[minmax(0,1fr)_70px_210px_200px_84px_18px] items-center gap-5 px-6";
 const COMPETENCIAS =
   "grid grid-cols-[minmax(0,1fr)_210px_110px_18px] items-center gap-6 px-6";
 // O nome abre a linha inteira
@@ -65,21 +66,31 @@ const Numero = ({ rotulo, children }) => (
   </div>
 );
 
-function Faixa({ metas, ciclo, hoje }) {
+function Faixa({ itens, ciclo, hoje }) {
+  const metas = itens.map((i) => i.meta);
+  const atraso = fraseDoAtraso(itens);
   const sem = metas.filter((m) => !m.evidencias.length).length;
   const prazo = proximoPrazo(metas, hoje);
   return (
     <section className="mt-6 flex flex-wrap items-end justify-between gap-x-8 gap-y-4 rounded-xl bg-ardosia px-7 py-5 text-nevoa">
-      <p className="font-titulo text-[1.75rem] font-light leading-tight">
-        {sem
-          ? `${plural(sem, "meta", "metas")} sem evidência`
-          : "Todas as metas têm evidência"}
-      </p>
+      <div className="min-w-0">
+        <p className="font-titulo text-[1.75rem] font-light leading-tight">
+          {atraso
+            ? atraso.titulo
+            : sem
+              ? `${plural(sem, "meta", "metas")} sem evidência`
+              : "Todas as metas têm evidência"}
+        </p>
+        {atraso && (
+          <p className="mt-1 break-words text-[0.9375rem]">{atraso.apoio}</p>
+        )}
+      </div>
       <div className="flex flex-wrap gap-x-10 gap-y-3">
-        <Numero rotulo="Metas concluídas">
+        <Numero rotulo={atraso ? "Concluídas" : "Metas concluídas"}>
           {metas.filter(metaConcluida).length} de {metas.length}
         </Numero>
-        {prazo && <Numero rotulo="Próximo prazo">{diaMes(prazo)}</Numero>}
+        {atraso && <Numero rotulo="Sem evidência">{sem}</Numero>}
+        {!atraso && prazo && <Numero rotulo="Próximo prazo">{diaMes(prazo)}</Numero>}
         {ciclo && (
           <Numero rotulo="Do ciclo já passou">{pctDoCiclo(ciclo, hoje)}%</Numero>
         )}
@@ -105,7 +116,56 @@ const Vazio = ({ children }) => (
   </p>
 );
 
-const LinhaDaMeta = ({ meta: m, projeto, hoje, onAbrir }) => (
+// O andamento, com uma marca no esperado para hoje
+const Andamento = ({ pct, esperado, naoComecou }) => (
+  <div>
+    <div className="flex items-center gap-3">
+      <div className="relative h-1.5 flex-1">
+        <div className="h-full overflow-hidden rounded-full bg-borda/30">
+          <Enchimento pct={pct} cor="bg-ardosia" />
+        </div>
+        {esperado != null && (
+          <span
+            aria-hidden="true"
+            className="absolute -top-1 h-3.5 w-0.5 -translate-x-1/2 rounded bg-saida"
+            style={{ left: `${esperado}%` }}
+          />
+        )}
+      </div>
+      <span className="w-10 text-sm tabular-nums">{pct}%</span>
+    </div>
+    {(esperado != null || naoComecou) && (
+      <p className="text-sm tabular-nums text-muda">
+        {naoComecou ? "Sem esperado ainda" : `Esperado: ${esperado}%`}
+      </p>
+    )}
+  </div>
+);
+
+const ICONES = { atrasada: CircleAlert, emDia: Check, concluida: Check };
+
+function Situacao({ situacao: { tipo, titulo, apoio } }) {
+  const Icone = ICONES[tipo];
+  return (
+    <div>
+      <p
+        className={`flex items-center gap-1.5 font-semibold ${
+          tipo === "atrasada"
+            ? "text-saida"
+            : Icone
+              ? "text-ardosia"
+              : "text-muda"
+        }`}
+      >
+        {Icone && <Icone size={16} aria-hidden className="shrink-0" />}
+        {titulo}
+      </p>
+      {apoio && <p className="text-sm text-muda">{apoio}</p>}
+    </div>
+  );
+}
+
+const LinhaDaMeta = ({ meta: m, situacao, projeto, hoje, onAbrir }) => (
   <li className={`${METAS} ${LINHA}`}>
     <div className="min-w-0">
       <button type="button" onClick={onAbrir} className={ABRIR}>
@@ -126,12 +186,12 @@ const LinhaDaMeta = ({ meta: m, projeto, hoje, onAbrir }) => (
     >
       {m.prazo ? diaMes(m.prazo) : "Sem prazo"}
     </span>
-    <span className="flex items-center gap-3">
-      <span className="block h-1.5 flex-1 overflow-hidden rounded-full bg-borda/30">
-        <Enchimento pct={pctDaMeta(m)} cor="bg-ardosia" />
-      </span>
-      <span className="w-10 text-sm tabular-nums">{pctDaMeta(m)}%</span>
-    </span>
+    <Andamento
+      pct={pctDaMeta(m)}
+      esperado={situacao.esperado}
+      naoComecou={situacao.tipo === "naoComecou"}
+    />
+    <Situacao situacao={situacao} />
     <span className={m.evidencias.length ? "" : "font-semibold text-alerta"}>
       {m.evidencias.length || "Nenhuma"}
     </span>
@@ -189,15 +249,20 @@ export default function Pgp() {
   const [ciclo] = dados.ciclo;
   const metas = porPrazo(dados.metas);
   const hoje = hojeISO();
+  const itens = metas.map((m) => ({
+    meta: m,
+    situacao: situacaoDaMeta(m, ciclo, hoje),
+  }));
   // { tipo, id }: "meta" | "editarMeta" | "evidencia" | "ciclo" |
   // "competencia" | "editarCompetencia" | "notas" (id: só a competência)
   const [janela, setJanela] = useState(null);
   const fechar = () => setJanela(null);
   const abrir = (tipo, id) => setJanela({ tipo, id });
 
-  const projetos = useMemo(
-    () => montarProjetos(dados.projetos, atual?.atividades ?? [], hoje),
-    [dados.projetos, atual, hoje],
+  const projetos = montarProjetos(
+    dados.projetos,
+    atual?.atividades ?? [],
+    hoje,
   );
   // O projeto pode ter saído da última importação: fica o nome guardado
   const nomeDoProjeto = (id) =>
@@ -268,7 +333,7 @@ export default function Pgp() {
           )}
         </div>
       </Topo>
-      {metas.length > 0 && <Faixa metas={metas} ciclo={ciclo} hoje={hoje} />}
+      {metas.length > 0 && <Faixa itens={itens} ciclo={ciclo} hoje={hoje} />}
 
       <section className="mt-7">
         <div className="flex items-center justify-between gap-4">
@@ -277,21 +342,23 @@ export default function Pgp() {
         </div>
         {metas.length ? (
           <div className={QUADRO}>
-            <div className="min-w-[44rem]">
+            <div className="min-w-[58rem]">
               <div
                 aria-hidden="true"
                 className={`${METAS} border-b border-borda/50 py-2.5 text-sm text-muda`}
               >
                 <span>Meta</span>
                 <span>Prazo</span>
-                <span>Andamento</span>
+                <span>Andamento e esperado hoje</span>
+                <span>Situação</span>
                 <span>Evidências</span>
               </div>
               <ul>
-                {metas.map((m) => (
+                {itens.map(({ meta: m, situacao }) => (
                   <LinhaDaMeta
                     key={m.id}
                     meta={m}
+                    situacao={situacao}
                     projeto={nomeDoProjeto(m.projeto)}
                     hoje={hoje}
                     onAbrir={() => abrir("meta", m.id)}
@@ -344,6 +411,9 @@ export default function Pgp() {
       {janela?.tipo === "meta" && meta && (
         <JanelaMeta
           meta={meta}
+          situacao={situacaoDaMeta(meta, ciclo, hoje)}
+          ciclo={ciclo}
+          hoje={hoje}
           projeto={nomeDoProjeto(meta.projeto)}
           onEditar={() => abrir("editarMeta", meta.id)}
           onAndamento={(pct) =>

@@ -28,4 +28,5 @@ Fica guardada uma importação por dia, e as anteriores formam o histórico. Um 
 - `utils/sprints.js`: datas, plano e fechamento das sprints de duas semanas
 - `utils/entrega.js`: quanto se entrega por sprint e se o plano cabe nisso
 - `utils/pgp.js`: metas, evidências, notas e ciclo
+- `utils/atraso.js`: a meta comparada com o esperado para hoje
 - `utils/copia.js`: a cópia de segurança

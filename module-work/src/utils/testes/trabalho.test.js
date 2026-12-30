@@ -33,6 +33,7 @@ import {
   quandoEntrega,
 } from "../projetos";
 import { contaDaEntrega, prever } from "../previsao";
+import { esforcoDaMeta, fraseDoAtraso, situacaoDaMeta } from "../atraso";
 import {
   comAndamento,
   comEvidencia,
@@ -658,5 +659,49 @@ describe("PGP", () => {
   it("salvar troca a mesma e a cópia não repete", () => {
     expect(comItem([meta("a"), meta("b")], meta("a", { nome: "A" })).map((m) => m.nome)).toEqual(["A", "b"]);
     expect(juntarPorNome([meta("a")], [meta("z", { nome: "a" }), meta("c")]).map((m) => m.id)).toEqual(["a", "c"]);
+  });
+});
+
+describe("qual meta está atrasada?", () => {
+  // Os números da prévia 87
+  const ciclo = { inicio: "2026-09-16", fim: "2027-06-01" };
+  const meta = (nome, prazo, pct, resto) => ({
+    id: nome, nome, prazo, projeto: "", evidencias: [], andamentos: pct ? [{ dia: HOJE, pct }] : [], ...resto,
+  });
+  const ver = (m, c = ciclo) => situacaoDaMeta(m, c, HOJE);
+
+  it("compara com o esperado para hoje", () => {
+    expect(ver(meta("ipê", "2027-01-30", 85))).toMatchObject({ tipo: "emDia", esperado: 82 });
+    expect(ver(meta("treinar", "2027-02-26", 45))).toMatchObject({ tipo: "atrasada", esperado: 69, abaixo: 24, apoio: "24 pontos abaixo do esperado" });
+    expect(ver(meta("relatórios", "2027-03-31", 50))).toMatchObject({ tipo: "emDia", esperado: 57 });
+    // a folga é de 10 pontos: 47 está em dia, 46 não
+    expect([47, 46].map((p) => ver(meta("x", "2027-03-31", p)).tipo)).toEqual(["emDia", "atrasada"]);
+  });
+
+  it("a que começa depois não atrasa, e a vencida atrasa", () => {
+    const curso = meta("curso", "2027-05-14", 0, { comeca: "2027-02-01" });
+    expect(ver(curso)).toMatchObject({ tipo: "naoComecou", esperado: null, apoio: "Começa em 01/02" });
+    expect(ver({ ...curso, comeca: undefined }).tipo).toBe("atrasada");
+    expect(ver(meta("v", "2027-01-05", 95), null)).toMatchObject({ tipo: "atrasada", esperado: 100, abaixo: 5, apoio: "O prazo era 05/01" });
+    expect(ver(meta("f", "2027-01-05", 100)).tipo).toBe("concluida");
+  });
+
+  it("sem prazo ou sem começo, não compara", () => {
+    expect(ver(meta("x", null, 10)).titulo).toBe("Sem prazo");
+    expect(ver(meta("x", "2027-02-26", 10), undefined)).toMatchObject({ esperado: 69 });
+    expect(ver(meta("x", "2027-02-26", 10), null)).toMatchObject({ tipo: "semConta", esperado: null });
+  });
+
+  it("calcula o esforço que falta", () => {
+    expect(esforcoDaMeta(meta("t", "2027-02-26", 45), ciclo, HOJE)).toEqual({ precisa: "8 pontos por semana", avanco: "3 pontos por semana" });
+    expect(esforcoDaMeta(meta("t", "2027-01-08", 45), null, HOJE)).toEqual({ precisa: "55 pontos até o prazo", avanco: null });
+    expect(esforcoDaMeta(meta("t", "2027-01-05", 1), ciclo, HOJE)).toEqual({ precisa: null, avanco: "Menos de 1 ponto por semana" });
+  });
+
+  it("a faixa fala da mais distante", () => {
+    const itens = [meta("A", "2027-02-26", 45), meta("B", "2027-02-26", 10), meta("C", "2027-01-30", 85)].map((m) => ({ meta: m, situacao: ver(m) }));
+    expect(fraseDoAtraso(itens)).toEqual({ titulo: "2 metas estão atrasadas", apoio: "A mais distante: B deveria estar em 69% e está em 10%." });
+    expect(fraseDoAtraso(itens.slice(0, 1)).titulo).toBe("1 meta está atrasada");
+    expect(fraseDoAtraso(itens.slice(2))).toBe(null);
   });
 });

@@ -9,6 +9,7 @@ import {
   dataBR,
   diaMes,
 } from "../comum";
+import { esforcoDaMeta } from "../utils/atraso";
 import { pctDaMeta } from "../utils/pgp";
 import { Data, Texto } from "./Entradas";
 import Formulario from "./Formulario";
@@ -39,8 +40,44 @@ const Prova = ({ children: texto }) =>
     <span className="block break-words text-sm text-muda">{texto}</span>
   );
 
+// Só na meta atrasada: o tamanho do esforço que falta
+function Esforco({ meta, situacao, ciclo, hoje }) {
+  const { precisa, avanco } = esforcoDaMeta(meta, ciclo, hoje);
+  return (
+    <>
+      <h3 className={TITULO}>
+        {precisa
+          ? `Para concluir até ${diaMes(meta.prazo)}`
+          : `O prazo era ${diaMes(meta.prazo)}`}
+      </h3>
+      <dl>
+        {[
+          ["Esperado hoje", `${situacao.esperado}%`],
+          precisa && ["Você precisa avançar", precisa],
+          avanco && ["Avanço até aqui", avanco],
+        ]
+          .filter(Boolean)
+          .map(([rotulo, valor]) => (
+            <div
+              key={rotulo}
+              className="flex justify-between gap-4 border-t border-borda/40 py-2"
+            >
+              <dt>{rotulo}</dt>
+              <dd className="text-right font-semibold tabular-nums text-ardosia">
+                {valor}
+              </dd>
+            </div>
+          ))}
+      </dl>
+    </>
+  );
+}
+
 export function JanelaMeta({
   meta,
+  situacao,
+  ciclo,
+  hoje,
   projeto,
   onEditar,
   onAndamento,
@@ -58,6 +95,9 @@ export function JanelaMeta({
         <Dado rotulo="Andamento">{pctDaMeta(meta)}%</Dado>
         {projeto && <Dado rotulo="Projeto">{projeto}</Dado>}
       </dl>
+      {situacao.tipo === "atrasada" && (
+        <Esforco meta={meta} situacao={situacao} ciclo={ciclo} hoje={hoje} />
+      )}
       <h3 className={TITULO}>Evolução</h3>
       {meta.andamentos.length ? (
         <ul className="max-h-48 overflow-y-auto">
@@ -157,6 +197,7 @@ export function JanelaEditarMeta({
   onFechar,
 }) {
   const [nome, setNome] = useState(meta?.nome ?? "");
+  const [comeca, setComeca] = useState(meta?.comeca ?? "");
   const [prazo, setPrazo] = useState(meta?.prazo ?? "");
   const [projeto, setProjeto] = useState(meta?.projeto ?? "");
   return (
@@ -166,7 +207,13 @@ export function JanelaEditarMeta({
       onFechar={onFechar}
     >
       <Formulario
-        validar={() => (nome.trim() ? "" : "Informe a meta.")}
+        validar={() =>
+          !nome.trim()
+            ? "Informe a meta."
+            : comeca && prazo && prazo <= comeca
+              ? "O prazo precisa ser depois do começo."
+              : ""
+        }
         onSalvar={() =>
           onSalvar({
             ...(meta ?? {
@@ -175,6 +222,7 @@ export function JanelaEditarMeta({
               evidencias: [],
             }),
             nome: nome.trim(),
+            comeca: comeca || null,
             prazo: prazo || null,
             projeto,
           })
@@ -189,6 +237,12 @@ export function JanelaEditarMeta({
         }
       >
         <Texto rotulo="Meta" valor={nome} onMudar={setNome} />
+        <Data
+          rotulo="Começa em (opcional)"
+          dica="Em branco, conta desde o começo do ciclo"
+          valor={comeca}
+          onMudar={setComeca}
+        />
         <Data rotulo="Prazo" valor={prazo} onMudar={setPrazo} />
         <label>
           <Campo label="Projeto (opcional)">

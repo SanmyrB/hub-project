@@ -3,7 +3,7 @@
 // Tudo é informado pela pessoa; do Artia só vêm o nome do projeto ligado e a
 // lista de atividades concluídas.
 //
-// Meta: { id, nome, prazo, projeto, andamentos: [{ dia, pct }],
+// Meta: { id, nome, comeca (ou null: o ciclo), prazo, projeto, andamentos: [{ dia, pct }],
 //   evidencias: [{ id, dia, texto, atividade, prova }] }
 // Competência: { id, nome, notas: [{ dia, nota, comentario }] }
 // Ciclo: { inicio, fim }, guardado como uma lista de um item.
