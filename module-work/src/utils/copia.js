@@ -1,7 +1,7 @@
 // ---------------------------------------------------------------------
 // A cópia de segurança do Trabalho: um arquivo JSON com todas as
 // importações, as atividades fixadas, e o que a pessoa cadastrou (projetos, sprints
-// e PGP). É a única forma de levar os dados para outro navegador.
+// e PGP). Os dados ficam fora do backup semanal: a cópia é o backup deles.
 // ---------------------------------------------------------------------
 import { NOTAS } from "./pgp";
 import { inicioDaSprint } from "./sprints";

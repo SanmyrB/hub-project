@@ -369,7 +369,7 @@ export default function Pgp() {
           </div>
         ) : (
           <Vazio>
-            Cadastre as metas do seu PGP. Elas ficam só neste navegador.
+            Cadastre as metas do seu PGP. Elas ficam só na sua conta.
           </Vazio>
         )}
       </section>

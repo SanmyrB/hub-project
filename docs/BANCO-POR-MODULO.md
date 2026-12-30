@@ -10,6 +10,7 @@ Decisão de 28/12/2026: **todos os módulos ficam num único projeto do Supabase
 | **A Par** | `espacos`, `espaco_membros`, `espaco_convites`, `carteiras`, `carteira_categorias`, `cartoes`, `categorias`, `lancamentos`, `compras_parceladas`, `faturas_pagas`, `orcamentos`, `metas`, `aplicacoes`, `aplicacao_atualizacoes`, `compartilhamentos`, `divisoes`, `divisao_aceites`, `acertos`, `familia_saidas` |
 | **Os dois** | `avisos` (mensagens do administrador e avisos da Família) |
 | **Condomínio** | no schema `condominio`, fechadas: o app só chama funções |
+| **Trabalho** | no schema `trabalho`, fechadas: o app só chama funções. Os dados ficam fora do backup |
 
 O login (`auth.users`) é do hub.
 

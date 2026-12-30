@@ -3,7 +3,7 @@ import { comConfirmacao, verificarCodigo } from "./doisFatores";
 import { temDoisFatores } from "../utils/doisFatores";
 import { dadosDoAceite } from "../utils/legal";
 import { CHAVES, apagarLocalSe } from "../utils/armazenamento";
-import { apagarTudo as apagarTrabalho } from "../../../module-work/src/services/guardado";
+import { apagarDoNavegador as apagarTrabalho } from "../../../module-work/src/services/antigo";
 import { ROTAS } from "../utils/rotas";
 import { nomeDoPerfil } from "../utils/texto";
 

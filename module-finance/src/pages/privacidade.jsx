@@ -61,6 +61,12 @@ export default function Privacidade() {
             e-mail de moradores.
           </li>
           <li>
+            <strong>O que você registra no Trabalho:</strong> as atividades que
+            você importa do Artia (título, projeto, datas, andamento e horas),
+            projetos, sprints, metas, evidências e notas. A descrição e o
+            responsável das atividades não são guardados.
+          </li>
+          <li>
             <strong>Painel guardado:</strong> se você tem conta e guarda o
             painel do seu condomínio, registramos qual é e a data.
           </li>
@@ -263,10 +269,9 @@ export default function Privacidade() {
           respostas do primeiro acesso são apagadas.
         </p>
         <p>
-          Quem usa o módulo Trabalho também guarda ali as atividades que
-          importa do Artia. Elas não são enviadas para nós e continuam no
-          navegador depois de sair, até serem apagadas em Configurações, junto
-          com a conta ou ao limpar os dados do site.
+          Quem usou o módulo Trabalho até 30/12/2026 pode ter ali atividades
+          importadas do Artia. Na próxima vez que abrir o módulo, elas passam
+          para a conta e saem do navegador.
         </p>
       </Secao>
 

@@ -6,8 +6,8 @@ export default function SemAtividades({ children }) {
         <h2 className="text-xl font-medium">Nenhuma atividade ainda</h2>
         <p className="mt-1 text-muda">
           Exporte as suas atividades do Artia em CSV e importe
-          {children ? " aqui" : " em Atividades"}. Os dados ficam só neste
-          navegador.
+          {children ? " aqui" : " em Atividades"}. Os dados ficam só na
+          sua conta.
         </p>
       </div>
       {children}

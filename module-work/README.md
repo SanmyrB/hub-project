@@ -2,7 +2,9 @@
 
 Módulo do Quintal para acompanhar as atividades do Artia. Só para computador.
 
-**Os dados são da empresa e ficam só no navegador** (IndexedDB, `services/guardado.js`). Nada vai para o banco do Quintal, e nenhum exemplo real entra neste repositório, que é público. Limpar os dados do site apaga tudo: em Configurações dá para salvar e restaurar uma cópia.
+**Os dados são da empresa.** Ficam no banco, na conta de cada pessoa (schema `trabalho`, `services/guardado.js`): cada função confere o acesso e só devolve o que é de quem está logado. Nenhum exemplo real entra neste repositório, que é público, e as tabelas ficam fora do backup semanal, que é guardado no GitHub. Em Configurações dá para salvar e restaurar uma cópia.
+
+Até 30/12/2026, os dados ficavam no navegador. Ao abrir o módulo, o que ainda estiver lá passa para a conta (`services/antigo.js`).
 
 ## Telas
 

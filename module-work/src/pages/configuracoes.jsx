@@ -15,29 +15,13 @@ import Topo from "../components/Topo";
 import {
   CADASTROS_DA_PESSOA,
   apagarTudo,
-  buscarCadastros,
   buscarDias,
-  buscarFixadas,
   buscarTudo,
-  guardar,
-  juntarFixadas,
-  mudarCadastro,
+  juntar,
 } from "../services/guardado";
 import { ErroDaCopia, lerCopia, montarCopia } from "../utils/copia";
-import { juntarPorNome } from "../utils/pgp";
-import { juntarProjetos } from "../utils/projetos";
-import { juntarSprints } from "../utils/sprints";
 
 const CARTAO = "mt-6 max-w-2xl rounded-xl border border-borda/60 bg-cartao p-6";
-
-// Como cada cadastro da cópia entra no que já está aqui
-const JUNTAR = {
-  projetos: juntarProjetos,
-  sprints: juntarSprints,
-  metas: juntarPorNome,
-  competencias: juntarPorNome,
-  ciclo: (daqui, daCopia) => (daqui.length ? daqui : daCopia),
-};
 
 const resumoDe = (dias) => {
   if (!dias) return "";
@@ -84,11 +68,7 @@ export default function Configuracoes() {
   const salvar = () =>
     fazer(async () => {
       baixarArquivo(
-        montarCopia({
-          importacoes: await buscarTudo(usuario),
-          fixadas: await buscarFixadas(usuario),
-          ...(await buscarCadastros(usuario)),
-        }),
+        montarCopia(await buscarTudo(usuario)),
         `trabalho-copia-${hojeISO()}.json`,
         "application/json",
       );
@@ -96,13 +76,8 @@ export default function Configuracoes() {
 
   const restaurar = (arquivo) =>
     fazer(async () => {
-      const copia = lerCopia(await arquivo.text());
-      await guardar(usuario, copia.importacoes);
-      await juntarFixadas(usuario, copia.fixadas);
-      for (const nome of CADASTROS_DA_PESSOA)
-        await mudarCadastro(usuario, nome, (lista) =>
-          JUNTAR[nome](lista, copia[nome]),
-        );
+      const { importacoes, ...listas } = lerCopia(await arquivo.text());
+      await juntar(usuario, importacoes, listas);
       await recarregar();
       avisar("Cópia restaurada");
     }, "Não foi possível restaurar a cópia. Tente de novo.");
@@ -112,7 +87,7 @@ export default function Configuracoes() {
       await apagarTudo(usuario);
       await recarregar();
       setApagando(false);
-      avisar("Dados apagados deste navegador");
+      avisar("Dados apagados");
     }, "Não foi possível apagar. Tente de novo.");
 
   return (
@@ -121,8 +96,9 @@ export default function Configuracoes() {
       <section className={CARTAO}>
         <h2 className="text-xl font-medium">Cópia de segurança</h2>
         <p className="mt-1 text-muda">
-          Os dados ficam só neste navegador: limpar os dados do site apaga tudo.
-          Guarde a cópia em uma pasta da empresa.
+          Os dados ficam na sua conta e aparecem em qualquer computador. Por
+          serem da empresa, não entram no backup do Quintal: guarde a cópia em
+          uma pasta da empresa.
         </p>
         <p className="mt-3 min-h-6">{resumoDe(dias)}</p>
         <div className="mt-4 flex flex-wrap gap-3">
@@ -155,9 +131,9 @@ export default function Configuracoes() {
           </label>
         </div>
         <p className="mt-3 text-sm text-muda">
-          Restaurar junta a cópia ao que já está aqui. Se o mesmo dia estiver nos
-          dois, fica o mais novo. Nos projetos,
-          nas sprints e no PGP, vale o que já está aqui.
+          Restaurar junta a cópia ao que já está na conta. Se o mesmo dia estiver
+          nos dois, fica o mais novo. Nos projetos, nas sprints e no PGP, vale o
+          que já está na conta.
         </p>
         <FaixaDeErro className="mt-4">{erro}</FaixaDeErro>
       </section>
@@ -165,8 +141,8 @@ export default function Configuracoes() {
         <section className={CARTAO}>
           <h2 className="text-xl font-medium">Apagar os dados</h2>
           <p className="mb-4 mt-1 text-muda">
-            Tira deste navegador as importações, os projetos, as sprints e o
-            PGP. No Artia, nada muda.
+            Tira da sua conta as importações, os projetos, as sprints e o PGP. No
+            Artia, nada muda.
           </p>
           {apagando ? (
             <ConfirmarAcao
@@ -183,7 +159,7 @@ export default function Configuracoes() {
               icon={<Trash2 size={18} aria-hidden />}
               onClick={() => setApagando(true)}
             >
-              Apagar deste navegador
+              Apagar os dados
             </Button>
           )}
         </section>

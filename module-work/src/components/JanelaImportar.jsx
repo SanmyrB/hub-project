@@ -126,7 +126,7 @@ export default function JanelaImportar({ usuario, ultima, onImportou, onFechar }
   async function importar() {
     setOcupado(true);
     try {
-      await guardar(usuario, [lido.nova]);
+      await guardar([lido.nova]);
       await onImportou();
       avisar("Atividades importadas");
       onFechar();
@@ -135,7 +135,7 @@ export default function JanelaImportar({ usuario, ultima, onImportou, onFechar }
       setFalha({
         nome: lido.nova.arquivo,
         texto:
-          "O navegador não deixou guardar os dados. Confira se há espaço no computador e se a janela não é anônima.",
+          "Não foi possível guardar as atividades. Confira a internet e tente de novo.",
       });
       setLido(null);
       setOcupado(false);
@@ -212,7 +212,8 @@ export default function JanelaImportar({ usuario, ultima, onImportou, onFechar }
             </Escolher>
           </div>
           <p className="mt-4 text-sm text-muda">
-            O arquivo é lido neste computador e não é enviado para lugar nenhum.
+            O arquivo é lido neste computador. Só as atividades são gravadas, na
+            sua conta.
           </p>
           <p className="mt-3 text-sm text-muda">
             No Artia, inclua a coluna{" "}

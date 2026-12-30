@@ -76,9 +76,12 @@ jobs:
           supabase db dump --db-url "$SUPABASE_DB_URL" -f backup/schema.sql
           # As duas tabelas de vetores do Storage ficam de fora, como no
           # comando oficial do Supabase: o A Par não as usa, e um projeto
-          # novo não deixa preenchê-las (permission denied na restauração)
+          # novo não deixa preenchê-las (permission denied na restauração).
+          # Os dados do Trabalho são da empresa e não vêm para o GitHub: o
+          # módulo tem a própria cópia, em Configurações
           supabase db dump --db-url "$SUPABASE_DB_URL" -f backup/data.sql --use-copy --data-only \
-            -x "storage.buckets_vectors" -x "storage.vector_indexes"
+            -x "storage.buckets_vectors" -x "storage.vector_indexes" \
+            -x "trabalho.importacoes" -x "trabalho.listas"
 
       - name: Conferir a cópia
         run: |
@@ -90,6 +93,9 @@ jobs:
             || { echo "::error::Os dados vieram sem a tabela de lançamentos."; exit 1; }
           grep -Eq 'COPY "?condominio"?\."?pagamentos"?' backup/data.sql \
             || { echo "::error::Os dados vieram sem o condomínio."; exit 1; }
+          if grep -Eq '^(COPY|INSERT INTO) "?trabalho"?\.' backup/data.sql; then
+            echo "::error::Os dados do Trabalho vieram na cópia e não deveriam."; exit 1
+          fi
           if grep -Eq 'COPY "?auth"?\."?users"?' backup/data.sql; then
             echo "Logins (auth.users) incluídos."
           else
