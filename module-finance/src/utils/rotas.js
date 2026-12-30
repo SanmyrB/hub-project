@@ -17,6 +17,9 @@ export const ROTAS = {
   condominioUnidades: "/condominio/unidades",
   condominioPainel: "/condominio/painel",
   condominioConfiguracoes: "/condominio/configuracoes",
+  trabalho: "/trabalho",
+  trabalhoAtividades: "/trabalho/atividades",
+  trabalhoConfiguracoes: "/trabalho/configuracoes",
   // Dos moradores: sem login, só com o código do link
   painelDosMoradores: "/painel/:codigo",
   home: "/home",

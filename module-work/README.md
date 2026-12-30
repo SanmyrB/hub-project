@@ -1,0 +1,24 @@
+# Trabalho
+
+Módulo do Quintal para acompanhar as atividades do Artia. Só para computador.
+
+**Os dados são da empresa e ficam só no navegador** (IndexedDB, `services/guardado.js`). Nada vai para o banco do Quintal, e nenhum exemplo real entra neste repositório, que é público. Limpar os dados do site apaga tudo: em Configurações dá para salvar e restaurar uma cópia.
+
+## Telas
+
+| Tela | Situação |
+|---|---|
+| Atividades: prioridade, calendário, lista, importação do CSV e o que mudou | pronta |
+| Configurações: cópia de segurança e apagar os dados | pronta |
+| Projetos, Sprints e PGP | a construir |
+
+## Importação
+
+O CSV precisa ter estas colunas: `ID da Atividade`, `Título`, `Término Estimado`, `% Completo Estimado Calculado`, `Projeto` e `Esforço Real`. `Início Estimado` e `Esforço Estimado` são opcionais. A descrição e o responsável são ignorados.
+
+Fica guardada uma importação por dia, e as anteriores formam o histórico. Um arquivo antigo pode entrar depois: ele vai só para o histórico.
+
+- `utils/artia.js`: lê o arquivo
+- `utils/atividades.js`: situações, comparação, grupos e calendário
+- `utils/prioridade.js`: a fila do que fazer primeiro e o ritmo (horas lançadas por dia útil, com quatro semanas de histórico)
+- `utils/copia.js`: a cópia de segurança

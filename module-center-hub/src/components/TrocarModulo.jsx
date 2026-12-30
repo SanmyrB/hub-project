@@ -1,17 +1,23 @@
 import { useContext } from "react";
 import { Link } from "react-router-dom";
-import { Building2, Check, ChevronsUpDown } from "lucide-react";
+import { Briefcase, Building2, Check, ChevronsUpDown } from "lucide-react";
 import Flutuante from "../../../module-finance/src/components/Flutuante";
 import usePopover from "../../../module-finance/src/hooks/usePopover";
 import { ModulosDaPessoa } from "../utils/contexto";
 import { ehCondominio, liberados, rotaDoModulo } from "../utils/modulos";
+
+const simbolo = (modulo) => {
+  if (ehCondominio(modulo)) return <Building2 size={16} />;
+  if (modulo.id === "trabalho") return <Briefcase size={16} />;
+  return modulo.nome[0];
+};
 
 const Bola = ({ modulo }) => (
   <span
     aria-hidden="true"
     className="flex size-[1.875rem] shrink-0 items-center justify-center rounded-full bg-ardosia text-sm font-semibold text-cartao"
   >
-    {ehCondominio(modulo) ? <Building2 size={16} /> : modulo.nome[0]}
+    {simbolo(modulo)}
   </span>
 );
 

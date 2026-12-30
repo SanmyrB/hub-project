@@ -11,6 +11,7 @@ export const NOME_DO_HUB = "Quintal";
 const TEXTOS = {
   financas: "Para organizar as suas finanças e as da Família.",
   condominio: "Para o síndico cuidar das contas do condomínio.",
+  trabalho: "Para acompanhar as atividades do Artia, só no computador.",
 };
 export const textoDoModulo = (id) => TEXTOS[id] ?? "";
 
@@ -35,7 +36,11 @@ export const apoioDoModulo = (m) =>
 export const temModulo = (modulos, id) =>
   !!modulos?.some((m) => m.id === id && m.situacao === "liberado");
 
-const ROTAS_DOS_MODULOS = { financas: ROTAS.home, condominio: ROTAS.condominio };
+const ROTAS_DOS_MODULOS = {
+  financas: ROTAS.home,
+  condominio: ROTAS.condominio,
+  trabalho: ROTAS.trabalho,
+};
 export const rotaDoModulo = (m) => m.rota ?? ROTAS_DOS_MODULOS[m.id];
 
 // Os que a pessoa pode abrir (e que têm tela)

@@ -262,6 +262,12 @@ export default function Privacidade() {
           disso é usado para rastrear você. Ao sair da conta, a sessão e as
           respostas do primeiro acesso são apagadas.
         </p>
+        <p>
+          Quem usa o módulo Trabalho também guarda ali as atividades que
+          importa do Artia. Elas não são enviadas para nós e continuam no
+          navegador depois de sair, até serem apagadas em Configurações, junto
+          com a conta ou ao limpar os dados do site.
+        </p>
       </Secao>
 
       <Secao titulo="10. Idade">

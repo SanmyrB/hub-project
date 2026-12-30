@@ -3,6 +3,7 @@ import { comConfirmacao, verificarCodigo } from "./doisFatores";
 import { temDoisFatores } from "../utils/doisFatores";
 import { dadosDoAceite } from "../utils/legal";
 import { CHAVES, apagarLocalSe } from "../utils/armazenamento";
+import { apagarTudo as apagarTrabalho } from "../../../module-work/src/services/guardado";
 import { ROTAS } from "../utils/rotas";
 import { nomeDoPerfil } from "../utils/texto";
 
@@ -156,6 +157,7 @@ export async function apagarConta(email, senha, codigo) {
     // já a invalidou) e o que o app guardou dela aqui
     await supabase.auth.signOut({ scope: "local" });
     apagarDadosLocais(login.user?.id);
+    await apagarTrabalho(login.user?.id).catch((err) => console.error(err));
   };
   return codigo !== undefined ? comConfirmacao(apagar) : apagar();
 }

@@ -69,6 +69,7 @@ const Modulos = lazy(() => import("../../module-center-hub/src/pages/modulos"));
 const Condominio = lazy(
   () => import("../../module-neighborhood/src/pages/condominio"),
 );
+const Trabalho = lazy(() => import("../../module-work/src/pages/trabalho"));
 const PainelDosMoradores = lazy(
   () => import("../../module-neighborhood/src/pages/painel"),
 );
@@ -159,6 +160,7 @@ const podePedir = ({ modulos, admin }) =>
     ? modulos.some((m) => m.situacao !== "liberado")
     : !admin;
 const podeCondominio = ({ modulos }) => temModulo(modulos, "condominio");
+const podeTrabalho = ({ modulos }) => temModulo(modulos, "trabalho");
 
 const App = () => {
   const [session, setSession] = useState(null);
@@ -358,6 +360,14 @@ const App = () => {
           element={
             <RotaDoHub conta={conta} pode={podeCondominio}>
               <Condominio session={session} onSaiu={relerConta} />
+            </RotaDoHub>
+          }
+        />
+        <Route
+          path={`${ROTAS.trabalho}/*`}
+          element={
+            <RotaDoHub conta={conta} pode={podeTrabalho}>
+              <Trabalho session={session} />
             </RotaDoHub>
           }
         />

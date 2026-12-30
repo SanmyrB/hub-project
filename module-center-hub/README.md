@@ -18,7 +18,7 @@ O projeto começou com o A Par, um sistema de finanças pessoais. Outras necessi
 |---|---|---|
 | [A Par](../module-finance/README.md) | Finanças pessoais e da Família | em uso |
 | [Condomínio](../module-neighborhood/README.md) | O síndico cuida das contas, e os moradores veem para onde foi o dinheiro | etapa 1 em teste local (nome a definir) |
-| Trabalho | A definir | ideia |
+| Trabalho | Atividades do Artia, projetos, sprints e PGP | em construção |
 | Vida pessoal | A definir | ideia |
 
 ## O que é do hub e o que é do módulo

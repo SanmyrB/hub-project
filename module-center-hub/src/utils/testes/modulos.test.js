@@ -40,6 +40,7 @@ describe("módulos do hub", () => {
     expect(destinoDeQuemEntrou([m(f, "liberado"), m(c)])).toBe("/home");
     expect(destinoDeQuemEntrou([m(f), m(c, "liberado")])).toBe("/condominio");
     expect(destinoDeQuemEntrou([m(f, "liberado"), m(c, "liberado")])).toBe("/modulos");
+    expect(destinoDeQuemEntrou([m("trabalho", "liberado")])).toBe("/trabalho");
     expect(destinoDeQuemEntrou([m(f, "pedido"), m(c)])).toBe("/acesso");
     expect(destinoDeQuemEntrou([m(f), m(c)], true)).toBe("/pedidos");
   });
