@@ -10,7 +10,7 @@ Até 30/12/2026, os dados ficavam no navegador. Ao abrir o módulo, o que ainda 
 
 | Tela | Situação |
 |---|---|
-| Atividades: prioridade, calendário, lista, importação do CSV e o que mudou | pronta |
+| Atividades: lembretes, prioridade, calendário, lista, importação do CSV e o que mudou | pronta |
 | Configurações: cópia de segurança e apagar os dados | pronta |
 | Projetos: entrega, atividades e nomes juntados | pronta |
 | Sprints: escolher as atividades, acompanhar e fechar | pronta |
@@ -31,4 +31,5 @@ Fica guardada uma importação por dia, e as anteriores formam o histórico. Um 
 - `utils/entrega.js`: quanto se entrega por sprint e se o plano cabe nisso
 - `utils/pgp.js`: metas, evidências, notas e ciclo
 - `utils/atraso.js`: a meta comparada com o esperado para hoje
+- `utils/lembretes.js`: os post-its do topo de Atividades, no máximo cinco
 - `utils/copia.js`: a cópia de segurança

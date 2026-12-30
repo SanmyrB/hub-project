@@ -6,12 +6,13 @@
 // Uma importação por dia, para o histórico ficar disponível: importar de
 // novo no mesmo dia troca a daquele dia. À parte, as listas: as atividades
 // fixadas no topo da Prioridade e o que a pessoa cadastra (projetos, sprints,
-// PGP).
+// PGP, lembretes).
 //
 // As importações já lidas ficam na memória da página: não mudam, a não ser
 // que quando mude. Assim, gravar uma lista não baixa o histórico de novo.
 // ---------------------------------------------------------------------
 import { somarDias } from "../../../module-finance/src/utils/datas";
+import { juntarLembretes } from "../utils/lembretes";
 import { juntarPorNome } from "../utils/pgp";
 import {
   DIAS_DO_RITMO,
@@ -31,6 +32,7 @@ export const CADASTROS_DA_PESSOA = [
   "metas",
   "competencias",
   "ciclo",
+  "lembretes",
 ];
 
 // Como cada lista de fora (cópia ou navegador) entra na que já está na conta
@@ -41,6 +43,7 @@ const JUNTAR = {
   metas: juntarPorNome,
   competencias: juntarPorNome,
   ciclo: (daqui, novo) => (daqui.length ? daqui : novo),
+  lembretes: juntarLembretes,
 };
 
 const POR_VEZ = 10; // importações por pedido

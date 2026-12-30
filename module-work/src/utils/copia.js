@@ -1,7 +1,7 @@
 // ---------------------------------------------------------------------
 // A cópia de segurança do Trabalho: um arquivo JSON com todas as
-// importações, as atividades fixadas, e o que a pessoa cadastrou (projetos, sprints
-// e PGP). Os dados ficam fora do backup semanal: a cópia é o backup deles.
+// importações, as atividades fixadas, e o que a pessoa cadastrou (projetos,
+// sprints, PGP e lembretes). Os dados ficam fora do backup semanal: a cópia é o backup deles.
 // ---------------------------------------------------------------------
 import { NOTAS } from "./pgp";
 import { inicioDaSprint } from "./sprints";
@@ -92,6 +92,8 @@ const competenciaBoa = (c) =>
     (n) => dia(n.dia) && NOTAS.includes(n.nota) && texto(n.comentario),
   );
 
+const lembreteBom = (l) => texto(l.id) && texto(l.texto) && dia(l.dia);
+
 const cicloBom = (c) => dia(c.inicio) && dia(c.fim) && c.inicio < c.fim;
 
 export function lerCopia(conteudo) {
@@ -115,6 +117,7 @@ export function lerCopia(conteudo) {
     metas = [],
     competencias = [],
     ciclo = [],
+    lembretes = [],
   } = copia;
   if (
     !lista(importacoes, importacaoBoa) ||
@@ -123,7 +126,8 @@ export function lerCopia(conteudo) {
     !lista(sprints, sprintBoa) ||
     !lista(metas, metaBoa) ||
     !lista(competencias, competenciaBoa) ||
-    !lista(ciclo, cicloBom)
+    !lista(ciclo, cicloBom) ||
+    !lista(lembretes, lembreteBom)
   )
     throw new ErroDaCopia("A cópia está incompleta e não pode ser usada.");
   return {
@@ -134,5 +138,6 @@ export function lerCopia(conteudo) {
     metas,
     competencias,
     ciclo,
+    lembretes,
   };
 }

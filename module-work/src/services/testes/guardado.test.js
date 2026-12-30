@@ -31,7 +31,7 @@ beforeEach(async () => {
 describe("Importações na conta", () => {
   it("sem nada, só os cadastros", async () => {
     expect(await g.buscarAtividades("a")).toEqual({
-      atual: null, projetos: [], sprints: [], metas: [], competencias: [], ciclo: [],
+      atual: null, projetos: [], sprints: [], metas: [], competencias: [], ciclo: [], lembretes: [],
     });
   });
 

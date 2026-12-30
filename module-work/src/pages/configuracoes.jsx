@@ -132,7 +132,7 @@ export default function Configuracoes() {
         </div>
         <p className="mt-3 text-sm text-muda">
           Restaurar junta a cópia ao que já está na conta. Se o mesmo dia estiver
-          nos dois, fica o mais novo. Nos projetos, nas sprints e no PGP, vale o
+          nos dois, fica o mais novo. Nos projetos, sprints, PGP e lembretes, vale o
           que já está na conta.
         </p>
         <FaixaDeErro className="mt-4">{erro}</FaixaDeErro>
@@ -141,7 +141,7 @@ export default function Configuracoes() {
         <section className={CARTAO}>
           <h2 className="text-xl font-medium">Apagar os dados</h2>
           <p className="mb-4 mt-1 text-muda">
-            Tira da sua conta as importações, os projetos, as sprints e o PGP. No
+            Tira da sua conta as importações, os projetos, as sprints, o PGP e os lembretes. No
             Artia, nada muda.
           </p>
           {apagando ? (

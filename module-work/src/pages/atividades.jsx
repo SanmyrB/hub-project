@@ -6,6 +6,7 @@ import Alternar from "../components/Alternar";
 import Calendario, { TrocarMes } from "../components/Calendario";
 import JanelaImportar from "../components/JanelaImportar";
 import JanelaMudancas from "../components/JanelaMudancas";
+import Lembretes from "../components/Lembretes";
 import Lista from "../components/Lista";
 import Prioridade, { FaixaDaPrioridade } from "../components/Prioridade";
 import Resumo from "../components/Resumo";
@@ -114,6 +115,11 @@ export default function Atividades() {
       >
         {atual && importar}
       </Topo>
+      <Lembretes
+        lembretes={dados.lembretes}
+        usuario={usuario}
+        recarregar={recarregar}
+      />
 
       {!atual ? (
         <SemAtividades>{importar}</SemAtividades>

@@ -261,6 +261,7 @@ describe("o que mudou", () => {
       metas: [{ id: "m", nome: "Meta", prazo: null, projeto: "", andamentos: [{ dia: HOJE, pct: 10 }], evidencias: [{ id: "e", dia: HOJE, texto: "x", atividade: null, prova: "" }] }],
       competencias: [{ id: "c", nome: "C", notas: [{ dia: HOJE, nota: 4, comentario: "" }] }],
       ciclo: [{ inicio: "2026-09-16", fim: "2027-06-01" }],
+      lembretes: [{ id: "l", texto: "x", dia: HOJE }],
     };
     for (const ruim of [
       { competencias: [{ id: "c", nome: "C", notas: [{ dia: HOJE, nota: 5, comentario: "" }] }] },
