@@ -16,12 +16,35 @@ import {
 } from "../atividades";
 import { lerCopia, montarCopia } from "../copia";
 import {
-  calcularRitmo,
+  calcularRitmos,
   motivo,
   priorizar,
+  ritmoTotal,
   semanasQueFaltam,
   sextaDe,
 } from "../prioridade";
+import {
+  comNomes,
+  comProjeto,
+  horasDoProjeto,
+  juntarProjetos,
+  montarProjetos,
+  nomesParaJuntar,
+  quandoEntrega,
+} from "../projetos";
+import { contaDaEntrega, prever } from "../previsao";
+import {
+  anteriores,
+  destino,
+  fechar,
+  inicioDaSprint,
+  juntarSprints,
+  montarSprint,
+  paraEscolher,
+  paraFechar,
+  periodo,
+  planejar,
+} from "../sprints";
 
 const TITULOS =
   '"Título";"Descrição";"Início Estimado";"Término Estimado";"Responsável";"% Completo Estimado Calculado";"Projeto";"Esforço Estimado";"Esforço Real";"ID da Atividade"';
@@ -39,6 +62,7 @@ const a = (id, resto) => ({
   real: 0,
   ...resto,
 });
+const cad = (id, resto) => ({ id, nome: id, entrega: null, oQue: "", nomes: [id], entregueEm: null, ...resto });
 const imp = (dia, atividades) => ({
   dia,
   quando: `${dia}T12:00`,
@@ -207,7 +231,14 @@ describe("o que mudou", () => {
   });
 
   it("a cópia volta igual, e arquivo errado é recusado", () => {
-    const copia = { importacoes: [antes, depois], fixadas: ["3"] };
+    const copia = {
+      importacoes: [antes, depois],
+      fixadas: ["3"],
+      projetos: [cad("Ipê", { entrega: "2027-01-20" })],
+      sprints: planejar([], "2026-12-28", [a("1", {})], HOJE),
+    };
+    expect(() => lerCopia(montarCopia({ ...copia, sprints: [{ ...copia.sprints[0], id: "2026-12-29" }] }))).toThrow("incompleta");
+    expect(() => lerCopia(montarCopia({ ...copia, projetos: [cad("Ipê", { nomes: [] })] }))).toThrow("incompleta");
     expect(lerCopia(montarCopia(copia))).toEqual(copia);
     expect(lerCopia(montarCopia({ importacoes: [antes] })).fixadas).toEqual([]);
     expect(() => lerCopia(montarCopia({ ...copia, fixadas: [3] }))).toThrow("incompleta");
@@ -280,15 +311,16 @@ describe("o que fazer primeiro", () => {
 
   it("o ritmo soma o que aumentou em cada importação, por dia útil", () => {
     const i = (dia, ...l) => imp(dia, l);
-    const ritmo = calcularRitmo([
+    const ritmos = calcularRitmos([
       i("2026-12-07", a("1", { real: 10 }), a("2", { real: 5 })),
       // a 1 andou 8 h e a 3 é nova; a 4 é antiga e só entrou no filtro
       i("2026-12-14", a("1", { real: 18 }), a("3", { real: 2, inicio: "2026-12-09" }), a("4", { real: 50, inicio: "2026-10-01" })),
       // a 1 saiu da lista, mas o que ela somou continua valendo
-      i("2027-01-04", a("3", { real: 12 }), a("4", { real: 45 })),
+      i("2027-01-04", a("3", { real: 12, projeto: "Aurora" }), a("4", { real: 45 })),
     ]);
-    expect(ritmo).toBe(1); // 20 h em 20 dias úteis
-    expect(calcularRitmo([i("2026-12-07"), i("2027-01-04")])).toBe(0);
+    expect(ritmoTotal(ritmos)).toBeCloseTo(1); // 20 h em 20 dias úteis
+    expect(ritmos.Aurora).toBeCloseTo(0.5);
+    expect(calcularRitmos([i("2026-12-07"), i("2027-01-04")])).toEqual({});
     expect(semanasQueFaltam("2027-01-04", "2027-01-04")).toBe(4);
     expect(semanasQueFaltam("2026-12-30", HOJE)).toBe(3);
   });
@@ -308,5 +340,190 @@ describe("o que fazer primeiro", () => {
     expect(["2027-01-04", "2027-01-05", HOJE, "2027-01-07", "2027-01-08", "2027-01-13", null].map(m)).toEqual([
       "Venceu há 2 dias", "Venceu ontem", "Vence hoje", "Vence amanhã", "Vence sexta", "Vence em 13/01", "Sem data",
     ]);
+  });
+});
+
+describe("projetos", () => {
+  const lista = [
+    a("1", { fim: "2027-01-05", estimado: 4, real: 1 }),
+    a("2", { fim: "2027-01-22", estimado: 2 }),
+    a("3", { fim: "2027-01-25", pct: 100, real: 1.5 }),
+    a("4", { projeto: "Aurora 2027" }),
+    a("5", { projeto: "Cedro", real: 3, estimado: null }),
+    a("6", { projeto: "" }),
+  ];
+  const cadastro = [
+    cad("Aurora", { nome: "Projeto Aurora", nomes: ["Aurora", "Aurora 2027"], entrega: "2027-01-26" }),
+    cad("Ipê", { entrega: "2027-01-20" }),
+  ];
+
+  it("junta o cadastro com o Artia, pela entrega", () => {
+    const p = montarProjetos(cadastro, lista, HOJE);
+    expect(p.map((x) => [x.nome, x.atividades.length])).toEqual([["Ipê", 3], ["Projeto Aurora", 1], ["Cedro", 1]]);
+    // concluída depois da entrega não preocupa
+    expect(p[0]).toMatchObject({ concluidas: 1, vencidas: 1, depois: 1, real: 2.5, estimado: 6 });
+    expect(p.map(horasDoProjeto)).toEqual(["2,5 h de 6 h", "0 h", "3 h"]);
+    expect(p[2]).toMatchObject({ id: "Cedro", entrega: null, nomes: ["Cedro"] });
+  });
+
+  it("só oferece para juntar nomes sem cadastro", () => {
+    expect(nomesParaJuntar(cadastro, lista, cadastro[1])).toEqual(["Cedro"]);
+    expect(nomesParaJuntar([], lista, cad("Ipê"))).toEqual(["Aurora 2027", "Cedro"]);
+  });
+
+  it("salvar troca o mesmo projeto e guarda só o cadastro", () => {
+    const [p] = montarProjetos(cadastro, lista, HOJE);
+    const novo = comProjeto(cadastro, { ...p, entregueEm: HOJE });
+    expect(novo).toHaveLength(2);
+    expect(novo[1]).toEqual(cad("Ipê", { entrega: "2027-01-20", entregueEm: HOJE }));
+  });
+
+  it("a cópia não passa por cima do que já está aqui", () => {
+    const r = juntarProjetos(cadastro, [cad("Aurora 2027"), cad("Cedro")]);
+    expect(r.map((p) => p.id)).toEqual(["Aurora", "Ipê", "Cedro"]);
+  });
+
+  it("as outras telas usam o nome dado aqui", () => {
+    const i = comNomes(imp(HOJE, lista), cadastro);
+    expect(i.atividades.map((x) => x.projeto)).toEqual(["Ipê", "Ipê", "Ipê", "Projeto Aurora", "Cedro", ""]);
+    expect(comNomes(null, cadastro)).toBe(null);
+  });
+
+  it("diz quando é a entrega", () => {
+    expect(["2027-01-20", "2027-01-07", HOJE, "2027-01-05", "2027-01-01"].map((d) => quandoEntrega(d, HOJE))).toEqual([
+      "Em 14 dias", "Amanhã", "Hoje", "Há 1 dia", "Há 5 dias",
+    ]);
+  });
+});
+
+describe("vai dar tempo até a entrega?", () => {
+  // Os mesmos números da prévia 85
+  const proj = (entrega, ...atividades) => ({ ...cad("Ipê", { entrega }), atividades });
+  const comHoras = (estimado) => a("1", { estimado });
+  const com = (ritmo) => ({ ritmos: { "Ipê": ritmo }, semanas: 0 });
+
+  it("prevê o fim pelo ritmo e compara com a entrega", () => {
+    const ipe = proj("2027-01-20", comHoras(27.75));
+    const p = prever(ipe, com(1.8), HOJE);
+    expect(p).toMatchObject({
+      falta: 27.75,
+      termina: "2027-01-27",
+      atrasa: true,
+      frase: "No seu ritmo, termina em 27/01",
+      apoio: "7 dias depois da entrega",
+    });
+    expect(contaDaEntrega(ipe, p, HOJE)).toEqual({ precisa: 12.6, ritmo: 9, tirar: 8 });
+    expect(prever(proj("2027-01-26", comHoras(29)), com(2.2), HOJE)).toMatchObject({
+      termina: "2027-01-25", atrasa: false, apoio: "1 dia antes da entrega",
+    });
+    expect(prever(proj(null, comHoras(13)), com(1), HOJE)).toMatchObject({
+      termina: "2027-01-22", atrasa: false, apoio: "Use para definir a entrega",
+    });
+  });
+
+  it("termina hoje, no dia da entrega, e no fim de semana começa na segunda", () => {
+    expect(prever(proj(HOJE, comHoras(2)), com(2), HOJE)).toMatchObject({ termina: HOJE, atrasa: false, apoio: "No dia da entrega" });
+    expect(prever(proj(null, comHoras(2)), com(2), "2027-01-09").termina).toBe("2027-01-11");
+  });
+
+  it("entrega que já passou não pede horas por semana", () => {
+    const velho = proj("2027-01-04", comHoras(4));
+    const p = prever(velho, com(2), HOJE);
+    expect(p.atrasa).toBe(true);
+    expect(contaDaEntrega(velho, p, HOJE)).toEqual({ precisa: null, ritmo: 10, tirar: null });
+  });
+
+  it("soma o ritmo dos nomes juntados", () => {
+    const p = { ...proj(null, comHoras(4)), nomes: ["Ipê", "Ipê 2027"] };
+    expect(prever(p, { ritmos: { "Ipê": 1, "Ipê 2027": 1, Cedro: 9 }, semanas: 0 }, HOJE).termina).toBe("2027-01-07");
+  });
+
+  it("sem dados, diz o motivo em vez de inventar", () => {
+    const frase = (p, r) => prever(p, r, HOJE).frase;
+    const um = proj("2027-01-20", comHoras(4));
+    expect(frase(um, { ritmos: null, semanas: 3 })).toBe("Sem histórico suficiente");
+    expect(frase(um, com(0))).toBe("Sem horas nas últimas semanas");
+    expect(frase(proj(null, a("1", { estimado: 0 })), com(1))).toBe("Sem estimativas");
+    expect(frase(proj(null, a("1", { pct: 100 })), com(1))).toBe("Tudo concluído");
+    expect(frase(proj(null), com(1))).toBe("Sem atividades");
+    expect(prever(proj("2027-01-20", comHoras(4), a("2", {})), com(4), HOJE).apoio).toBe("1 sem estimativa: pode levar mais");
+    expect(prever(proj("2027-01-20", comHoras(400)), com(0.5), HOJE)).toMatchObject({ termina: null, atrasa: true });
+  });
+});
+
+describe("sprints", () => {
+  const S = "2026-12-28";
+  const P = "2027-01-11";
+  const lista = [
+    a("1", { fim: "2026-12-18" }),
+    a("2", { fim: "2027-01-08", pct: 100 }),
+    a("3", { fim: "2027-01-08", estimado: 6 }),
+    a("4", { fim: "2027-01-20" }),
+    a("5", { fim: null }),
+  ];
+  const ids = (l) => l.map((x) => x.id);
+  const escolher = (...quais) => lista.filter((x) => quais.includes(x.id));
+
+  it("acha a sprint de qualquer dia", () => {
+    expect([S, "2027-01-08", "2027-01-10", P, "2026-12-27"].map(inicioDaSprint)).toEqual([S, S, S, P, "2026-12-14"]);
+    expect(periodo(P)).toBe("11/01 a 22/01");
+  });
+
+  it("no primeiro plano, marca as vencidas e as que terminam até o fim", () => {
+    const { opcoes, marcadas } = paraEscolher([], S, lista);
+    // a concluída dentro da sprint conta; a de outra época, não
+    expect(ids(opcoes)).toEqual(["1", "2", "3", "4", "5"]);
+    expect([...marcadas]).toEqual(["1", "2", "3"]);
+    expect(ids(paraEscolher([], P, lista).opcoes)).not.toContain("2");
+    expect([...paraEscolher(planejar([], S, escolher("5"), HOJE), S, lista).marcadas]).toEqual(["5"]);
+  });
+
+  it("só o que entra em um plano já feito é Entrou depois", () => {
+    const um = planejar([], S, escolher("1", "2"), HOJE);
+    expect(um[0].itens.some((i) => i.depois)).toBe(false);
+    const dois = planejar(um, S, escolher("1", "2", "3"), HOJE);
+    expect(dois[0].itens.map((i) => i.depois)).toEqual([false, false, true]);
+    const noDia = planejar(planejar([], S, escolher("1"), S), S, escolher("1", "3"), S);
+    expect(noDia[0].itens.map((i) => i.depois)).toEqual([false, false]);
+  });
+
+  it("conta o andamento e avisa a que sumiu do Artia", () => {
+    const plano = planejar([], S, [...escolher("1", "2", "3"), a("9", { titulo: "Sumiu" })], HOJE);
+    const s = montarSprint(plano, S, lista, HOJE);
+    expect([ids(s.abertas), ids(s.concluidas), s.vencidas, s.diasRestantes, s.acabou]).toEqual([["1", "3", "9"], ["2"], 1, 3, false]);
+    expect(s.abertas[2]).toMatchObject({ titulo: "Sumiu", sumiu: true });
+    expect(ids(paraEscolher(plano, S, lista).opcoes)).toContain("9");
+  });
+
+  it("fechar guarda a foto e leva só o que a pessoa escolheu", () => {
+    const plano = planejar([], S, escolher("1", "2", "3"), S);
+    expect(paraFechar(plano, "2027-01-08")).toBeUndefined();
+    expect(paraFechar(plano, "2027-01-09").id).toBe(S);
+    const r = fechar(plano, S, { atividades: lista, levadas: ["1"], aprendi: "x" }, P);
+    expect(paraFechar(r, P)).toBeUndefined();
+    expect(r[1]).toMatchObject({ id: P, planejada: false, itens: [{ id: "1", daAnterior: true, depois: false }] });
+    // a tirada não volta marcada, e a foto não muda com o Artia
+    expect([...paraEscolher(r, P, lista).marcadas]).toEqual(["1", "4"]);
+    const depois = lista.map((x) => ({ ...x, pct: 100 }));
+    expect(montarSprint(r, S, depois, "2027-01-20").concluidas).toHaveLength(1);
+  });
+
+  it("fechar atrasado leva para a de hoje, nunca para uma fechada", () => {
+    expect(destino([], S, "2027-02-10")).toBe("2027-02-08");
+    expect(destino([], S, "2027-01-09")).toBe(P);
+    expect(destino([{ id: P, fechada: {} }], S, "2027-01-23")).toBe("2027-01-25");
+  });
+
+  it("levar para uma já planejada não repete", () => {
+    const plano = planejar(planejar([], S, escolher("1"), S), P, escolher("1", "4"), S);
+    const r = fechar(plano, S, { atividades: lista, levadas: ["1"], aprendi: "" }, P);
+    expect(ids(r[1].itens)).toEqual(["4", "1"]);
+    expect(ids(anteriores(r, P))).toEqual([S]);
+  });
+
+  it("a cópia não troca a sprint que já está aqui", () => {
+    const aqui = planejar([], P, escolher("4"), S);
+    const r = juntarSprints(aqui, [...planejar([], P, [], S), ...planejar([], S, escolher("1"), S)]);
+    expect(r.map((s) => [s.id, s.itens.length])).toEqual([[S, 1], [P, 1]]);
   });
 });

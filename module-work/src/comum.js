@@ -3,6 +3,8 @@
 // ---------------------------------------------------------------------
 export { default as Avisos } from "../../module-finance/src/components/Avisos";
 export { default as Button } from "../../module-finance/src/components/button";
+export { default as Campo } from "../../module-finance/src/components/Campo";
+export { default as DataPorExtenso } from "../../module-finance/src/components/DataPorExtenso";
 export { default as ConfirmarAcao } from "../../module-finance/src/components/ConfirmarAcao";
 export { default as Enchimento } from "../../module-finance/src/components/Enchimento";
 export { EsqueletoDaCasca } from "../../module-finance/src/components/Esqueletos";

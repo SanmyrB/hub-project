@@ -12,6 +12,8 @@ import Casca from "../components/Casca";
 import { buscarAtividades } from "../services/guardado";
 import Atividades from "./atividades";
 import Configuracoes from "./configuracoes";
+import Projetos from "./projetos";
+import Sprints from "./sprints";
 
 function Moldura({ contexto }) {
   const { pathname } = useLocation();
@@ -28,7 +30,7 @@ function Moldura({ contexto }) {
 }
 
 // O módulo do trabalho (App.jsx, ROTAS.trabalho/*). As páginas recebem
-// { session, usuario, dados: { atual, anterior }, recarregar }.
+// { session, usuario, dados, recarregar } (dados: buscarAtividades).
 export default function Trabalho({ session }) {
   const usuario = session.user.id;
   const [dados, setDados] = useState(null);
@@ -77,6 +79,8 @@ export default function Trabalho({ session }) {
         element={<Moldura contexto={{ session, usuario, dados, recarregar }} />}
       >
         <Route path="atividades" element={<Atividades />} />
+        <Route path="projetos" element={<Projetos />} />
+        <Route path="sprints" element={<Sprints />} />
         <Route path="configuracoes" element={<Configuracoes />} />
         <Route
           path="*"

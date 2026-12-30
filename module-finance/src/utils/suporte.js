@@ -47,6 +47,8 @@ const OUTRAS = {
   [ROTAS.condominioPainel]: "Condomínio: Painel dos moradores",
   [ROTAS.condominioConfiguracoes]: "Condomínio: Configurações",
   [ROTAS.trabalhoAtividades]: "Trabalho: Atividades",
+  [ROTAS.trabalhoProjetos]: "Trabalho: Projetos",
+  [ROTAS.trabalhoSprints]: "Trabalho: Sprints",
   [ROTAS.trabalhoConfiguracoes]: "Trabalho: Configurações",
 };
 

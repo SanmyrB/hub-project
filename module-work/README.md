@@ -10,7 +10,9 @@ Módulo do Quintal para acompanhar as atividades do Artia. Só para computador.
 |---|---|
 | Atividades: prioridade, calendário, lista, importação do CSV e o que mudou | pronta |
 | Configurações: cópia de segurança e apagar os dados | pronta |
-| Projetos, Sprints e PGP | a construir |
+| Projetos: entrega, atividades e nomes juntados | pronta |
+| Sprints: escolher as atividades, acompanhar e fechar | pronta |
+| PGP | a construir |
 
 ## Importação
 
@@ -21,4 +23,7 @@ Fica guardada uma importação por dia, e as anteriores formam o histórico. Um 
 - `utils/artia.js`: lê o arquivo
 - `utils/atividades.js`: situações, comparação, grupos e calendário
 - `utils/prioridade.js`: a fila do que fazer primeiro e o ritmo (horas lançadas por dia útil, com quatro semanas de histórico)
+- `utils/projetos.js`: junta o cadastro (entrega, nomes) com as atividades do Artia
+- `utils/previsao.js`: se o projeto chega a tempo, pelas horas que faltam e o ritmo nele
+- `utils/sprints.js`: datas, plano e fechamento das sprints de duas semanas
 - `utils/copia.js`: a cópia de segurança

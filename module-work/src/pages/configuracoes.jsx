@@ -14,13 +14,17 @@ import {
 import Topo from "../components/Topo";
 import {
   apagarTudo,
+  buscarCadastro,
   buscarDias,
   buscarFixadas,
   buscarTudo,
   guardar,
   juntarFixadas,
+  mudarCadastro,
 } from "../services/guardado";
 import { ErroDaCopia, lerCopia, montarCopia } from "../utils/copia";
+import { juntarProjetos } from "../utils/projetos";
+import { juntarSprints } from "../utils/sprints";
 
 const CARTAO = "mt-6 max-w-2xl rounded-xl border border-borda/60 bg-cartao p-6";
 
@@ -70,6 +74,8 @@ export default function Configuracoes() {
         montarCopia({
           importacoes: await buscarTudo(usuario),
           fixadas: await buscarFixadas(usuario),
+          projetos: await buscarCadastro(usuario, "projetos"),
+          sprints: await buscarCadastro(usuario, "sprints"),
         }),
         `trabalho-copia-${hojeISO()}.json`,
         "application/json",
@@ -81,6 +87,12 @@ export default function Configuracoes() {
       const copia = lerCopia(await arquivo.text());
       await guardar(usuario, copia.importacoes);
       await juntarFixadas(usuario, copia.fixadas);
+      await mudarCadastro(usuario, "projetos", (lista) =>
+        juntarProjetos(lista, copia.projetos),
+      );
+      await mudarCadastro(usuario, "sprints", (lista) =>
+        juntarSprints(lista, copia.sprints),
+      );
       await recarregar();
       avisar("Cópia restaurada");
     }, "Não foi possível restaurar a cópia. Tente de novo.");
@@ -134,7 +146,8 @@ export default function Configuracoes() {
         </div>
         <p className="mt-3 text-sm text-muda">
           Restaurar junta a cópia ao que já está aqui. Se o mesmo dia estiver nos
-          dois, fica o mais novo.
+          dois, fica o mais novo. Nos projetos e nas
+          sprints, vale o que já está aqui.
         </p>
         <FaixaDeErro className="mt-4">{erro}</FaixaDeErro>
       </section>
@@ -142,7 +155,8 @@ export default function Configuracoes() {
         <section className={CARTAO}>
           <h2 className="text-xl font-medium">Apagar os dados</h2>
           <p className="mb-4 mt-1 text-muda">
-            Tira deste navegador todas as importações. No Artia, nada muda.
+            Tira deste navegador as importações, os projetos e as sprints. No
+            Artia, nada muda.
           </p>
           {apagando ? (
             <ConfirmarAcao

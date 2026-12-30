@@ -1,16 +1,19 @@
 import { useMemo, useState } from "react";
-import { useOutletContext } from "react-router-dom";
+import { useLocation, useOutletContext } from "react-router-dom";
 import { CalendarDays, ListOrdered, ListTodo, Search, Upload } from "lucide-react";
 import { Button, Seletor, avisar, hojeISO } from "../comum";
+import Alternar from "../components/Alternar";
 import Calendario, { TrocarMes } from "../components/Calendario";
 import JanelaImportar from "../components/JanelaImportar";
 import JanelaMudancas from "../components/JanelaMudancas";
 import Lista from "../components/Lista";
 import Prioridade, { FaixaDaPrioridade } from "../components/Prioridade";
 import Resumo from "../components/Resumo";
+import SemAtividades from "../components/SemAtividades";
 import Topo from "../components/Topo";
 import { fixar } from "../services/guardado";
 import { priorizar } from "../utils/prioridade";
+import { comNomes } from "../utils/projetos";
 import {
   SEM_PROJETO,
   SITUACOES,
@@ -28,36 +31,25 @@ const VISOES = [
   ["lista", "Lista", ListTodo],
 ];
 
-const Alternar = ({ visao, onVisao }) => (
-  <div className="inline-flex rounded-lg border border-borda bg-superficie p-1">
-    {VISOES.map(([id, rotulo, Icone]) => (
-      <button
-        key={id}
-        type="button"
-        aria-pressed={visao === id}
-        onClick={() => onVisao(id)}
-        className={`flex h-9 items-center gap-2 rounded-md px-3.5 text-[0.9375rem] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-celeste ${
-          visao === id
-            ? "bg-ardosia font-semibold text-nevoa"
-            : "text-muda hover:text-ardosia"
-        }`}
-      >
-        <Icone size={16} aria-hidden />
-        {rotulo}
-      </button>
-    ))}
-  </div>
-);
-
 export default function Atividades() {
-  const { usuario, dados, recarregar } = useOutletContext();
+  const { usuario, dados: doArtia, recarregar } = useOutletContext();
+  const dados = useMemo(
+    () => ({
+      ...doArtia,
+      atual: comNomes(doArtia.atual, doArtia.projetos),
+      anterior: comNomes(doArtia.anterior, doArtia.projetos),
+    }),
+    [doArtia],
+  );
   const { atual, anterior } = dados;
   const hoje = hojeISO();
-  const [visao, setVisao] = useState("prioridade");
+  // Quem vem de Projetos já chega com a situação escolhida
+  const pedida = useLocation().state?.situacao ?? null;
+  const [visao, setVisao] = useState(pedida ? "lista" : "prioridade");
   const [mes, setMes] = useState(() => hoje.slice(0, 7));
   const [projeto, setProjeto] = useState("");
   // Sem escolha: a lista abre nas abertas e o calendário mostra todas
-  const [escolhida, setEscolhida] = useState(null);
+  const [escolhida, setEscolhida] = useState(pedida);
   const [busca, setBusca] = useState("");
   const [janela, setJanela] = useState(null); // "importar" | "mudancas"
 
@@ -124,16 +116,7 @@ export default function Atividades() {
       </Topo>
 
       {!atual ? (
-        <section className="mt-6 flex flex-col items-start gap-4 rounded-xl border border-borda/60 bg-cartao p-7">
-          <div>
-            <h2 className="text-xl font-medium">Nenhuma atividade ainda</h2>
-            <p className="mt-1 text-muda">
-              Exporte as suas atividades do Artia em CSV e importe aqui. Os
-              dados ficam só neste navegador.
-            </p>
-          </div>
-          {importar}
-        </section>
+        <SemAtividades>{importar}</SemAtividades>
       ) : (
         <>
           {naFila ? (
@@ -152,7 +135,7 @@ export default function Atividades() {
             />
           )}
           <div className="mt-6 flex flex-wrap items-center gap-3">
-            <Alternar visao={visao} onVisao={setVisao} />
+            <Alternar opcoes={VISOES} atual={visao} onMudar={setVisao} />
             <Seletor
               aria-label="Projeto"
               className="w-48"

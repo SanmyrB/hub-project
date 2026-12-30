@@ -4,44 +4,51 @@
 //
 // Uma importação por dia e por conta, para o histórico ficar disponível:
 // importar de novo no mesmo dia troca a daquele dia. À parte, as atividades
-// que a pessoa fixou no topo da Prioridade.
+// que a pessoa fixou no topo da Prioridade e o que ela cadastra (projetos e sprints).
 // ---------------------------------------------------------------------
 import { somarDias } from "../../../module-finance/src/utils/datas";
 import {
   DIAS_DO_RITMO,
-  calcularRitmo,
+  calcularRitmos,
+  ritmoTotal,
   semanasQueFaltam,
 } from "../utils/prioridade";
 
 const NOME = "quintal-trabalho";
 const LOJA = "importacoes";
 const FIXADAS = "fixadas"; // { usuario, ids }
+const CADASTROS = "cadastros"; // { usuario, nome: "projetos" | "sprints", lista }
 
 function abrirBanco() {
   return new Promise((ok, falhou) => {
-    const pedido = indexedDB.open(NOME, 2);
+    const pedido = indexedDB.open(NOME, 3);
     pedido.onupgradeneeded = () => {
       const lojas = pedido.result.objectStoreNames;
       if (!lojas.contains(LOJA))
         pedido.result.createObjectStore(LOJA, { keyPath: ["usuario", "dia"] });
       if (!lojas.contains(FIXADAS))
         pedido.result.createObjectStore(FIXADAS, { keyPath: "usuario" });
+      if (!lojas.contains(CADASTROS))
+        pedido.result.createObjectStore(CADASTROS, {
+          keyPath: ["usuario", "nome"],
+        });
     };
     pedido.onsuccess = () => ok(pedido.result);
     pedido.onerror = () => falhou(pedido.error);
   });
 }
 
-// Roda acao(loja, fixadas) numa transação e devolve o resultado do pedido que ela
+// Roda acao(loja, fixadas, cadastros) numa transação e devolve o resultado do pedido que ela
 // devolver, só depois de tudo gravado
 async function comLoja(modo, acao) {
   const banco = await abrirBanco();
   try {
     return await new Promise((ok, falhou) => {
-      const transacao = banco.transaction([LOJA, FIXADAS], modo);
+      const transacao = banco.transaction([LOJA, FIXADAS, CADASTROS], modo);
       const pedido = acao(
         transacao.objectStore(LOJA),
         transacao.objectStore(FIXADAS),
+        transacao.objectStore(CADASTROS),
       );
       transacao.oncomplete = () => ok(pedido?.result);
       transacao.onerror = () => falhou(transacao.error);
@@ -75,28 +82,30 @@ export async function buscarUltima(usuario, antesDe) {
   return achada;
 }
 
-// { atual, anterior, fixadas, ritmo, semanas }: a última, a de antes dela, os
-// IDs fixados e o ritmo em horas por dia útil. Sem ritmo (null), semanas diz
+// { atual, anterior, fixadas, projetos, sprints, ritmo, ritmos, semanas }: a última, a de antes
+// dela, os IDs fixados, os projetos e as sprints cadastrados e o ritmo em horas por dia útil (ritmos: o de cada projeto). Sem ritmo (null), semanas diz
 // quantas faltam para ter; 0 é que nenhuma hora foi lançada.
 export async function buscarAtividades(usuario) {
   const atual = await buscarUltima(usuario);
-  if (!atual) return { atual };
-  const [anterior, fixadas, base] = await Promise.all([
+  if (!atual) return { atual, projetos: [], sprints: [] };
+  const [anterior, fixadas, projetos, sprints, base] = await Promise.all([
     buscarUltima(usuario, atual.dia),
     buscarFixadas(usuario),
+    buscarCadastro(usuario, "projetos"),
+    buscarCadastro(usuario, "sprints"),
     buscarUltima(usuario, somarDias(atual.dia, 1 - DIAS_DO_RITMO)),
   ]);
-  const comum = { atual, anterior, fixadas };
+  const comum = { atual, anterior, fixadas, projetos, sprints };
   if (!base) {
     const [primeiro] = await buscarDias(usuario);
-    return { ...comum, ritmo: null, semanas: semanasQueFaltam(primeiro, atual.dia) };
+    return { ...comum, ritmo: null, ritmos: null, semanas: semanasQueFaltam(primeiro, atual.dia) };
   }
-  const ritmo = calcularRitmo(
+  const ritmos = calcularRitmos(
     await comLoja("readonly", (loja) =>
       loja.getAll(IDBKeyRange.bound([usuario, base.dia], [usuario, atual.dia])),
     ),
   );
-  return { ...comum, ritmo: ritmo || null, semanas: 0 };
+  return { ...comum, ritmo: ritmoTotal(ritmos) || null, ritmos, semanas: 0 };
 }
 
 export const buscarFixadas = (usuario) =>
@@ -121,6 +130,20 @@ export const fixar = (usuario, id, sim) =>
 // Da cópia: junta às que já estão aqui
 export const juntarFixadas = (usuario, novas) =>
   mudarFixadas(usuario, (ids) => [...new Set([...ids, ...novas])]);
+
+export const buscarCadastro = (usuario, nome) =>
+  comLoja("readonly", (_, __, cadastros) => cadastros.get([usuario, nome])).then(
+    (r) => r?.lista ?? [],
+  );
+
+// mudar(lista) devolve a lista nova. Lê e grava na mesma transação: outra aba
+// aberta não perde o que esta gravou.
+export const mudarCadastro = (usuario, nome, mudar) =>
+  comLoja("readwrite", (_, __, cadastros) => {
+    const pedido = cadastros.get([usuario, nome]);
+    pedido.onsuccess = () =>
+      cadastros.put({ usuario, nome, lista: mudar(pedido.result?.lista ?? []) });
+  });
 
 export const buscarDias = (usuario) =>
   comLoja("readonly", (loja) => loja.getAllKeys(daConta(usuario))).then(
@@ -148,7 +171,8 @@ export async function guardar(usuario, importacoes) {
 }
 
 export const apagarTudo = (usuario) =>
-  comLoja("readwrite", (loja, fixadas) => {
+  comLoja("readwrite", (loja, fixadas, cadastros) => {
     loja.delete(daConta(usuario));
     fixadas.delete(usuario);
+    cadastros.delete(daConta(usuario));
   });

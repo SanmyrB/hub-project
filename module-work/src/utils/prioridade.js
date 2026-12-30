@@ -27,28 +27,36 @@ export function diasUteis(de, ate) {
   return n;
 }
 
-// Horas lançadas entre duas importações. Atividade que só aparece na segunda
-// conta se começou depois da primeira: as outras podem ter entrado por uma
-// troca de filtro, com horas antigas.
+// Horas lançadas de uma importação para a outra em cada atividade. A que só
+// aparece na segunda conta se começou depois da primeira: as outras podem ter
+// entrado por uma troca de filtro, com horas antigas.
 function horasLancadas(antes, depois) {
   const de = new Map(antes.atividades.map((a) => [a.id, a.real]));
-  return depois.atividades.reduce((soma, a) => {
-    if (de.has(a.id)) return soma + Math.max(a.real - de.get(a.id), 0);
-    return a.inicio && a.inicio >= antes.dia ? soma + a.real : soma;
-  }, 0);
+  return depois.atividades.map((a) => {
+    const nova = !de.has(a.id);
+    const conta = !nova || (a.inicio && a.inicio >= antes.dia);
+    return [a.projeto, conta ? Math.max(a.real - (de.get(a.id) ?? 0), 0) : 0];
+  });
 }
 
-// importacoes: em ordem, de quatro semanas atrás até a última. Horas por dia útil.
-export function calcularRitmo(importacoes) {
-  const total = importacoes
-    .slice(1)
-    .reduce((soma, i, n) => soma + horasLancadas(importacoes[n], i), 0);
+// importacoes: em ordem, de quatro semanas atrás até a última. Devolve as horas
+// por dia útil de cada nome de projeto do Artia ("" é sem projeto)
+export function calcularRitmos(importacoes) {
   const dias = diasUteis(
     somarDias(importacoes[0].dia, 1),
     importacoes.at(-1).dia,
   );
-  return dias ? total / dias : 0;
+  const ritmos = {};
+  if (!dias) return ritmos;
+  importacoes.slice(1).forEach((depois, i) => {
+    for (const [projeto, horas] of horasLancadas(importacoes[i], depois))
+      if (horas) ritmos[projeto] = (ritmos[projeto] ?? 0) + horas / dias;
+  });
+  return ritmos;
 }
+
+export const ritmoTotal = (ritmos) =>
+  Object.values(ritmos).reduce((soma, r) => soma + r, 0);
 
 // Quantas semanas de histórico ainda faltam para ter o ritmo
 export const semanasQueFaltam = (primeiroDia, ultimoDia) =>
