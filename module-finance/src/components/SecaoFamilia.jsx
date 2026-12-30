@@ -354,7 +354,7 @@ function PainelDaFamilia({ familia }) {
       <p className="text-sm text-muda">
         A Família mostra os gastos das categorias divididas, sem a
         descrição. Você continua lançando no seu espaço pessoal. Para ver a
-        Família, escolha “Família” na barra lateral.
+        Família, escolha “Família” no menu.
       </p>
 
       {saindo ? (

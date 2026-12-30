@@ -1063,15 +1063,15 @@ const Budget = ({ session }) => {
             {foraDaCasa.map((x) => (
               <li
                 key={x.chave}
-                className="flex items-center gap-3 rounded-full bg-cartao py-1 pl-3 pr-1"
+                className="flex w-full items-center gap-3 rounded-xl bg-cartao py-2 pl-4 pr-2 sm:w-auto sm:rounded-full sm:py-1 sm:pl-3 sm:pr-1"
               >
-                <span className="font-medium text-grafite">{x.nome}</span>
+                <span className="min-w-0 flex-1 break-words font-medium text-grafite">{x.nome}</span>
                 <span className="tabular-nums text-muda">{brl(x.valor)}</span>
                 <button
                   type="button"
                   onClick={() => criarNaCasa(x)}
                   disabled={criando !== null}
-                  className="rounded-full bg-ardosia px-3 py-1 text-xs font-semibold text-cartao transition hover:bg-ardosia-forte disabled:opacity-60"
+                  className="min-h-11 shrink-0 rounded-lg bg-ardosia px-3 py-1 text-sm font-semibold text-cartao transition hover:bg-ardosia-forte disabled:opacity-60 sm:min-h-0 sm:rounded-full sm:text-xs"
                 >
                   {criando === x.chave ? "Criando…" : "Criar na casa"}
                 </button>

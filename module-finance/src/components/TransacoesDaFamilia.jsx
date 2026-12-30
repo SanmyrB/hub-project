@@ -147,7 +147,7 @@ export default function TransacoesDaFamilia({ session, familia }) {
               value={categoria}
               onChange={(e) => setCategoria(e.target.value)}
               aria-label="Categoria"
-              className="campo w-auto min-w-0 flex-1 text-sm sm:max-w-60"
+              className="campo min-w-0 text-sm sm:w-auto sm:max-w-60 sm:flex-1"
             >
               <option value="">Todas as categorias</option>
               {categorias.map((c) => (
@@ -161,7 +161,7 @@ export default function TransacoesDaFamilia({ session, familia }) {
                 value={quem}
                 onChange={(e) => setQuem(e.target.value)}
                 aria-label="Quem pagou"
-                className="campo w-auto min-w-0 flex-1 text-sm sm:max-w-52"
+                className="campo min-w-0 text-sm sm:w-auto sm:max-w-52 sm:flex-1"
               >
                 <option value="">Todas as pessoas</option>
                 {pessoas.map((p) => (
@@ -178,7 +178,7 @@ export default function TransacoesDaFamilia({ session, familia }) {
                   setCategoria("");
                   setQuem("");
                 }}
-                className="text-sm font-semibold text-ardosia hover:underline"
+                className="-my-2 py-2 text-sm font-semibold text-ardosia hover:underline"
               >
                 Limpar filtros
               </button>
@@ -220,8 +220,8 @@ export default function TransacoesDaFamilia({ session, familia }) {
                   {diaMes(g.data)}
                 </span>
                 <span className="min-w-0">
-                  <span className="flex min-w-0 items-center gap-2">
-                    <span className="truncate font-medium text-grafite">
+                  <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 sm:flex-nowrap">
+                    <span className="min-w-0 break-words font-medium text-grafite sm:truncate">
                       {g.categorias.nome}
                     </span>
                     {deOutroMes(g) && (
@@ -233,7 +233,7 @@ export default function TransacoesDaFamilia({ session, familia }) {
                       </span>
                     )}
                   </span>
-                  <span className="block truncate text-xs text-muda lg:hidden">
+                  <span className="block text-xs text-muda sm:truncate lg:hidden">
                     {nomeDe(g.dono)}, {textoDoCartao(g, "à vista")}
                   </span>
                 </span>

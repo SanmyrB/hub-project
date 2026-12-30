@@ -9,6 +9,7 @@ import {
   Target,
 } from "lucide-react";
 import ModalTransacao from "../components/ModalTransacao";
+import OndeLancar from "../components/OndeLancar";
 import Cabecalho from "../components/Cabecalho";
 import TutorialDaPagina from "../components/TutorialDaPagina";
 import NinhoDoRenato from "../components/NinhoDoRenato";
@@ -712,7 +713,12 @@ export default function DashboardPage({ session }) {
                 ) : semDados ? (
                   <Vazio
                     altura="h-64"
-                    texto="O caminho da renda até a sobra aparece aqui. Registre o primeiro lançamento do mês em “Nova transação”."
+                    texto={
+                      <p>
+                        O caminho da renda até a sobra aparece aqui. Registre
+                        o primeiro lançamento do mês <OndeLancar />.
+                      </p>
+                    }
                   />
                 ) : (
                   // No computador, o gráfico acompanha a altura da lista de

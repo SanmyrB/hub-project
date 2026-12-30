@@ -13,6 +13,7 @@ import {
   CalendarClock,
   Users,
 } from "lucide-react";
+import OndeLancar from "../components/OndeLancar";
 import Cabecalho from "../components/Cabecalho";
 import TutorialDaPagina from "../components/TutorialDaPagina";
 import Esqueleto from "../components/Esqueleto";
@@ -1107,7 +1108,10 @@ const Transactions = ({ session, familia }) => {
                   </button>
                 </>
               ) : (
-                `Nenhum lançamento em ${nomeDoMes(mesAberto)}. Registre o primeiro em “Nova transação”.`
+                <p>
+                  Nenhum lançamento em {nomeDoMes(mesAberto)}. Registre o
+                  primeiro <OndeLancar />.
+                </p>
               )}
             </div>
           ) : (

@@ -172,7 +172,7 @@ export default function PrimeiroAcesso({ session, onConcluido }) {
           <button
             type="button"
             onClick={() => sair()}
-            className="flex shrink-0 items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm text-muda transition hover:bg-cartao hover:text-grafite"
+            className="flex shrink-0 items-center gap-1.5 rounded-lg px-2 py-3 text-sm text-muda sm:py-1.5 transition hover:bg-cartao hover:text-grafite"
           >
             <LogOut size={16} /> Sair
           </button>
@@ -268,7 +268,7 @@ export default function PrimeiroAcesso({ session, onConcluido }) {
               <button
                 type="button"
                 onClick={() => setConfirmarPular(true)}
-                className="underline underline-offset-2 hover:text-grafite"
+                className="px-3 py-3 underline underline-offset-2 hover:text-grafite sm:py-0"
               >
                 Configurar depois
               </button>
@@ -419,7 +419,7 @@ function PassoRenda({ dados, mudar }) {
               key={b.chave}
               className={`rounded-xl border p-3 transition ${estado.ativo ? "border-ardosia" : "border-borda"}`}
             >
-              <label className="flex cursor-pointer items-center gap-3">
+              <label className="-m-3 flex cursor-pointer items-center gap-3 p-3">
                 <input
                   type="checkbox"
                   checked={estado.ativo}
@@ -433,15 +433,17 @@ function PassoRenda({ dados, mudar }) {
                 </span>
               </label>
               {estado.ativo && (
-                <Input
-                  label="Crédito por mês (R$)"
-                  inputMode="decimal"
-                  placeholder="0,00"
-                  value={estado.credito}
-                  onChange={(e) =>
-                    mudarBeneficio(b.chave, { credito: e.target.value })
-                  }
-                />
+                <div className="mt-3">
+                  <Input
+                    label="Crédito por mês (R$)"
+                    inputMode="decimal"
+                    placeholder="0,00"
+                    value={estado.credito}
+                    onChange={(e) =>
+                      mudarBeneficio(b.chave, { credito: e.target.value })
+                    }
+                  />
+                </div>
               )}
             </div>
           );
@@ -526,16 +528,18 @@ function PassoCategorias({ dados, mudar }) {
               const texto = dica(c);
               return (
                 <div key={c.chave} className="flex items-center gap-2">
-                  <input
-                    type="checkbox"
-                    checked={usada}
-                    disabled={c.fixa}
-                    onChange={(e) =>
-                      atualizar(c.chave, { marcada: e.target.checked })
-                    }
-                    aria-label={`Usar a categoria ${c.nome}`}
-                    className="size-4 shrink-0 accent-ardosia disabled:opacity-60"
-                  />
+                  <label className="-m-3.5 flex shrink-0 cursor-pointer p-3.5">
+                    <input
+                      type="checkbox"
+                      checked={usada}
+                      disabled={c.fixa}
+                      onChange={(e) =>
+                        atualizar(c.chave, { marcada: e.target.checked })
+                      }
+                      aria-label={`Usar a categoria ${c.nome}`}
+                      className="size-4 shrink-0 accent-ardosia disabled:opacity-60"
+                    />
+                  </label>
                   <div className="flex min-w-0 flex-1 flex-col">
                     <input
                       type="text"
@@ -545,7 +549,7 @@ function PassoCategorias({ dados, mudar }) {
                         atualizar(c.chave, { nome: e.target.value })
                       }
                       aria-label="Nome da categoria"
-                      className={`h-9 rounded-lg border border-transparent bg-transparent px-2 text-sm transition hover:border-borda focus:border-ardosia focus:outline-none focus:ring-4 focus:ring-celeste/40 disabled:hover:border-transparent ${
+                      className={`h-11 rounded-lg sm:h-9 border border-transparent bg-transparent px-2 text-sm transition hover:border-borda focus:border-ardosia focus:outline-none focus:ring-4 focus:ring-celeste/40 disabled:hover:border-transparent ${
                         usada ? "text-grafite" : "text-muda line-through"
                       }`}
                     />
@@ -561,7 +565,7 @@ function PassoCategorias({ dados, mudar }) {
                       onClick={() => remover(c.chave)}
                       aria-label={`Remover ${c.nome}`}
                       title="Remover"
-                      className="rounded p-1 text-muda transition hover:bg-nevoa hover:text-erro"
+                      className="rounded p-3.5 text-muda transition hover:bg-nevoa hover:text-erro sm:p-1"
                     >
                       <X size={16} />
                     </button>
@@ -773,7 +777,7 @@ function Item({ rotulo, onEditar, children }) {
         <button
           type="button"
           onClick={onEditar}
-          className="shrink-0 text-sm font-medium text-ardosia underline underline-offset-2"
+          className="-m-3 shrink-0 p-3 text-sm font-medium text-ardosia underline underline-offset-2"
         >
           Editar
         </button>
