@@ -4,7 +4,7 @@
 //
 // Uma importação por dia e por conta, para o histórico ficar disponível:
 // importar de novo no mesmo dia troca a daquele dia. À parte, as atividades
-// que a pessoa fixou no topo da Prioridade e o que ela cadastra (projetos e sprints).
+// que a pessoa fixou no topo da Prioridade e o que ela cadastra (projetos, sprints, PGP).
 // ---------------------------------------------------------------------
 import { somarDias } from "../../../module-finance/src/utils/datas";
 import {
@@ -17,7 +17,16 @@ import {
 const NOME = "quintal-trabalho";
 const LOJA = "importacoes";
 const FIXADAS = "fixadas"; // { usuario, ids }
-const CADASTROS = "cadastros"; // { usuario, nome: "projetos" | "sprints", lista }
+const CADASTROS = "cadastros"; // { usuario, nome, lista }
+
+// O que a pessoa cadastra. Vai inteiro na cópia de segurança.
+export const CADASTROS_DA_PESSOA = [
+  "projetos",
+  "sprints",
+  "metas",
+  "competencias",
+  "ciclo",
+];
 
 function abrirBanco() {
   return new Promise((ok, falhou) => {
@@ -82,20 +91,23 @@ export async function buscarUltima(usuario, antesDe) {
   return achada;
 }
 
-// { atual, anterior, fixadas, projetos, sprints, ritmo, ritmos, semanas }: a última, a de antes
-// dela, os IDs fixados, os projetos e as sprints cadastrados e o ritmo em horas por dia útil (ritmos: o de cada projeto). Sem ritmo (null), semanas diz
-// quantas faltam para ter; 0 é que nenhuma hora foi lançada.
+// { atual, anterior, fixadas, ritmo, ritmos, semanas } e os CADASTROS_DA_PESSOA:
+// a última, a de antes dela, os IDs fixados e o ritmo em horas por dia útil
+// (ritmos: o de cada projeto). Sem ritmo (null), semanas diz quantas faltam
+// para ter; 0 é que nenhuma hora foi lançada. Sem importação, atual é null e
+// só os cadastros vêm.
 export async function buscarAtividades(usuario) {
-  const atual = await buscarUltima(usuario);
-  if (!atual) return { atual, projetos: [], sprints: [] };
-  const [anterior, fixadas, projetos, sprints, base] = await Promise.all([
+  const [atual, cadastros] = await Promise.all([
+    buscarUltima(usuario),
+    buscarCadastros(usuario),
+  ]);
+  if (!atual) return { atual, ...cadastros };
+  const [anterior, fixadas, base] = await Promise.all([
     buscarUltima(usuario, atual.dia),
     buscarFixadas(usuario),
-    buscarCadastro(usuario, "projetos"),
-    buscarCadastro(usuario, "sprints"),
     buscarUltima(usuario, somarDias(atual.dia, 1 - DIAS_DO_RITMO)),
   ]);
-  const comum = { atual, anterior, fixadas, projetos, sprints };
+  const comum = { atual, anterior, fixadas, ...cadastros };
   if (!base) {
     const [primeiro] = await buscarDias(usuario);
     return { ...comum, ritmo: null, ritmos: null, semanas: semanasQueFaltam(primeiro, atual.dia) };
@@ -135,6 +147,16 @@ export const buscarCadastro = (usuario, nome) =>
   comLoja("readonly", (_, __, cadastros) => cadastros.get([usuario, nome])).then(
     (r) => r?.lista ?? [],
   );
+
+// { projetos, sprints, ... }: cada um com a sua lista
+export async function buscarCadastros(usuario) {
+  const listas = await Promise.all(
+    CADASTROS_DA_PESSOA.map((nome) => buscarCadastro(usuario, nome)),
+  );
+  return Object.fromEntries(
+    CADASTROS_DA_PESSOA.map((nome, i) => [nome, listas[i]]),
+  );
+}
 
 // mudar(lista) devolve a lista nova. Lê e grava na mesma transação: outra aba
 // aberta não perde o que esta gravou.

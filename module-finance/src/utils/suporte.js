@@ -49,6 +49,7 @@ const OUTRAS = {
   [ROTAS.trabalhoAtividades]: "Trabalho: Atividades",
   [ROTAS.trabalhoProjetos]: "Trabalho: Projetos",
   [ROTAS.trabalhoSprints]: "Trabalho: Sprints",
+  [ROTAS.trabalhoPgp]: "Trabalho: PGP",
   [ROTAS.trabalhoConfiguracoes]: "Trabalho: Configurações",
 };
 

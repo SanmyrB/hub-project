@@ -1,8 +1,9 @@
 // ---------------------------------------------------------------------
 // A cópia de segurança do Trabalho: um arquivo JSON com todas as
-// importações, as atividades fixadas, os projetos e as sprints. É a única
-// forma de levar os dados para outro navegador.
+// importações, as atividades fixadas, e o que a pessoa cadastrou (projetos, sprints
+// e PGP). É a única forma de levar os dados para outro navegador.
 // ---------------------------------------------------------------------
+import { NOTAS } from "./pgp";
 import { inicioDaSprint } from "./sprints";
 
 const TIPO = "quintal-trabalho";
@@ -68,6 +69,30 @@ const sprintBoa = (s) =>
       Array.isArray(s.fechada.atividades) &&
       s.fechada.atividades.every(atividadeBoa)));
 
+const dia = (v) => texto(v) && DIA.test(v);
+const lista = (v, bom) => Array.isArray(v) && v.every((i) => !!i && bom(i));
+
+const metaBoa = (m) =>
+  texto(m.id) &&
+  texto(m.nome) &&
+  dataOuNada(m.prazo) &&
+  texto(m.projeto) &&
+  lista(m.andamentos, (a) => dia(a.dia) && numero(a.pct)) &&
+  lista(
+    m.evidencias,
+    (e) => texto(e.id) && dia(e.dia) && texto(e.texto) && texto(e.prova),
+  );
+
+const competenciaBoa = (c) =>
+  texto(c.id) &&
+  texto(c.nome) &&
+  lista(
+    c.notas,
+    (n) => dia(n.dia) && NOTAS.includes(n.nota) && texto(n.comentario),
+  );
+
+const cicloBom = (c) => dia(c.inicio) && dia(c.fim) && c.inicio < c.fim;
+
 export function lerCopia(conteudo) {
   let copia;
   try {
@@ -81,18 +106,32 @@ export function lerCopia(conteudo) {
     throw new ErroDaCopia(
       "Esta cópia é de uma versão mais nova. Recarregue a página e tente de novo.",
     );
-  const { importacoes, fixadas = [], projetos = [], sprints = [] } = copia;
+  const {
+    importacoes,
+    fixadas = [],
+    projetos = [],
+    sprints = [],
+    metas = [],
+    competencias = [],
+    ciclo = [],
+  } = copia;
   if (
-    !Array.isArray(importacoes) ||
-    !importacoes.length ||
-    !importacoes.every(importacaoBoa) ||
-    !Array.isArray(fixadas) ||
-    !fixadas.every(texto) ||
-    !Array.isArray(projetos) ||
-    !projetos.every(projetoBom) ||
-    !Array.isArray(sprints) ||
-    !sprints.every(sprintBoa)
+    !lista(importacoes, importacaoBoa) ||
+    !lista(fixadas, texto) ||
+    !lista(projetos, projetoBom) ||
+    !lista(sprints, sprintBoa) ||
+    !lista(metas, metaBoa) ||
+    !lista(competencias, competenciaBoa) ||
+    !lista(ciclo, cicloBom)
   )
     throw new ErroDaCopia("A cópia está incompleta e não pode ser usada.");
-  return { importacoes, fixadas, projetos, sprints };
+  return {
+    importacoes,
+    fixadas,
+    projetos,
+    sprints,
+    metas,
+    competencias,
+    ciclo,
+  };
 }

@@ -12,7 +12,7 @@ Módulo do Quintal para acompanhar as atividades do Artia. Só para computador.
 | Configurações: cópia de segurança e apagar os dados | pronta |
 | Projetos: entrega, atividades e nomes juntados | pronta |
 | Sprints: escolher as atividades, acompanhar e fechar | pronta |
-| PGP | a construir |
+| PGP: metas, evidências e notas das competências | pronta |
 
 ## Importação
 
@@ -27,4 +27,5 @@ Fica guardada uma importação por dia, e as anteriores formam o histórico. Um 
 - `utils/previsao.js`: se o projeto chega a tempo, pelas horas que faltam e o ritmo nele
 - `utils/sprints.js`: datas, plano e fechamento das sprints de duas semanas
 - `utils/entrega.js`: quanto se entrega por sprint e se o plano cabe nisso
+- `utils/pgp.js`: metas, evidências, notas e ciclo
 - `utils/copia.js`: a cópia de segurança

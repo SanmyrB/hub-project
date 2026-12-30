@@ -1,11 +1,11 @@
-import { FolderKanban, ListTodo, IterationCw, Settings } from "lucide-react";
+import { FolderKanban, ListTodo, IterationCw, Settings, Target } from "lucide-react";
 import { ROTAS } from "../comum";
 
-// PGP entra aqui quando a tela existir
 export const ABAS = [
   { rota: ROTAS.trabalhoAtividades, rotulo: "Atividades", icone: ListTodo },
   { rota: ROTAS.trabalhoProjetos, rotulo: "Projetos", icone: FolderKanban },
   { rota: ROTAS.trabalhoSprints, rotulo: "Sprints", icone: IterationCw },
+  { rota: ROTAS.trabalhoPgp, rotulo: "PGP", icone: Target },
 ];
 
 export const CONFIGURACOES = {

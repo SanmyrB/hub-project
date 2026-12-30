@@ -21,6 +21,7 @@ export const ROTAS = {
   trabalhoAtividades: "/trabalho/atividades",
   trabalhoProjetos: "/trabalho/projetos",
   trabalhoSprints: "/trabalho/sprints",
+  trabalhoPgp: "/trabalho/pgp",
   trabalhoConfiguracoes: "/trabalho/configuracoes",
   // Dos moradores: sem login, só com o código do link
   painelDosMoradores: "/painel/:codigo",

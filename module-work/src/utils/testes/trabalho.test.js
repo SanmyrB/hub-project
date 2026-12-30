@@ -34,6 +34,21 @@ import {
 } from "../projetos";
 import { contaDaEntrega, prever } from "../previsao";
 import {
+  comAndamento,
+  comEvidencia,
+  comItem,
+  comNotas,
+  juntarPorNome,
+  legendaDasNotas,
+  mudancaDaNota,
+  pctDaMeta,
+  pctDoCiclo,
+  porPrazo,
+  proximoPrazo,
+  semEvidencia,
+  semNota,
+} from "../pgp";
+import {
   baseDaMedia,
   compararPlano,
   costumaEntregar,
@@ -242,7 +257,16 @@ describe("o que mudou", () => {
       fixadas: ["3"],
       projetos: [cad("Ipê", { entrega: "2027-01-20" })],
       sprints: planejar([], "2026-12-28", [a("1", {})], HOJE),
+      metas: [{ id: "m", nome: "Meta", prazo: null, projeto: "", andamentos: [{ dia: HOJE, pct: 10 }], evidencias: [{ id: "e", dia: HOJE, texto: "x", atividade: null, prova: "" }] }],
+      competencias: [{ id: "c", nome: "C", notas: [{ dia: HOJE, nota: 4, comentario: "" }] }],
+      ciclo: [{ inicio: "2026-09-16", fim: "2027-06-01" }],
     };
+    for (const ruim of [
+      { competencias: [{ id: "c", nome: "C", notas: [{ dia: HOJE, nota: 5, comentario: "" }] }] },
+      { metas: [{ id: "m" }] },
+      { ciclo: [{ inicio: HOJE, fim: HOJE }] },
+    ])
+      expect(() => lerCopia(montarCopia({ ...copia, ...ruim }))).toThrow("incompleta");
     expect(() => lerCopia(montarCopia({ ...copia, sprints: [{ ...copia.sprints[0], id: "2026-12-29" }] }))).toThrow("incompleta");
     expect(() => lerCopia(montarCopia({ ...copia, projetos: [cad("Ipê", { nomes: [] })] }))).toThrow("incompleta");
     expect(lerCopia(montarCopia(copia))).toEqual(copia);
@@ -250,7 +274,9 @@ describe("o que mudou", () => {
     expect(() => lerCopia(montarCopia({ ...copia, fixadas: [3] }))).toThrow("incompleta");
     expect(() => lerCopia("oi")).toThrow("não é uma cópia");
     expect(() => lerCopia('{"tipo":"outro"}')).toThrow("não é uma cópia");
-    expect(() => lerCopia(montarCopia({ importacoes: [] }))).toThrow("incompleta");
+    // só com o PGP, sem CSV importado, a cópia vale
+    expect(lerCopia(montarCopia({ importacoes: [] })).importacoes).toEqual([]);
+    expect(() => lerCopia(montarCopia({}))).toThrow("incompleta");
     expect(() =>
       lerCopia(montarCopia({ importacoes: [imp(HOJE, [a("1", { pct: "10" })])] })),
     ).toThrow("incompleta");
@@ -582,5 +608,55 @@ describe("quanto eu entrego por sprint?", () => {
     });
     expect(compararPlano(nove, { atividades: 9, horas: 0 }).aMais).toBe(null);
     expect(compararPlano(nove, null)).toMatchObject({ escolhido: "9 atividades", costuma: null, aMais: null });
+  });
+});
+
+describe("PGP", () => {
+  const meta = (id, resto) => ({ id, nome: id, prazo: null, projeto: "", andamentos: [], evidencias: [], ...resto });
+  const comp = (id, ...notas) => ({ id, nome: id, notas: notas.map(([dia, nota]) => ({ dia, nota, comentario: "" })) });
+
+  it("guarda um andamento por dia, o mais novo primeiro", () => {
+    let l = comAndamento([meta("a"), meta("b")], "a", "2026-12-11", 30);
+    l = comAndamento(comAndamento(l, "a", HOJE, 50), "a", HOJE, 60);
+    expect(l[0].andamentos).toEqual([{ dia: HOJE, pct: 60 }, { dia: "2026-12-11", pct: 30 }]);
+    expect(l.map(pctDaMeta)).toEqual([60, 0]);
+  });
+
+  it("põe e tira evidência", () => {
+    const e = (id, dia) => ({ id, dia, texto: id, atividade: null, prova: "" });
+    const l = comEvidencia(comEvidencia([meta("a")], "a", e("1", "2026-12-11")), "a", e("2", HOJE));
+    expect(l[0].evidencias.map((x) => x.id)).toEqual(["2", "1"]);
+    expect(semEvidencia(l, "a", "2")[0].evidencias).toHaveLength(1);
+  });
+
+  it("nota em branco mantém a última; a mesma data corrige", () => {
+    const l = comNotas([comp("x", ["2026-10-16", 2]), comp("y", ["2026-10-16", 1])], "2026-12-11", { x: 0, y: null });
+    expect(l.map((c) => c.notas.map((n) => n.nota))).toEqual([[0, 2], [1]]);
+    expect(comNotas(l, "2026-12-11", { x: 3 })[0].notas).toHaveLength(2);
+    expect(semNota(l, "x", "2026-12-11")[0].notas).toHaveLength(1);
+    expect(l.map((c) => mudancaDaNota(c).texto)).toEqual(["Caiu 2 pontos", "Primeira nota"]);
+    expect(mudancaDaNota(comp("z")).texto).toBe("Sem nota");
+    expect(mudancaDaNota(comp("z", [HOJE, 3], ["2026-10-16", 2]))).toEqual({ texto: "Subiu 1 ponto", sentido: 1 });
+  });
+
+  it("a legenda só tem data quando é a mesma em todas", () => {
+    const x = comp("x", ["2026-12-11", 3], ["2026-10-16", 2]);
+    expect(legendaDasNotas([x, x])).toEqual({ atual: "Nota de 11/12", anterior: "Nota de 16/10" });
+    expect(legendaDasNotas([x, comp("y", [HOJE, 1])])).toEqual({ atual: "Última nota", anterior: "Nota de 16/10" });
+    expect(legendaDasNotas([])).toEqual({ atual: null, anterior: null });
+  });
+
+  it("conta o ciclo e o próximo prazo", () => {
+    const c = { inicio: "2026-09-16", fim: "2027-06-01" };
+    expect([HOJE, "2026-09-01", "2027-07-01"].map((d) => pctDoCiclo(c, d))).toEqual([43, 0, 100]);
+    const l = [meta("s"), meta("v", { prazo: "2027-01-02" }), meta("f", { prazo: "2027-01-10", andamentos: [{ dia: HOJE, pct: 100 }] }), meta("p", { prazo: "2027-01-30" })];
+    expect(proximoPrazo(l, HOJE)).toBe("2027-01-30");
+    expect(proximoPrazo([meta("s")], HOJE)).toBe(null);
+    expect(porPrazo(l).map((m) => m.id)).toEqual(["v", "f", "p", "s"]);
+  });
+
+  it("salvar troca a mesma e a cópia não repete", () => {
+    expect(comItem([meta("a"), meta("b")], meta("a", { nome: "A" })).map((m) => m.nome)).toEqual(["A", "b"]);
+    expect(juntarPorNome([meta("a")], [meta("z", { nome: "a" }), meta("c")]).map((m) => m.id)).toEqual(["a", "c"]);
   });
 });

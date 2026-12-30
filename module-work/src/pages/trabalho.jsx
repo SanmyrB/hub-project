@@ -12,6 +12,7 @@ import Casca from "../components/Casca";
 import { buscarAtividades } from "../services/guardado";
 import Atividades from "./atividades";
 import Configuracoes from "./configuracoes";
+import Pgp from "./pgp";
 import Projetos from "./projetos";
 import Sprints from "./sprints";
 
@@ -81,6 +82,7 @@ export default function Trabalho({ session }) {
         <Route path="atividades" element={<Atividades />} />
         <Route path="projetos" element={<Projetos />} />
         <Route path="sprints" element={<Sprints />} />
+        <Route path="pgp" element={<Pgp />} />
         <Route path="configuracoes" element={<Configuracoes />} />
         <Route
           path="*"
